@@ -1,0 +1,7 @@
+node_modules
+.next
+.env*.local
+data/*.db
+data/*.db-*
+tsconfig.tsbuildinfo
+.DS_Store

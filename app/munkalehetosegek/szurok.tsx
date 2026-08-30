@@ -1,0 +1,536 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, useTransition, type CSSProperties } from "react";
+import { SlidersHorizontal, X, Check, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Field, Select } from "@/components/ui/field";
+import { MEGYEK, MINIMALBER } from "@/lib/torzsadat";
+
+/**
+ * A publikus munkalehetőség-oldal szűrőpanelje.
+ *
+ * Az ügyfél hasonlata a használt autós hirdetés volt: bal oldalt egy nagy,
+ * részletes szűrő, jobb oldalt a találatok. A cél nem a sok mező önmagában,
+ * hanem hogy **a jelölt is szűrjön** — ez a rendszer kétirányúságának a
+ * publikus fele.
+ *
+ * Az állapot az URL-ben él, nem a komponensben: így a keresés megosztható,
+ * könyvjelzőzhető, a szerver rendereli a találatokat, és regisztráció után
+ * ugyanez a szűrőállapot lesz a jelölti profil kiindulópontja.
+ */
+
+const MUSZAKOK = ["Egy műszak", "Két műszak", "Három műszak", "Rugalmas"];
+
+const UTVONAL = "/munkalehetosegek";
+
+export function Szurok({
+  szakmaDarabok,
+  megyeDarabok,
+  berPlafon,
+  talalatok,
+}: {
+  szakmaDarabok: Record<string, number>;
+  megyeDarabok: Record<string, number>;
+  /** A legmagasabb kínált bér — ez a csúszka felső vége. */
+  berPlafon: number;
+  talalatok: number;
+}) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [nyitva, setNyitva] = useState(false);
+  const [fut, startTransition] = useTransition();
+
+  const ertek = (kulcs: string) => params.get(kulcs) ?? "";
+  const bekapcsolt = (kulcs: string) => params.get(kulcs) === "1";
+  const lista = (kulcs: string) =>
+    (params.get(kulcs) ?? "").split(",").filter(Boolean);
+
+  function frissit(valtozas: Record<string, string | null>) {
+    const uj = new URLSearchParams(params.toString());
+    for (const [kulcs, v] of Object.entries(valtozas)) {
+      if (v === null || v === "") uj.delete(kulcs);
+      else uj.set(kulcs, v);
+    }
+    const qs = uj.toString();
+    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL));
+  }
+
+  /** Többértékű szűrő (szakma, műszak) egy elemének be- és kikapcsolása. */
+  function billent(kulcs: string, elem: string) {
+    const jelenlegi = lista(kulcs);
+    const uj = jelenlegi.includes(elem)
+      ? jelenlegi.filter((e) => e !== elem)
+      : [...jelenlegi, elem];
+    frissit({ [kulcs]: uj.join(",") });
+  }
+
+  const szakmak = lista("szakma");
+  const muszakok = lista("muszak");
+
+  // A rendezés nem szűrő — a törlés gomb számolásából kimarad.
+  const aktivSzuroSzam = [...params.keys()].filter((k) => k !== "rendez").length;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* Mobil: a panel be van csukva, hogy a találatok legyenek elöl */}
+      <div className="flex items-center justify-between gap-3 lg:hidden">
+        <Button
+          variant="secondary"
+          onClick={() => setNyitva((v) => !v)}
+          aria-expanded={nyitva}
+          aria-controls="szuropanel"
+        >
+          <SlidersHorizontal className="size-4" aria-hidden />
+          Szűrők
+          {aktivSzuroSzam > 0 && ` (${aktivSzuroSzam})`}
+        </Button>
+        <p className="text-body-sm text-text-secondary tabular-nums">
+          {talalatok} találat
+        </p>
+      </div>
+
+      <div
+        id="szuropanel"
+        className={`${nyitva ? "flex" : "hidden"} flex-col overflow-hidden
+                    rounded-lg border border-border-default bg-surface-primary
+                    lg:flex lg:sticky lg:top-6`}
+      >
+        {/* Fejléc */}
+        <div
+          className="flex items-center justify-between gap-3 border-b
+                     border-border-subtle bg-surface-sunken px-5 py-4"
+        >
+          <h2 className="inline-flex items-center gap-2 text-body font-semibold text-text-primary">
+            <SlidersHorizontal className="size-4 text-text-tertiary" aria-hidden />
+            Szűrés
+          </h2>
+          {aktivSzuroSzam > 0 && (
+            <button
+              type="button"
+              onClick={() => startTransition(() => router.replace(UTVONAL))}
+              className="inline-flex h-10 items-center gap-1.5 rounded-md px-2.5
+                         text-body-sm font-medium text-text-secondary
+                         transition-colors duration-150 ease-out
+                         hover:bg-surface-secondary hover:text-text-primary"
+            >
+              <RotateCcw className="size-4" aria-hidden />
+              Törlés
+            </button>
+          )}
+        </div>
+
+        {/* Asztali gépen a panel magasabb lehet a képernyőnél — saját görgetés */}
+        <div className="flex flex-col divide-y divide-border-subtle lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto">
+          {/* 1. Szakma — a legfontosabb szűrő, ezért van elöl és nyitva */}
+          <Blokk cim="Milyen munkát keresel?" szam={szakmak.length}>
+            <div
+              className="-mx-1 flex max-h-[17rem] flex-col overflow-y-auto px-1"
+              role="group"
+              aria-label="Szakmák"
+            >
+              {Object.entries(szakmaDarabok)
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "hu"))
+                .map(([szakma, darab]) => (
+                  <JeloloSor
+                    key={szakma}
+                    cimke={szakma}
+                    darab={darab}
+                    aktiv={szakmak.includes(szakma)}
+                    onToggle={() => billent("szakma", szakma)}
+                  />
+                ))}
+            </div>
+            {szakmak.length > 0 && (
+              <p className="mt-1 text-caption text-text-tertiary">
+                Több szakmát is bejelölhetsz — bármelyikre illő munkát mutatunk.
+              </p>
+            )}
+          </Blokk>
+
+          {/* 2. Hol */}
+          <Blokk cim="Hol dolgoznál?">
+            <Field id="megye" label="Megye">
+              <Select
+                id="megye"
+                value={ertek("megye")}
+                onChange={(e) => frissit({ megye: e.target.value })}
+              >
+                <option value="">Mindegy</option>
+                {MEGYEK.map((m) => (
+                  <option key={m} value={m}>
+                    {m} ({megyeDarabok[m] ?? 0})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <JeloloSor
+              cimke="Csak ahol van szállás"
+              aktiv={bekapcsolt("szallas")}
+              onToggle={() =>
+                frissit({ szallas: bekapcsolt("szallas") ? null : "1" })
+              }
+            />
+            <p className="text-caption text-text-secondary">
+              Ha vállalnál munkásszállót, az ország másik felében is találhatsz
+              munkát.
+            </p>
+          </Blokk>
+
+          {/* 3. Bér — az ügyfél szerint ez a legerősebb szűrő mindkét oldalon */}
+          <Blokk cim="Mennyiért mennél el?">
+            <BerCsuszka
+              plafon={berPlafon}
+              ertek={ertek("ber")}
+              onValtozas={(v) => frissit({ ber: v })}
+            />
+          </Blokk>
+
+          {/* 4. Munkarend */}
+          <Blokk cim="Milyen beosztásban?" szam={muszakok.length}>
+            <div role="group" aria-label="Munkarend">
+              {MUSZAKOK.map((m) => (
+                <JeloloSor
+                  key={m}
+                  cimke={m}
+                  aktiv={muszakok.includes(m)}
+                  onToggle={() => billent("muszak", m)}
+                />
+              ))}
+            </div>
+          </Blokk>
+
+          {/* 5. Kezdés */}
+          <Blokk cim="Mikortól?">
+            <JeloloSor
+              cimke="Csak azonnal kezdhető munkák"
+              aktiv={bekapcsolt("azonnali")}
+              onToggle={() =>
+                frissit({ azonnali: bekapcsolt("azonnali") ? null : "1" })
+              }
+            />
+          </Blokk>
+        </div>
+
+        {/* Mobilon a panel alján zárul a kör: ennyi maradt, nézd meg */}
+        <div className="border-t border-border-subtle bg-surface-sunken p-4 lg:hidden">
+          <Button fullWidth onClick={() => setNyitva(false)}>
+            {talalatok} találat megnézése
+          </Button>
+        </div>
+
+        {fut && (
+          <p className="sr-only" role="status">
+            Szűrés folyamatban
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Bércsúszka.
+ *
+ * Az alsó vég a minimálbér, a felső a legmagasabb ténylegesen kínált bér —
+ * így a csúszka teljes hossza hasznos, nincs holt sáv a végén.
+ *
+ * **A legalsó állás azt jelenti: „mindegy".** Ilyenkor a szűrőt egyáltalán nem
+ * alkalmazzuk, tehát az sem esik ki, ami nettó összegként a bruttó minimálbér
+ * alatt van. Enélkül a legalsó állásban is tűnnének el találatok, amit a
+ * használó hibának látna.
+ *
+ * A húzás közbeni érték helyi állapotban él, és csak elengedéskor kerül az
+ * URL-be — különben minden képpontnyi mozdulat új adatbázis-lekérdezés lenne.
+ */
+/**
+ * A csúszka alja a minimálbér **tízezerre felkerekítve**.
+ *
+ * Azért kerekítve, hogy a tízezres lépések kerek összegeken álljanak meg
+ * (340 000, 350 000…) és ne a minimálbérhez képest toltan (338 600, 348 600…).
+ * A pontosság itt nem vész el: a legalsó állás úgyis azt jelenti, hogy
+ * „mindegy", vagyis azt az értéket sosem alkalmazzuk szűrőként.
+ */
+const CSUSZKA_ALJA = Math.ceil(MINIMALBER / 10_000) * 10_000;
+
+function BerCsuszka({
+  plafon,
+  ertek,
+  onValtozas,
+}: {
+  plafon: number;
+  ertek: string;
+  onValtozas: (ertek: string | null) => void;
+}) {
+  const [huzott, setHuzott] = useState(() =>
+    ertek ? Number(ertek) : CSUSZKA_ALJA
+  );
+
+  // Ha kívülről változik (szűrőtörlés, visszalépés), átvesszük.
+  useEffect(() => {
+    setHuzott(ertek ? Number(ertek) : CSUSZKA_ALJA);
+  }, [ertek]);
+
+  const nincsHatar = huzott <= CSUSZKA_ALJA;
+  const arany = ((huzott - CSUSZKA_ALJA) / (plafon - CSUSZKA_ALJA)) * 100;
+
+  function rogzit(v: number) {
+    onValtozas(v <= CSUSZKA_ALJA ? null : String(v));
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label
+        htmlFor="ber"
+        className="flex flex-col gap-1 text-caption font-medium text-text-primary"
+      >
+        Legalább ennyit keresnék
+        <span
+          className="text-body-lg font-semibold tabular-nums text-accent-primary"
+          aria-live="polite"
+        >
+          {nincsHatar
+            ? "Mindegy"
+            : `${huzott.toLocaleString("hu-HU")} Ft / hó`}
+        </span>
+      </label>
+
+      <input
+        id="ber"
+        type="range"
+        className="ber-csuszka"
+        min={CSUSZKA_ALJA}
+        max={plafon}
+        step={10000}
+        value={huzott}
+        style={{ "--kitoltes": `${arany}%` } as CSSProperties}
+        aria-valuetext={
+          nincsHatar
+            ? "Mindegy, nincs alsó határ"
+            : `Legalább ${huzott.toLocaleString("hu-HU")} forint havonta`
+        }
+        onChange={(e) => setHuzott(Number(e.target.value))}
+        onPointerUp={(e) => rogzit(Number(e.currentTarget.value))}
+        onKeyUp={(e) => rogzit(Number(e.currentTarget.value))}
+        onBlur={(e) => rogzit(Number(e.currentTarget.value))}
+      />
+
+      <div className="flex justify-between text-caption text-text-tertiary tabular-nums">
+        <span>Minimálbér</span>
+        <span>{(plafon / 1000).toLocaleString("hu-HU")} e Ft</span>
+      </div>
+
+      <p className="text-caption text-text-secondary">
+        {nincsHatar
+          ? "Húzd jobbra, ha csak a jobban fizető munkák érdekelnek."
+          : "Csak azok a munkák maradnak, ahol ennyit vagy többet fizetnek."}
+      </p>
+    </div>
+  );
+}
+
+/** Egy szűrőcsoport a panelben. */
+function Blokk({
+  cim,
+  szam,
+  children,
+}: {
+  cim: string;
+  szam?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3 px-5 py-5">
+      <h3 className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-text-tertiary">
+        {cim}
+        {szam ? (
+          <span
+            className="inline-flex h-5 min-w-5 items-center justify-center
+                       rounded-pill bg-accent-soft px-1.5 text-caption
+                       font-semibold text-accent-primary tabular-nums"
+          >
+            {szam}
+          </span>
+        ) : null}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Jelölősor — valódi gomb `aria-pressed`-del, teljes szélességben kattintható.
+ * A natív jelölőnégyzet helyett azért, mert így az egész sor 48px-es
+ * érintőfelület, a jobb szélen pedig elfér a darabszám.
+ */
+function JeloloSor({
+  cimke,
+  darab,
+  aktiv,
+  onToggle,
+}: {
+  cimke: string;
+  darab?: number;
+  aktiv: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={aktiv}
+      onClick={onToggle}
+      className="group flex min-h-12 w-full items-center gap-3 rounded-md px-2
+                 text-left transition-colors duration-150 ease-out
+                 hover:bg-surface-secondary"
+    >
+      <span
+        aria-hidden
+        className={`inline-flex size-5 shrink-0 items-center justify-center
+                    rounded-sm border transition-colors duration-150 ease-out
+                    ${
+                      aktiv
+                        ? "border-accent-primary bg-accent-primary text-white"
+                        : "border-border-strong bg-surface-primary"
+                    }`}
+      >
+        {aktiv && <Check className="size-3.5" strokeWidth={3} />}
+      </span>
+      <span
+        className={`flex-1 text-body-sm ${
+          aktiv ? "font-medium text-text-primary" : "text-text-secondary"
+        }`}
+      >
+        {cimke}
+      </span>
+      {darab !== undefined && (
+        <span className="text-caption text-text-tertiary tabular-nums">
+          {darab}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/**
+ * Aktív szűrők a találati lista fölött.
+ *
+ * Külön komponens, mert nem a panelben van a helye: a jelölt mobilon becsukja
+ * a szűrőt, és utána is látnia kell, mi van bekapcsolva — és egy koppintással
+ * ki tudja venni.
+ */
+export function AktivSzurok() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [, startTransition] = useTransition();
+
+  const cimkek: { kulcs: string; ertek: string | null; szoveg: string }[] = [];
+
+  for (const szakma of (params.get("szakma") ?? "").split(",").filter(Boolean)) {
+    const maradek = (params.get("szakma") ?? "")
+      .split(",")
+      .filter((s) => s && s !== szakma)
+      .join(",");
+    cimkek.push({ kulcs: "szakma", ertek: maradek || null, szoveg: szakma });
+  }
+  for (const m of (params.get("muszak") ?? "").split(",").filter(Boolean)) {
+    const maradek = (params.get("muszak") ?? "")
+      .split(",")
+      .filter((s) => s && s !== m)
+      .join(",");
+    cimkek.push({ kulcs: "muszak", ertek: maradek || null, szoveg: m });
+  }
+  if (params.get("megye"))
+    cimkek.push({
+      kulcs: "megye",
+      ertek: null,
+      szoveg: `${params.get("megye")} megye`,
+    });
+  if (params.get("ber"))
+    cimkek.push({
+      kulcs: "ber",
+      ertek: null,
+      szoveg: `${Number(params.get("ber")).toLocaleString("hu-HU")} Ft-tól`,
+    });
+  if (params.get("szallas") === "1")
+    cimkek.push({ kulcs: "szallas", ertek: null, szoveg: "Van szállás" });
+  if (params.get("azonnali") === "1")
+    cimkek.push({ kulcs: "azonnali", ertek: null, szoveg: "Azonnal kezdhető" });
+  if (params.get("q"))
+    cimkek.push({
+      kulcs: "q",
+      ertek: null,
+      szoveg: `„${params.get("q")}"`,
+    });
+
+  if (cimkek.length === 0) return null;
+
+  function levesz(kulcs: string, uj: string | null) {
+    const p = new URLSearchParams(params.toString());
+    if (uj) p.set(kulcs, uj);
+    else p.delete(kulcs);
+    const qs = p.toString();
+    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL));
+  }
+
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {cimkek.map((c) => (
+        <li key={`${c.kulcs}-${c.szoveg}`}>
+          <button
+            type="button"
+            onClick={() => levesz(c.kulcs, c.ertek)}
+            className="inline-flex h-10 items-center gap-1.5 rounded-pill border
+                       border-accent-primary/25 bg-accent-soft pl-3.5 pr-2.5
+                       text-caption font-medium text-accent-primary
+                       transition-colors duration-150 ease-out
+                       hover:bg-accent-wash"
+          >
+            {c.szoveg}
+            <X className="size-3.5" aria-hidden />
+            <span className="sr-only">szűrő eltávolítása</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Rendezés — nem szűrő, ezért a találatok fölött van a helye. */
+export function Rendezes() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [, startTransition] = useTransition();
+
+  function valt(ertek: string) {
+    const p = new URLSearchParams(params.toString());
+    if (ertek === "friss") p.delete("rendez");
+    else p.set("rendez", ertek);
+    const qs = p.toString();
+    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL));
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <label
+        htmlFor="rendez"
+        className="shrink-0 text-caption font-medium text-text-secondary"
+      >
+        Rendezés
+      </label>
+      <select
+        id="rendez"
+        value={params.get("rendez") ?? "friss"}
+        onChange={(e) => valt(e.target.value)}
+        className="h-12 rounded-md border border-border-default
+                   bg-surface-secondary px-3 text-body-sm text-text-primary
+                   transition-colors duration-150 ease-out
+                   hover:border-border-strong focus:border-accent-primary
+                   focus:outline-none"
+      >
+        <option value="friss">Legfrissebb</option>
+        <option value="ber-csokkeno">Legmagasabb bér</option>
+        <option value="ber-novekvo">Legalacsonyabb bér</option>
+      </select>
+    </div>
+  );
+}

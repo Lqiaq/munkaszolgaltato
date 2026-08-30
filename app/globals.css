@@ -1,0 +1,428 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Munkaerőpiac — design tokenek
+   Forrás: DESIGN.md. Minden érték onnan származik; itt nincs kitalált szám.
+   ========================================================================== */
+
+@theme {
+  /* Felületek */
+  --color-surface-primary: #ffffff;
+  --color-surface-secondary: #f5f5f4;
+  --color-surface-elevated: #ffffff;
+  --color-surface-sunken: #fafaf9;
+
+  /* Szöveg */
+  --color-text-primary: #090b0c;
+  --color-text-secondary: #5c6063;
+  --color-text-tertiary: #8a8f93;
+
+  /* Keretek */
+  --color-border-default: #e3e3e1;
+  --color-border-subtle: #efefed;
+  --color-border-strong: #c9cac7;
+
+  /* Akcentus — kizárólag interaktív elemeken */
+  --color-accent-primary: #1f5fa8;
+  --color-accent-hover: #17497f;
+  --color-accent-soft: #eaf2fb;
+  /* Halvány égkék légkör a hero-sávhoz — az egyetlen dekoratív felület */
+  --color-accent-wash: #f2f7fd;
+
+  /* Állapotok */
+  --color-status-success: #15803d;
+  --color-status-warning: #a16207;
+  --color-status-error: #b91c1c;
+  --color-status-info: #1b4d8f;
+
+  /* Sugár — squircle-érzet */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Betű */
+  --font-sans: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+
+  /* Tipográfiai skála */
+  --text-overline: 0.75rem;
+  --text-caption: 0.8125rem;
+  --text-body-sm: 0.9375rem;
+  --text-body: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-h3: 1.1875rem;
+  --text-h2: 1.5rem;
+  --text-h1: 1.875rem;
+
+  /* Mozgás */
+  --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Enyhe túllövés — a beérkező elem „leül a helyére", nem odapattan */
+  --ease-out-back: cubic-bezier(0.34, 1.42, 0.64, 1);
+  /* Gyorsuló távozás — a kilépő elem elenged */
+  --ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+
+/*
+ * Csengő-lüktetés: akkor fut le egyszer, amikor új ajánlat érkezik a
+ * hero-mockupba. Jelzésértékű mozgás, nem dísz — ezért csak a váltás
+ * pillanatában, és csak egyszer.
+ */
+@keyframes csengo-lukteto {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18) rotate(-8deg);
+  }
+  60% {
+    transform: scale(1.05) rotate(5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.csengo-lukteto {
+  animation: csengo-lukteto 620ms var(--ease-out-back);
+}
+
+/*
+ * Ajánlat beérkezése: felülről ejtve, enyhe túllövéssel ül a helyére —
+ * ahogy egy értesítés érkezik a telefonon.
+ *
+ * Szándékosan @keyframes és nem transition: a kulcskockás animáció a
+ * beillesztés pillanatában magától elindul, nem kell hozzá két lépésben
+ * állapotot váltani. Így akkor is lefut, ha a lap épp nem rajzol
+ * képkockákat (háttérbe tett fül), ahol a requestAnimationFrame beragadna.
+ */
+@keyframes ajanlat-erkezik {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/*
+ * Szándékosan NINCS fill-mode. Így a kártya alapállapota a látható állapot,
+ * és az animáció csak hozzáadja a beérkezést. Ha az animáció valamiért nem
+ * futna le (letiltott mozgás, nem rajzoló fül), a kártya akkor is látszik —
+ * a fill-mode: both mellett viszont a kiinduló, átlátszó állapotban ragadna.
+ */
+.ajanlat-erkezik {
+  animation: ajanlat-erkezik 520ms var(--ease-out-back);
+}
+
+/*
+ * Bércsúszka a munkalehetőség-szűrőben.
+ *
+ * Natív `input[type=range]`, nem újraépített komponens: így megy billentyűvel,
+ * képernyőolvasóval és érintéssel is, ingyen. Csak a megjelenést írjuk felül.
+ *
+ * A kitöltött rész a `--kitoltes` egyéni tulajdonságból jön, amit a komponens
+ * állít be — így nem kell két egymásra rakott elem.
+ *
+ * A fogantyú 28 px, a sáv teljes magassága viszont 48 px: a DESIGN.md-ben
+ * előírt érintőfelület kesztyűs kézzel is elég nagy.
+ */
+.ber-csuszka {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ber-csuszka:focus {
+  outline: none;
+}
+
+/* Sáv — WebKit */
+.ber-csuszka::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--color-accent-primary) 0 var(--kitoltes, 0%),
+    var(--color-border-default) var(--kitoltes, 0%) 100%
+  );
+}
+
+/* Fogantyú — WebKit. A margó a 6 px-es sáv közepére emeli. */
+.ber-csuszka::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-primary);
+  border: 3px solid var(--color-surface-primary);
+  box-shadow: 0 1px 4px rgba(9, 11, 12, 0.28);
+  transition: transform 150ms var(--ease-emphasis);
+}
+
+.ber-csuszka:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.ber-csuszka:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+/* Sáv — Firefox */
+.ber-csuszka::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-default);
+}
+
+.ber-csuszka::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-primary);
+}
+
+/* Fogantyú — Firefox */
+.ber-csuszka::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-primary);
+  border: 3px solid var(--color-surface-primary);
+  box-shadow: 0 1px 4px rgba(9, 11, 12, 0.28);
+  transition: transform 150ms var(--ease-emphasis);
+}
+
+.ber-csuszka:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.ber-csuszka:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ber-csuszka::-webkit-slider-thumb,
+  .ber-csuszka::-moz-range-thumb {
+    transition: none;
+  }
+}
+
+/*
+ * Szakmaszalag: két sor szakmanév vándorol egymás alatt, ellentétes irányba.
+ *
+ * Miért mozog: húsz szakma egy sorban nem fér ki, tördelve viszont egy nagy,
+ * statikus címkefal lenne. A vándorlás állandó magasságban mutatja meg a teljes
+ * kínálatot — a mozgás itt információt hordoz, nem dísz.
+ *
+ * Miért két sor, ellentétesen: az ellenirányú mozgás elárulja, hogy nem egy
+ * hosszú lista csúszik el előtted, hanem sok különálló szakma. Egyetlen sor
+ * széles képernyőn ráadásul üresnek hat.
+ *
+ * Mindkét sor NÉGYSZER tartalmazza a saját listáját, és pontosan egynegyednyit
+ * mozdul el — vagyis egy teljes másolatnyit —, ezért a hurok varratmentes.
+ *
+ * Miért négy és nem kettő: két másolatnál a ciklus végén a szalag jobb széle
+ * beúszna a képbe, ha a lista rövidebb a képernyőnél. Széles monitoron pontosan
+ * ez történt. Négy másolattal a látható sáv 3 másolatnyi (kb. 3600 képpont)
+ * szélességig végig kitöltött.
+ *
+ * Az elemek között nincs `gap`, hanem mindegyiknek saját jobb margója van — így
+ * a másolatok szélessége pontosan egyenlő, és nem csúszik el a varrat.
+ *
+ * Csak `transform` mozog, layout-tulajdonságot nem animálunk.
+ */
+@keyframes szakma-szalag-jobbra {
+  from {
+    transform: translate3d(-25%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes szakma-szalag-balra {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-25%, 0, 0);
+  }
+}
+
+.szakma-szalag {
+  width: max-content;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/*
+ * A két sor sebessége szándékosan nem azonos. A tíz-tíz szakma szélessége is
+ * eltér, ezért az azonos időtartam eltérő sebességet adna; így viszont
+ * mindkettő nagyjából 38 képpont/másodperccel halad, és a soronként eltérő
+ * ütem miatt nem áll össze a két sor egyetlen ritmussá.
+ *
+ * Az időtartam egy másolatnyi útra vonatkozik, nem a teljes szalagra.
+ */
+.szakma-szalag-jobbra {
+  animation-name: szakma-szalag-jobbra;
+  animation-duration: 32s;
+}
+
+.szakma-szalag-balra {
+  animation-name: szakma-szalag-balra;
+  animation-duration: 36s;
+}
+
+/* Egérrel megállítható — aki el akar olvasni egy nevet, tudja olvasni. */
+.szakma-szalag-keret:hover .szakma-szalag,
+.szakma-szalag-keret:focus-within .szakma-szalag {
+  animation-play-state: paused;
+}
+
+/*
+ * A két szélén elhalványul, hogy a nevek ne vágódjanak el élesen. A maszk
+ * mobilon keskenyebb, mert ott a hasznos szélesség is kevesebb.
+ */
+.szakma-szalag-keret {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 40px,
+    #000 calc(100% - 40px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 40px,
+    #000 calc(100% - 40px),
+    transparent
+  );
+}
+
+@media (min-width: 768px) {
+  .szakma-szalag-keret {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 96px,
+      #000 calc(100% - 96px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 96px,
+      #000 calc(100% - 96px),
+      transparent
+    );
+  }
+}
+
+/*
+ * Csökkentett mozgás: mindkét sor megáll. Nem tűnik el — a kínálat ugyanúgy
+ * látszik, csak nem vándorol.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .szakma-szalag {
+    animation: none;
+    transform: none;
+  }
+}
+
+/*
+ * A rendszer sötét beállítását SZÁNDÉKOSAN nem követjük.
+ *
+ * Indok: a célközönség kékgalléros szakmunkás, aki gyakran kültéren, napfényben
+ * nézi a telefonját — ott a világos, magas kontrasztú felület olvashatóbb. A
+ * termék emellett bizalmi felület (munkaajánlat), ahol a világos vászon
+ * nyitottabbnak és megbízhatóbbnak hat.
+ *
+ * A sötét tokenkészlet megmarad, de csak kézzel, `data-theme="dark"` mellett
+ * aktiválható — így egy későbbi, felhasználó által kapcsolható sötét mód nem
+ * igényel újraírást.
+ */
+:root[data-theme="dark"] {
+  --color-surface-primary: #0b0c0d;
+  --color-surface-secondary: #16181a;
+  --color-surface-elevated: #1e2124;
+  --color-surface-sunken: #08090a;
+  --color-text-primary: #f7f7f6;
+  --color-text-secondary: #a3a7aa;
+  --color-text-tertiary: #6b7073;
+  --color-border-default: #2c2f32;
+  --color-border-subtle: #1f2225;
+  --color-border-strong: #3d4144;
+  --color-accent-primary: #5b9be8;
+  --color-accent-hover: #7db2ee;
+  --color-accent-soft: #16283d;
+  --color-status-success: #4ade80;
+  --color-status-warning: #facc15;
+  --color-status-error: #f87171;
+  --color-status-info: #5b9be8;
+}
+
+/* ========================================================================== */
+
+* {
+  border-color: var(--color-border-default);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fókusz: mindig látható, sosem eltüntetve */
+:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* A DESIGN.md 6. szakasza: nem-esszenciális mozgás kikapcsol */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Csak képernyőolvasónak */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

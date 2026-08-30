@@ -1,0 +1,202 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Home,
+  UserRound,
+  Inbox,
+  Search,
+  Bookmark,
+  Bell,
+  LifeBuoy,
+  type LucideIcon,
+} from "lucide-react";
+
+/**
+ * AppNav — DESIGN.md 5. szakasz.
+ * Mobilon alsó fix sáv (hüvelykujjal elérhető), asztalin felső sáv.
+ * Az aktív elemet akcentusszín jelöli, nem háttér — így napfényben is látszik.
+ * Ikon soha nem áll címke nélkül.
+ *
+ * Az ikonok itt, a kliensoldalon dőlnek el: a Lucide-komponensek függvények,
+ * azokat nem lehet szerverkomponensből propként átadni.
+ */
+
+type Valtozat = "jelolt" | "munkaltato";
+type NavElem = {
+  href: string;
+  cimke: string;
+  /** Az alsó sávban négy elem fér ki — ott rövidebb felirat kell. */
+  rovidCimke?: string;
+  icon: LucideIcon;
+};
+
+const NAVIGACIO: Record<Valtozat, { cimSzoveg: string; elemek: NavElem[] }> = {
+  jelolt: {
+    cimSzoveg: "Álláskereső",
+    elemek: [
+      { href: "/jelolt", cimke: "Áttekintés", rovidCimke: "Kezdőlap", icon: Home },
+      { href: "/jelolt/profil", cimke: "Profilom", icon: UserRound },
+      { href: "/jelolt/ajanlatok", cimke: "Ajánlatok", icon: Inbox },
+      {
+        href: "/jelolt/ertesitesek",
+        cimke: "Értesítések",
+        rovidCimke: "Értesítés",
+        icon: Bell,
+      },
+    ],
+  },
+  munkaltato: {
+    cimSzoveg: "Munkáltató",
+    elemek: [
+      {
+        href: "/munkaltato",
+        cimke: "Áttekintés",
+        rovidCimke: "Kezdőlap",
+        icon: Home,
+      },
+      { href: "/munkaltato/kereses", cimke: "Keresés", icon: Search },
+      { href: "/munkaltato/mentett", cimke: "Mentett", icon: Bookmark },
+      {
+        href: "/munkaltato/ertesitesek",
+        cimke: "Értesítések",
+        rovidCimke: "Értesítés",
+        icon: Bell,
+      },
+    ],
+  },
+};
+
+export function AppNav({ valtozat }: { valtozat: Valtozat }) {
+  const { cimSzoveg, elemek } = NAVIGACIO[valtozat];
+  const utvonal = usePathname();
+  const aktivE = (href: string) =>
+    utvonal === href || (href !== "/" && utvonal.startsWith(`${href}/`));
+
+  return (
+    <>
+      {/* Asztali — felső sáv */}
+      <nav
+        aria-label="Fő navigáció"
+        className="sticky top-0 z-20 hidden border-b border-border-subtle
+                   bg-surface-primary/95 backdrop-blur md:block"
+      >
+        <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-6 px-6">
+          <Link
+            href="/"
+            className="text-body font-semibold tracking-tight text-text-primary"
+          >
+            Munkaerőpiac
+            <span className="ml-2 text-caption font-normal text-text-tertiary">
+              {cimSzoveg}
+            </span>
+          </Link>
+          <ul className="flex items-center gap-1">
+            {elemek.map(({ href, cimke, icon: Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={aktivE(href) ? "page" : undefined}
+                  className={`inline-flex h-10 items-center gap-2 rounded-md px-3
+                              text-body-sm font-medium transition-colors duration-150
+                              ease-out hover:bg-surface-secondary ${
+                                aktivE(href)
+                                  ? "text-accent-primary"
+                                  : "text-text-secondary"
+                              }`}
+                >
+                  <Icon className="size-4" aria-hidden />
+                  {cimke}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="ml-auto flex items-center gap-1">
+            <Link
+              href="/ugyfelszolgalat"
+              className="inline-flex h-10 items-center gap-2 rounded-md px-3
+                         text-body-sm font-medium text-text-secondary
+                         transition-colors duration-150 ease-out
+                         hover:bg-surface-secondary hover:text-text-primary"
+            >
+              <LifeBuoy className="size-4" aria-hidden />
+              Ügyfélszolgálat
+            </Link>
+            <form action="/api/kilepes" method="post">
+              <button
+                type="submit"
+                className="h-10 rounded-md px-3 text-body-sm font-medium
+                           text-text-secondary transition-colors duration-150
+                           ease-out hover:bg-surface-secondary hover:text-text-primary"
+              >
+                Kilépés
+              </button>
+            </form>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobil — alsó fix sáv */}
+      <nav
+        aria-label="Fő navigáció"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle
+                   bg-surface-elevated md:hidden"
+        style={{ boxShadow: "0 -8px 24px rgba(9,11,12,0.06)" }}
+      >
+        <ul className="flex">
+          {elemek.map(({ href, cimke, rovidCimke, icon: Icon }) => (
+            <li key={href} className="flex-1">
+              <Link
+                href={href}
+                aria-current={aktivE(href) ? "page" : undefined}
+                className={`flex h-14 flex-col items-center justify-center gap-1
+                            transition-colors duration-150 ease-out ${
+                              aktivE(href)
+                                ? "text-accent-primary"
+                                : "text-text-secondary"
+                            }`}
+              >
+                <Icon className="size-5" aria-hidden />
+                <span className="text-overline font-medium">
+                  {rovidCimke ?? cimke}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+/**
+ * AppFooter — mobilon az alsó sávba nem fér ki az ügyfélszolgálat és a
+ * kilépés, ezért itt kapnak helyet. Asztalin a fejlécben már ott vannak.
+ */
+export function AppFooter() {
+  return (
+    <footer className="mt-12 border-t border-border-subtle pt-6 md:hidden">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Link
+          href="/ugyfelszolgalat"
+          className="inline-flex h-11 items-center gap-2 text-body-sm
+                     text-text-secondary underline-offset-4 hover:underline"
+        >
+          <LifeBuoy className="size-4" aria-hidden />
+          Ügyfélszolgálat
+        </Link>
+        <form action="/api/kilepes" method="post">
+          <button
+            type="submit"
+            className="h-11 text-body-sm text-text-secondary underline-offset-4
+                       hover:underline"
+          >
+            Kilépés
+          </button>
+        </form>
+      </div>
+    </footer>
+  );
+}

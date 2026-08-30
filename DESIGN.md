@@ -1,0 +1,266 @@
+# Munkaerőpiac Design System
+
+Forrás-referenciák: **Layer B — `aside.md`** (bright product-app kánon: fehér vászon,
+tintafekete szöveg, lágy szürke squircle-felületek, hajszálvékony elválasztók,
+semleges-első akcentushasználat). Layer A taste-skill nem volt telepítve a
+gépen, ezért az `aside` komponens-anatómiáját és a router közös axiómáit
+használom végrehajtási fegyelemként.
+
+**Célközönség:** kékgalléros szakmunkás, középkategóriás Androidon, gyakran
+kültéren, munka közben. Ez minden döntést felülír.
+
+---
+
+## 1. Atmosphere & Identity
+
+**Egy jól megvilágított műhely hirdetőtáblája.** Nem toborzóportál-érzés, nem
+céges HR-szoftver: gyakorlatias felület, ahol minden elem elsőre olvasható,
+és semmi nincs ott dísznek.
+
+A **signature** a *magabiztos üresség és az egyetlen dolgozó kék* kontrasztja:
+a vászon szinte teljesen fehér, a szöveg tintafekete, a felületek lágy szürke
+squircle-ök — és ebben a csendben egyetlen mély, munkás kék hordozza az összes
+cselekvést. Az akcentus soha nem dekoráció; ha kéket látsz, ott tenni lehet
+valamit.
+
+A megjegyezhető pillanat: a **profil-teljességmérő**, ami kitöltés közben
+láthatóan telik. A hosszú űrlapból így lesz haladás — ez az egyetlen hely, ahol
+a felület megjutalmazza a felhasználót.
+
+A felület **mindig világos**, akkor is, ha a telefon sötét módban van — a
+célközönség napfényben nézi, és ott a világos vászon olvashatóbb.
+
+**Amit tudatosan NEM csinálunk:** nincs illusztrációs pöttyözés, nincs
+árnyék-orgia, nincs színes háttér a tartalom mögött. Napfényben olvasható
+kontraszt és nagy érintőfelületek fontosabbak, mint bármilyen effekt.
+
+**Egyetlen engedmény:** a landing hero mögött egy halvány égkék sáv
+(`--accent-wash`) fentről lefelé fehérbe olvad. Ez az `aside` referencia
+légkör-sávjának visszafogott változata: megtöri a nyers fehéret, és jelzi,
+hogy ez egy gondozott termék — de nem von el semmit. Az alkalmazáson belül
+sehol máshol nincs gradiens.
+
+---
+
+## 2. Color
+
+Egyetlen akcentus: `--accent-primary`, egy telt, kissé tintás kék. Nem a
+szokásos világos SaaS-kék — mélyebb és földhözragadtabb, hogy komolynak és
+megbízhatónak hasson, ne startupos-nak; de elég élénk ahhoz, hogy a fehér
+vásznon ne hasson nehéznek.
+
+| Szerep | Token | Light | Dark | Használat |
+|---|---|---|---|---|
+| Surface/primary | `--surface-primary` | `#FFFFFF` | `#0B0C0D` | Fő háttér |
+| Surface/secondary | `--surface-secondary` | `#F5F5F4` | `#16181A` | Kártyák, panelek, inputok |
+| Surface/elevated | `--surface-elevated` | `#FFFFFF` | `#1E2124` | Modálok, lenyílók |
+| Surface/sunken | `--surface-sunken` | `#FAFAF9` | `#08090A` | Oldalsáv, üres állapot |
+| Text/primary | `--text-primary` | `#090B0C` | `#F7F7F6` | Címek, törzsszöveg |
+| Text/secondary | `--text-secondary` | `#5C6063` | `#A3A7AA` | Segédszöveg, meta |
+| Text/tertiary | `--text-tertiary` | `#8A8F93` | `#6B7073` | Tiltott, halvány |
+| Border/default | `--border-default` | `#E3E3E1` | `#2C2F32` | Kártyakeret, elválasztó |
+| Border/subtle | `--border-subtle` | `#EFEFED` | `#1F2225` | Lágy elválasztás |
+| Border/strong | `--border-strong` | `#C9CAC7` | `#3D4144` | Input fókusz előtti keret |
+| Accent/primary | `--accent-primary` | `#1F5FA8` | `#5B9BE8` | Gombok, linkek, aktív állapot |
+| Accent/hover | `--accent-hover` | `#17497F` | `#7DB2EE` | Hover |
+| Accent/soft | `--accent-soft` | `#EAF2FB` | `#16283D` | Kijelölt sor, badge háttér |
+| Accent/wash | `--accent-wash` | `#F2F7FD` | — | **Csak a landing hero légkörsávja** |
+| Status/success | `--status-success` | `#15803D` | `#4ADE80` | Kész, elfogadva |
+| Status/warning | `--status-warning` | `#A16207` | `#FACC15` | Hiányos profil |
+| Status/error | `--status-error` | `#B91C1C` | `#F87171` | Hiba, elutasítva |
+| Status/info | `--status-info` | `#1B4D8F` | `#5B9BE8` | Tájékoztatás |
+
+### ⚠️ Világos mód, kötelezően
+
+**A rendszer sötét beállítását szándékosan NEM követjük.** A `prefers-color-scheme`
+nincs bekötve; a sötét tokenkészlet csak kézzel, `data-theme="dark"` mellett
+aktiválható.
+
+Indok:
+- a célközönség **kültéren, napfényben** nézi a telefonját — ott a világos,
+  magas kontrasztú felület olvashatóbb
+- **bizalmi felület** (munkaajánlat): a világos vászon nyitottabbnak hat
+- a `<meta name="color-scheme" content="light">` miatt a böngésző sem színezi
+  sötétre az űrlapelemeket és a görgetősávot
+
+Egy későbbi, felhasználó által kapcsolható sötét mód nem igényel újraírást —
+a tokenek megvannak.
+
+### Szabályok
+- **Az akcentus kizárólag interaktív elemeken.** Dísznek soha.
+- **Egyetlen kivétel:** `--accent-wash`, a landing hero halvány égkék sávja.
+  Ez az egész alkalmazás egyetlen dekoratív felülete. Máshol nem használjuk.
+- A mélységet **tonális eltolás + hajszálkeret** adja, nem színes háttér.
+- Kontraszt: törzsszöveg min. **7:1**, segédszöveg min. **4.5:1** — a célközönség
+  gyakran kültéren, tükröződő kijelzőn nézi.
+- Új szín csak úgy létezhet, ha előbb bekerül ebbe a táblába.
+
+---
+
+## 3. Typography
+
+**Egyetlen családot használunk.** Egy kékgalléros felületen a
+betűtípus-variáció zaj, nem karakter.
+
+### Font Stack
+- **Primary:** `Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`
+- **Mono:** `"Geist Mono", ui-monospace, "SF Mono", monospace` — csak azonosítókhoz
+
+### Scale
+
+| Szint | Méret | Súly | Sormagasság | Tracking | Használat |
+|---|---|---|---|---|---|
+| Display | `clamp(2rem, 6vw, 3rem)` | 600 | 1.08 | -0.02em | Landing hero |
+| H1 | 30px / 1.875rem | 600 | 1.15 | -0.015em | Oldalcím |
+| H2 | 24px / 1.5rem | 600 | 1.25 | -0.01em | Szekciócím |
+| H3 | 19px / 1.1875rem | 600 | 1.35 | 0 | Kártyacím |
+| Body/lg | 18px / 1.125rem | 400 | 1.6 | 0 | Bevezető |
+| Body | 16px / 1rem | 400 | 1.6 | 0 | Alapértelmezett |
+| Body/sm | 15px / 0.9375rem | 400 | 1.5 | 0 | Másodlagos |
+| Caption | 13px / 0.8125rem | 500 | 1.4 | 0.01em | Címke, meta |
+| Overline | 12px / 0.75rem | 600 | 1.3 | 0.06em | Szekciócímke, nagybetűs |
+
+### Szabályok
+- **Törzsszöveg soha nem megy 15px alá.** (A generikus 14px itt kevés.)
+- Max 2 betűcsalád. Súlyból csak 400/500/600 — bold nincs.
+- Negatív tracking csak Display és H1 szinten.
+- Magyar szöveg: kerüljük a nagybetűs blokkokat az ékezetek miatt; Overline
+  kivétel, az rövid.
+
+---
+
+## 4. Spacing & Layout
+
+Alapegység: **4px**.
+
+| Token | Érték | Használat |
+|---|---|---|
+| `--space-1` | 4px | ikon–címke |
+| `--space-2` | 8px | inline csoport |
+| `--space-3` | 12px | belső mezőköz |
+| `--space-4` | 16px | alap padding, mobil margó |
+| `--space-5` | 20px | kényelmes belső köz |
+| `--space-6` | 24px | kártya padding |
+| `--space-8` | 32px | kártyacsoportok között |
+| `--space-10` | 40px | szekció |
+| `--space-12` | 48px | nagy szekcióváltás |
+| `--space-16` | 64px | oldalszintű ritmus |
+| `--space-20` | 80px | hero |
+
+### Grid
+- Max tartalomszélesség: **1180px**; szövegoszlop max **68ch**
+- Mobil margó: `--space-4` (16px); tablet+: `--space-6`
+- Breakpointok: `sm 640` · `md 768` · `lg 1024` · `xl 1280`
+
+### Érintés — kötelező
+- **Minden interaktív elem min. 48×48px** tényleges érintőfelület.
+- Gombok közti minimális rés: `--space-2` (8px).
+- Elsődleges cselekvés mobilon **teljes szélességű**.
+
+---
+
+## 5. Components
+
+Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
+`--radius-md 12px` · `--radius-lg 16px` · `--radius-pill 999px`.
+
+### Button
+- **Struktúra:** `<button class="btn btn--{variant} btn--{size}">{ikon?}{címke}</button>`
+- **Variánsok:** `primary` (tömör akcentus) · `secondary` (szürke felület) ·
+  `ghost` (keret nélkül) · `danger`
+- **Méretek:** `md` 48px magas (alap) · `lg` 56px (mobil elsődleges) · `sm` 40px (csak asztali eszköztár)
+- **Sugár:** `--radius-md`; a landing fő CTA-ja `--radius-pill`
+- **Állapotok:** default · hover (`--accent-hover`, 150ms) · active (`scale .98`) ·
+  focus-visible (2px akcentusgyűrű, 2px offset) · disabled (`--text-tertiary`, nincs pointer) ·
+  loading (pörgő ikon, címke marad, `aria-busy`)
+- **Akadálymentesség:** valódi `<button>`, `:focus-visible` mindig látható, min. 48px
+- **Motion:** csak `background-color`, `transform`; 150ms ease-out
+
+### Input / Field
+- **Struktúra:** `<label>` + `<input|select|textarea>` + segédszöveg/hibaüzenet
+- **Felület:** `--surface-secondary`, 1px `--border-default`, `--radius-md`, 48px magas
+- **Állapotok:** default · hover (`--border-strong`) · focus (akcentuskeret + gyűrű) ·
+  disabled · **error** (`--status-error` keret + üzenet, `aria-invalid`)
+- **Akadálymentesség:** `<label for>` mindig; a hiba `aria-describedby`-jal kötve;
+  placeholder soha nem helyettesíti a címkét
+
+### Card
+- **Felület:** `--surface-primary`, 1px `--border-default`, `--radius-lg`, `--space-6` padding
+- **Variánsok:** `static` · `interactive` (hover: `--border-strong`)
+- **Motion:** csak keretszín, 150ms
+
+### Badge
+- **Variánsok:** `neutral` · `accent` · `success` · `warning` · `error`
+- Pill sugár, 13px/500, `--space-1`/`--space-3` padding
+
+### FilterChip *(a keresés magja)*
+- Be/ki kapcsolható pill; aktívan `--accent-soft` háttér + akcentus keret
+- Valódi `<button aria-pressed>`; min. 40px magas, 48px érintőfelület
+
+### ProgressMeter *(a signature)*
+- Vízszintes sáv + százalék; `--accent-primary` kitöltés `--surface-secondary`-n
+- `role="progressbar"` + `aria-valuenow`
+- **Motion:** `transform: scaleX()` 300ms `ease-in-out` — soha `width`
+
+### EmptyState
+- Lucide ikon (24px, `--text-tertiary`) + cím (H3) + magyarázat (Body/sm) + opcionális CTA
+- Minden lista-nézetnek kötelező üres állapota van
+
+### VisszaLink
+- **Struktúra:** `<Link>` + `ArrowLeft` ikon + címke
+- **Használat:** minden zsákutca-oldal tetején (belépés, regisztráció)
+- **Miért kell:** a fejléc szóvédjegye nem elég — nem néz ki gombnak, és
+  mobilon nem egyértelmű, hogy kattintható. Kivezető út nélkül a felhasználó
+  a böngésző vissza gombjára kényszerül.
+- **Magasság:** 48px, hogy az érintésszabály itt is teljesüljön
+
+### AppNav
+- Mobil: alsó fix sáv, 3–4 elem, ikon + 12px címke, 56px magas
+- Asztali: felső sáv, bal logó, középen szekciók, jobbra fiók
+- Aktív elem: akcentus ikon + címke, nem háttérszín
+
+---
+
+## 6. Motion & Interaction
+
+| Típus | Idő | Easing | Használat |
+|---|---|---|---|
+| Micro | 150ms | `ease-out` | gomb, chip, hover |
+| Standard | 250ms | `ease-in-out` | panel, tab, mérősáv |
+| Emphasis | 400ms | `cubic-bezier(0.16, 1, 0.3, 1)` | lépésváltás a profilkitöltőben |
+
+### Szabályok
+- Csak `transform`, `opacity`, `background-color`, `border-color`. Layout-tulajdonságot soha.
+- Minden interaktív elemnek van hover + active + focus-visible állapota.
+- **Slop-tilalom:** ha egy mozgás nem jelez állapotváltást vagy affordanciát, nem kerül bele.
+- `prefers-reduced-motion: reduce` → minden nem-esszenciális animáció kikapcsol.
+
+---
+
+## 7. Depth & Surface
+
+**Stratégia: `mixed` — elsődlegesen tonális eltolás + hajszálkeret, árnyék csak lebegő rétegen.**
+
+Indoklás: olcsó Android-kijelzőn és napfényben az árnyék alig látszik, a
+tonális eltolás viszont igen. Az árnyékot ezért csak arra tartjuk fenn, ami
+tényleg a tartalom *fölött* van.
+
+| Réteg | Kezelés |
+|---|---|
+| Vászon | `--surface-primary` |
+| Kártya, input | `--surface-secondary` + 1px `--border-default` |
+| Oldalsáv, üres terület | `--surface-sunken` |
+| Lenyíló, modál, alsó sáv | `--surface-elevated` + `0 8px 24px rgba(9,11,12,0.12)` |
+| Elválasztó | 1px `--border-subtle` |
+
+---
+
+## 8. Nyelvi szabályok *(projektspecifikus kiegészítés)*
+
+A célközönség miatt a szöveg is designdöntés:
+
+- **Magyarul, tegeződve, egyszerűen.** „Add meg", nem „Kérjük, adja meg".
+- **Nincs HR-zsargon.** Nem „kompetencia-portfólió", hanem „mit tudsz".
+- **Nincs angol szó**, ha van magyar: *jelentkezés*, nem *apply*; *ajánlat*, nem *offer*.
+- Hibaüzenet mindig megmondja, **mit kell tenni**, nem azt, mi történt.
+- Ikon soha nem áll önmagában címke nélkül a fő navigációban.
