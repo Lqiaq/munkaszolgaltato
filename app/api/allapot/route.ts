@@ -8,14 +8,36 @@ import { createClient } from "@libsql/client/web";
  * beállítás, nem áll-e a kapcsolat, vagy csak a séma nincs még feltöltve.
  * Enélkül a Next éles módban csak egy azonosítót mutat a hiba helyett.
  *
- * **Titkot nem ad ki:** a tokent egyáltalán nem, az adatbázis címéből is csak
- * a gépnevet — a jelszó jellegű részt soha.
+ * **Titkot nem ad ki.** Sem a tokent, sem a cím teljes értékét — a címből
+ * csak a gépnév megy ki. A hibaüzenetekből is kitakarjuk a beállítások
+ * értékét: a meghajtó ugyanis beleírja a kapott — esetleg elgépelt — értéket,
+ * és így egy rossz helyre másolt token a válaszban kötne ki.
  *
  * ⚠️ Ez fejlesztést segítő végpont. Az éles indulás előtt vagy vedd ki, vagy
  * tedd belépéshez kötötté.
  */
 
 export const dynamic = "force-dynamic";
+
+/**
+ * A beállítások értékét kitakarja a szövegből.
+ *
+ * Erre azért van szükség, mert a libSQL hibaüzenetébe belekerül a kapott cím.
+ * Ha valaki a tokent másolja a cím mezőjébe, a token a válaszban jelenne meg.
+ */
+function titkokNelkul(szoveg: string, ertekek: (string | undefined)[]) {
+  let ki = szoveg;
+  for (const ertek of ertekek) {
+    if (ertek && ertek.length > 6) ki = ki.split(ertek).join("[kitakarva]");
+  }
+  // Biztonsági háló: bármilyen JWT-szerű minta is menjen ki takarva.
+  return ki.replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[kitakarva]");
+}
+
+/** Tokennek látszik-e — ilyenkor valószínűleg rossz mezőbe került. */
+function tokennekLatszik(ertek: string) {
+  return ertek.startsWith("ey") && ertek.split(".").length === 3;
+}
 
 const VART_TABLAK = [
   "users",
@@ -47,12 +69,43 @@ export async function GET() {
   }
 
   // Csak a gépnév megy ki, a cím többi része nem.
-  let gepnev = "(értelmezhetetlen cím)";
+  let gepnev: string | null = null;
   try {
     gepnev = new URL(url.replace(/^libsql:/, "https:")).hostname;
   } catch {}
 
+  if (!gepnev) {
+    return NextResponse.json(
+      {
+        rendben: false,
+        hol: "beallitas",
+        baj: "A TURSO_DATABASE_URL nem érvényes cím.",
+        valoszinuOk: tokennekLatszik(url)
+          ? "Az érték tokennek látszik — valószínűleg a két változó fel van cserélve."
+          : "A címnek libsql://valami.turso.io alakúnak kell lennie.",
+        teendo:
+          "TURSO_DATABASE_URL = libsql://... , TURSO_AUTH_TOKEN = az ey-nal kezdődő token. " +
+          "A javítás után ÚJ deploy kell.",
+      },
+      { status: 500 }
+    );
+  }
+
   const alap = { adatbazisGepnev: gepnev, vanToken: Boolean(token) };
+
+  if (!token) {
+    return NextResponse.json(
+      {
+        ...alap,
+        rendben: false,
+        hol: "beallitas",
+        baj: "Nincs TURSO_AUTH_TOKEN környezeti változó.",
+        teendo:
+          "Vercel → Settings → Environment Variables. A felvétel után ÚJ deploy kell.",
+      },
+      { status: 500 }
+    );
+  }
 
   try {
     const kliens = createClient({ url, authToken: token });
@@ -101,7 +154,10 @@ export async function GET() {
         ...alap,
         rendben: false,
         hol: "kapcsolat",
-        baj: hiba instanceof Error ? hiba.message : String(hiba),
+        baj: titkokNelkul(
+          hiba instanceof Error ? hiba.message : String(hiba),
+          [url, token]
+        ),
         teendo:
           "Ellenőrizd, hogy a cím és a token ugyanahhoz a Turso-adatbázishoz tartozik-e.",
       },
