@@ -6,17 +6,23 @@
  *
  * Futtatás:  node scripts/seed.mjs
  */
-import Database from "better-sqlite3";
+import { createClient } from "@libsql/client/web";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
-import { readFileSync, mkdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { adatbazisKliensAdatai } from "./kornyezet.mjs";
 
-mkdirSync("./data", { recursive: true });
-const db = new Database("./data/munkaeropiac.db");
+const db = createClient(adatbazisKliensAdatai());
 
-// Ugyanazt a sémát futtatjuk, amit az alkalmazás — így a seed önállóan is
-// működik, üres adatbázison is.
-db.exec(readFileSync("./lib/schema.sql", "utf8"));
+// Ugyanazt a sémát futtatjuk, amit a migrációs szkript — így a seed üres
+// adatbázison, önállóan is működik.
+await db.executeMultiple(readFileSync("./lib/schema.sql", "utf8"));
+
+/** Létezik-e már ilyen sor? A seed többször is futtatható. */
+async function vanMar(sql, args) {
+  const eredmeny = await db.execute({ sql, args });
+  return eredmeny.rows.length > 0;
+}
 const most = Date.now();
 const jelszo = bcrypt.hashSync("tesztjelszo123", 10);
 
@@ -33,39 +39,44 @@ const JELOLTEK = [
   ["Betanított munkás", 1, "Komárom-Esztergom", "Oroszlány", 300000, 20, 0, 1, null, "Gyorsan tanulok, szeretnék szakmát szerezni."],
 ];
 
-const beszurUser = db.prepare(
-  "INSERT INTO users (id, email, password_hash, role, nev, telefon, created_at) VALUES (?,?,?,?,?,?,?)"
-);
-const beszurProfil = db.prepare(`
+const USER_SQL =
+  "INSERT INTO users (id, email, password_hash, role, nev, telefon, created_at) VALUES (?,?,?,?,?,?,?)";
+const PROFIL_SQL = `
   INSERT INTO jelolt_profilok
     (user_id, szakma, tapasztalat_ev, megye, telepules, berigeny_min, bejaras_km,
      vallal_szallast, vallal_muszakot, mikortol, jogositvanyok, bemutatkozas, lathato, updated_at)
   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?)
-`);
-const beszurCeg = db.prepare(
-  "INSERT INTO munkaltato_profilok (user_id, cegnev, adoszam, megye, telepules, updated_at) VALUES (?,?,?,?,?,?)"
-);
+`;
+const CEG_SQL =
+  "INSERT INTO munkaltato_profilok (user_id, cegnev, adoszam, megye, telepules, updated_at) VALUES (?,?,?,?,?,?)";
+const VAN_USER = "SELECT 1 FROM users WHERE email = ?";
 
 let db_uj = 0;
-JELOLTEK.forEach((j, i) => {
+for (const [i, j] of JELOLTEK.entries()) {
   const email = `jelolt${i + 1}@teszt.hu`;
-  if (db.prepare("SELECT 1 FROM users WHERE email = ?").get(email)) return;
+  if (await vanMar(VAN_USER, [email])) continue;
   const id = randomUUID();
-  beszurUser.run(id, email, jelszo, "jelolt", `Teszt Jelölt ${i + 1}`, null, most);
-  beszurProfil.run(id, j[0], j[1], j[2], j[3], j[4], j[5], j[6], j[7], null, j[8], j[9], most);
-  db_uj++;
-});
-
-if (!db.prepare("SELECT 1 FROM users WHERE email = ?").get("ceg@teszt.hu")) {
-  const id = randomUUID();
-  beszurUser.run(id, "ceg@teszt.hu", jelszo, "munkaltato", "Teszt Ügyintéző", null, most);
-  beszurCeg.run(id, "Teszt Ipari Kft.", null, "Komárom-Esztergom", "Tatabánya", most);
+  await db.batch([
+    { sql: USER_SQL, args: [id, email, jelszo, "jelolt", `Teszt Jelölt ${i + 1}`, null, most] },
+    { sql: PROFIL_SQL, args: [id, j[0], j[1], j[2], j[3], j[4], j[5], j[6], j[7], null, j[8], j[9], most] },
+  ]);
   db_uj++;
 }
 
-if (!db.prepare("SELECT 1 FROM users WHERE email = ?").get("admin@teszt.hu")) {
+if (!(await vanMar(VAN_USER, ["ceg@teszt.hu"]))) {
   const id = randomUUID();
-  beszurUser.run(id, "admin@teszt.hu", jelszo, "admin", "Teszt Admin", null, most);
+  await db.batch([
+    { sql: USER_SQL, args: [id, "ceg@teszt.hu", jelszo, "munkaltato", "Teszt Ügyintéző", null, most] },
+    { sql: CEG_SQL, args: [id, "Teszt Ipari Kft.", null, "Komárom-Esztergom", "Tatabánya", most] },
+  ]);
+  db_uj++;
+}
+
+if (!(await vanMar(VAN_USER, ["admin@teszt.hu"]))) {
+  await db.execute({
+    sql: USER_SQL,
+    args: [randomUUID(), "admin@teszt.hu", jelszo, "admin", "Teszt Admin", null, most],
+  });
   db_uj++;
 }
 
@@ -298,22 +309,29 @@ const POZICIOK = [
   },
 ];
 
-const beszurPozicio = db.prepare(`
+const POZICIO_SQL = `
   INSERT INTO poziciok
     (id, munkaltato_id, cegnev, pozicio, szakma, megye, telepules, ber_min, ber_max,
      muszak, szallas, azonnali, leiras, elvarasok, publikus, created_at)
   VALUES (?,NULL,?,?,?,?,?,?,?,?,?,?,?,?,1,?)
-`);
+`;
 
 let poz_uj = 0;
-POZICIOK.forEach((z) => {
-  if (db.prepare("SELECT 1 FROM poziciok WHERE cegnev = ? AND pozicio = ?").get(z.cegnev, z.pozicio)) return;
-  beszurPozicio.run(
-    randomUUID(), z.cegnev, z.pozicio, z.szakma, z.megye, z.telepules,
-    z.berMin, z.berMax, z.muszak, z.szallas, z.azonnali, z.leiras, z.elvarasok, most
+for (const z of POZICIOK) {
+  const van = await vanMar(
+    "SELECT 1 FROM poziciok WHERE cegnev = ? AND pozicio = ?",
+    [z.cegnev, z.pozicio]
   );
+  if (van) continue;
+  await db.execute({
+    sql: POZICIO_SQL,
+    args: [
+      randomUUID(), z.cegnev, z.pozicio, z.szakma, z.megye, z.telepules,
+      z.berMin, z.berMax, z.muszak, z.szallas, z.azonnali, z.leiras, z.elvarasok, most,
+    ],
+  });
   poz_uj++;
-});
+}
 
 console.log(`Kész. ${db_uj} új felhasználó, ${poz_uj} új pozíció.`);
 console.log("Belépés: jelolt1@teszt.hu / ceg@teszt.hu / admin@teszt.hu — jelszó: tesztjelszo123");
