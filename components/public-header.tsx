@@ -150,10 +150,7 @@ export async function PublicFooter() {
       <div className="border-t border-white/15">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-1 px-4 py-6 text-caption text-white/60 md:px-6">
           <p>Munkaerőpiac — fejlesztés alatt (Ü0 alapváz).</p>
-          <p>
-            Ez még nem éles rendszer. Valódi jelölti adatot ne vigyél fel, amíg
-            az adatkezelési tájékoztató nem készült el.
-          </p>
+          <p>fejleszteeeeees alaaaaatt</p>
         </div>
       </div>
     </footer>
