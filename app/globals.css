@@ -160,18 +160,18 @@
   z-index: -1;
   background:
     radial-gradient(
-      120% 100% at 8% 0%,
-      color-mix(in srgb, var(--color-accent-deep) 9%, transparent) 0%,
-      transparent 62%
+      120% 105% at 6% 0%,
+      color-mix(in srgb, var(--color-accent-deep) 17%, transparent) 0%,
+      transparent 64%
     ),
     radial-gradient(
-      90% 100% at 92% 10%,
-      color-mix(in srgb, var(--color-accent-turquoise) 8%, transparent) 0%,
-      transparent 58%
+      95% 105% at 94% 8%,
+      color-mix(in srgb, var(--color-accent-turquoise) 15%, transparent) 0%,
+      transparent 60%
     ),
     linear-gradient(
       180deg,
-      var(--color-accent-wash) 0%,
+      color-mix(in srgb, var(--color-accent-wash) 100%, transparent) 0%,
       var(--color-surface-primary) 100%
     );
 }

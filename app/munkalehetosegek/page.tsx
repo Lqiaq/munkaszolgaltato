@@ -146,7 +146,7 @@ export default async function MunkalehetosegekOldal({
               className="mt-0.5 size-5 shrink-0 text-accent-primary"
               aria-hidden
             />
-            <p className="max-w-[80ch] text-body-sm text-text-secondary">
+            <p className="max-w-[76ch] text-body text-text-secondary">
               <strong className="text-text-primary">
                 Itt nem kell egyesével pályázni.
               </strong>{" "}

@@ -37,7 +37,7 @@ export function OldalFej({
     <header className="oldalfej border-b border-border-subtle">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-4 py-12 md:px-6 md:py-16">
         {cimke && (
-          <p className="text-overline font-semibold uppercase tracking-wider text-accent-deep">
+          <p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent-deep">
             {cimke}
           </p>
         )}

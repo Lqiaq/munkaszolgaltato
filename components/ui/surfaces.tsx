@@ -20,7 +20,11 @@ export function Card({
     <div
       className={`rounded-lg border border-border-default bg-surface-primary p-6 ${
         interactive
-          ? "transition-colors duration-150 ease-out hover:border-border-strong"
+          ? // Halványkék felvillanás: a kurzor alatt a kártya kékre vált, a
+            // kerete akcentusszínűvé halványul. Ez állapotjelzés, nem dísz —
+            // megmondja, melyik soron állsz, mielőtt rákattintanál.
+            "transition-[background-color,border-color] duration-150 ease-out " +
+            "hover:border-accent-primary/40 hover:bg-accent-wash"
           : ""
       } ${className}`}
     >
