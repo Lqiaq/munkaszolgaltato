@@ -51,7 +51,7 @@ export default function AdatkezelesOldal() {
               </div>
               <p className="max-w-[68ch] text-body-sm text-text-secondary">
                 A Munkaerőpiac fejlesztés alatt áll. A végleges adatkezelési
-                tájékoztatót ügyvéd készíti, és <strong>az éles indulás előtt</strong> kerül ide.
+                tájékoztató még nincs és <strong>az éles indulás előtt</strong> kerül ide.
                 Addig a rendszerben <strong>ne vigyél fel valódi személyes adatot</strong> — a
                 jelenlegi profilok tesztadatok.
               </p>
