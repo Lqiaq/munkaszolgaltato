@@ -62,9 +62,10 @@ export async function PublicHeader() {
           {felhasznalo ? (
             <ButtonLink href={kezdolap(felhasznalo.role)} size="sm" pill>
               <LayoutDashboard className="size-4" aria-hidden />
-              <span className="hidden sm:inline">
-                {felhasznalo.nev.split(" ")[0]} oldala
-              </span>
+              {/* Nem a nevet írjuk ki: egy „Teszt oldala" alakú felirat
+                  félreolvasható, és hosszú névnél szétfeszíti a fejlécet.
+                  A lábléc is ezt a megnevezést használja. */}
+              <span className="hidden sm:inline">Saját oldalam</span>
               <span className="sm:hidden">Saját oldal</span>
             </ButtonLink>
           ) : (
