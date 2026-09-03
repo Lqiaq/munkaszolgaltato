@@ -132,6 +132,120 @@
 }
 
 /* ========================================================================== */
+/*  Lapszerkezet — sávos ritmus és háttértextúra                              */
+/* ========================================================================== */
+
+/*
+ * Sávos ritmus.
+ *
+ * A baj, amit megold: minden oldal egyetlen, végtelen fehér lap volt. Nem a
+ * dísz hiányzott, hanem a tagolás — a szem nem talált fejezethatárt.
+ *
+ * A szekciók ezért felváltva ülnek fehér és halványkék alapon. A sáv a
+ * képernyő teljes szélességében fut, a tartalom viszont marad a megszokott
+ * 1180 képpontos oszlopban, tehát az elrendezés nem változik.
+ *
+ * A kék annyira halvány (`--accent-wash`), hogy a 7:1 kontrasztot meg sem
+ * közelíti — a szöveg ugyanúgy olvasható rajta, mint fehéren.
+ */
+.sav {
+  width: 100%;
+}
+
+.sav-halvany {
+  background-color: var(--color-accent-wash);
+  border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/*
+ * Háttértextúra: műszaki rajz négyzetrácsa a lap szélein.
+ *
+ * Ugyanaz a rács, ami a beléptető felületen már bevált, csak halványabban.
+ * A maszk miatt **csak a két szélen** látszik: a tartalomoszlop mögött
+ * teljesen eltűnik, így egyetlen betű kontrasztját sem rontja.
+ *
+ * Miért ez, és nem valami dísz: a `DESIGN.md` azonossága „egy jól
+ * megvilágított műhely hirdetőtáblája" — a műszaki rajz ebből következik.
+ * Anyagot ad a felületnek, nem díszíti.
+ */
+.lap-racs {
+  position: relative;
+  isolation: isolate;
+}
+
+.lap-racs::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      var(--color-accent-deep) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      var(--color-accent-deep) 1px,
+      transparent 1px
+    );
+  background-size: 34px 34px;
+  opacity: 0.05;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    transparent 26%,
+    transparent 74%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    transparent 26%,
+    transparent 74%,
+    #000 100%
+  );
+}
+
+/* Keskeny képernyőn nincs szabad szél, ott a rács csak zajt adna. */
+@media (max-width: 1023px) {
+  .lap-racs::before {
+    display: none;
+  }
+}
+
+/*
+ * Mélykék lábléc.
+ *
+ * A baj, amit megold: az oldal sehol nem ért véget. A tartalom után fehér
+ * jött, aztán még több fehér. A sötét tömb lezárja a lapot.
+ *
+ * Ez az egyetlen sötét felület a rendszerben. A szöveg fehér a mélykéken —
+ * a kontraszt bőven a 7:1 fölött van.
+ */
+.melykek-lablec {
+  background-color: var(--color-accent-deep);
+  color: #ffffff;
+}
+
+.melykek-lablec a {
+  color: color-mix(in srgb, #ffffff 82%, var(--color-accent-turquoise));
+  transition: color 150ms ease-out;
+}
+
+.melykek-lablec a:hover {
+  color: #ffffff;
+}
+
+.melykek-lablec a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ========================================================================== */
 /*  Légkör — oldalfejek és a beléptető felület                                */
 /* ========================================================================== */
 

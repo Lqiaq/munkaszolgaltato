@@ -137,7 +137,7 @@ export default async function MunkalehetosegekOldal({
         leiras="Állítsd be, mit keresel — szakma, megye, bér, beosztás. Ugyanezekből a feltételekből lesz a profilod, és onnantól a hozzád illő munkákat magunktól kiajánljuk."
       />
 
-      <main className="mx-auto flex max-w-[1240px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
+      <main className="lap-racs mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
 
         {/* A modell magyarázata — enélkül a látogató állásportálnak hinné */}
         <Card className="bg-accent-wash">

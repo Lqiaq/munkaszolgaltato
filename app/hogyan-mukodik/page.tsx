@@ -65,9 +65,10 @@ export default function HogyanMukodikOldal() {
         leiras="A legtöbb állásportálon neked kell böngészned, pályáznod és várnod. Itt egyszer beállítod a feltételeidet, és onnantól kétfelől jönnek a lehetőségek."
       />
 
-      <main className="mx-auto flex max-w-[1180px] flex-col gap-14 px-4 py-12 md:px-6 md:py-16">
+      <main className="lap-racs flex flex-col">
 
-        <section className="flex flex-col gap-6">
+        <div className="sav sav-halvany">
+          <section className="mx-auto flex max-w-[1180px] flex-col gap-6 px-4 py-12 md:px-6 md:py-16">
           <ol className="flex flex-col gap-4">
             {LEPESEK.map(({ icon: Icon, cim, ido, reszletek }, i) => (
               <li key={cim}>
@@ -96,9 +97,11 @@ export default function HogyanMukodikOldal() {
               </li>
             ))}
           </ol>
-        </section>
+          </section>
+        </div>
 
-        <section className="flex flex-col gap-6">
+        <div className="sav">
+          <section className="mx-auto flex max-w-[1180px] flex-col gap-6 px-4 py-12 md:px-6 md:py-16">
           <h2 className="text-h2 font-semibold tracking-tight">Amit garantálunk</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {GARANCIAK.map(({ icon: Icon, cim, leiras }) => (
@@ -109,9 +112,11 @@ export default function HogyanMukodikOldal() {
               </Card>
             ))}
           </div>
-        </section>
+          </section>
+        </div>
 
-        <section className="flex flex-col gap-6">
+        <div className="sav sav-halvany">
+          <section className="mx-auto flex max-w-[1180px] flex-col gap-6 px-4 py-12 md:px-6 md:py-16">
           <h2 className="text-h2 font-semibold tracking-tight">Miért éri meg akkor is, ha most van munkád</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
@@ -127,9 +132,11 @@ export default function HogyanMukodikOldal() {
               </p>
             </Card>
           </div>
-        </section>
+          </section>
+        </div>
 
-        <section className="flex flex-col items-start gap-5 rounded-lg border border-border-default bg-surface-sunken p-8 md:p-10">
+        <div className="sav">
+          <section className="mx-auto my-12 flex max-w-[1180px] flex-col items-start gap-5 rounded-lg border border-border-default bg-surface-sunken p-8 md:my-16 md:p-10">
           <h2 className="max-w-[28ch] text-h2 font-semibold tracking-tight">
             Húsz perc most — és utána téged keresnek meg.
           </h2>
@@ -146,7 +153,8 @@ export default function HogyanMukodikOldal() {
             <HelpCircle className="size-4" aria-hidden />
             Kérdésed van? Írj az ügyfélszolgálatnak.
           </p>
-        </section>
+          </section>
+        </div>
       </main>
       <PublicFooter />
     </>

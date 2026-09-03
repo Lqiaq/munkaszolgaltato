@@ -97,60 +97,62 @@ export async function PublicHeader() {
 export async function PublicFooter() {
   const felhasznalo = await belepettFelhasznalo();
 
+  const linkek = [
+    { href: "/", cimke: "Főoldal" },
+    { href: "/munkalehetosegek", cimke: "Munkalehetőségek" },
+    { href: "/hogyan-mukodik", cimke: "Hogyan működik" },
+    { href: "/ugyfelszolgalat", cimke: "Ügyfélszolgálat" },
+    { href: "/adatkezeles", cimke: "Adatkezelés" },
+    felhasznalo
+      ? { href: kezdolap(felhasznalo.role), cimke: "Saját oldalam" }
+      : { href: "/belepes", cimke: "Belépés" },
+  ];
+
   return (
-    <footer className="border-t border-border-subtle">
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-4 py-8 md:px-6">
-        <nav className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link
-            href="/"
-            className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
-          >
-            Főoldal
-          </Link>
-          <Link
-            href="/munkalehetosegek"
-            className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
-          >
-            Munkalehetőségek
-          </Link>
-          <Link
-            href="/hogyan-mukodik"
-            className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
-          >
-            Hogyan működik
-          </Link>
-          <Link
-            href="/ugyfelszolgalat"
-            className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
-          >
-            Ügyfélszolgálat
-          </Link>
-          <Link
-            href="/adatkezeles"
-            className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
-          >
-            Adatkezelés
-          </Link>
-          {felhasznalo ? (
+    <footer className="melykek-lablec">
+      <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-6 md:py-14">
+        <div className="flex flex-col gap-3">
+          <p className="text-h3 font-semibold tracking-tight text-white">
+            Munkaerőpiac
+          </p>
+          {/* Ugyanaz a jelzővonal, ami az oldalfejeken — itt fehérből
+              türkizbe, mert sötét alapon a mélykék vége nem látszana. */}
+          <span
+            aria-hidden
+            className="h-1 w-14 rounded-pill"
+            style={{
+              background:
+                "linear-gradient(90deg, #ffffff 0%, var(--color-accent-turquoise) 100%)",
+            }}
+          />
+          <p className="max-w-[38ch] text-body-sm text-white/70">
+            Beállítod egyszer, és utána jönnek a lehetőségek. Kékgalléros
+            szakmunkásoknak, magyar munkáltatóknak.
+          </p>
+        </div>
+
+        <nav
+          aria-label="Lábléc"
+          className="grid grid-cols-2 gap-x-10 gap-y-0 sm:grid-cols-3"
+        >
+          {linkek.map(({ href, cimke }) => (
             <Link
-              href={kezdolap(felhasznalo.role)}
-              className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
+              key={href}
+              href={href}
+              className="inline-flex min-h-11 items-center text-body-sm underline-offset-4 hover:underline"
             >
-              Saját oldalam
+              {cimke}
             </Link>
-          ) : (
-            <Link
-              href="/belepes"
-              className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
-            >
-              Belépés
-            </Link>
-          )}
+          ))}
         </nav>
-        <div className="flex flex-col gap-1 text-caption text-text-tertiary">
+      </div>
+
+      <div className="border-t border-white/15">
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-1 px-4 py-6 text-caption text-white/60 md:px-6">
           <p>Munkaerőpiac — fejlesztés alatt (Ü0 alapváz).</p>
           <p>
-            fejleszteeeeees alaaaaatt
+            Ez még nem éles rendszer. Valódi jelölti adatot ne vigyél fel, amíg
+            az adatkezelési tájékoztató nem készült el.
           </p>
         </div>
       </div>

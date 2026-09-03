@@ -38,8 +38,11 @@ kontraszt és nagy érintőfelületek fontosabbak, mint bármilyen effekt.
 
 1. **Landing hero** — halvány égkék sáv (`--accent-wash`), fentről fehérbe.
 2. **Oldalfej-sávok** — a publikus oldalak fejrésze mélykékből türkizbe hajló,
-   9% alatti fedésű derengést kap.
+   17% alatti fedésű derengést kap.
 3. **Beléptető felület** — két halvány fényfolt és egy műszaki rajz négyzetrácsa.
+4. **Sávos ritmus** — a szekciók felváltva ülnek fehér és `--accent-wash` alapon.
+5. **Lapszéli rács** — a tartalomoszlop két oldalán, 5% fedéssel, `lg` fölött.
+6. **Mélykék lábléc** — a rendszer egyetlen sötét felülete.
 
 > ⚠️ **2026-09-03-i módosítás.** Korábban itt az állt, hogy a hero az egyetlen
 > kivétel, és az alkalmazásban máshol nincs gradiens. Ezt az ügyfél kérésére
@@ -269,6 +272,30 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Miért:** asztali gépen ezek az oldalak egyetlen fehér lapon álló űrlapok
   voltak, és félkésznek hatottak
 - **Szélesség:** `keskeny` 460px (belépés, jelszó) · `szeles` 520px (regisztráció)
+
+### Sáv *(sávos ritmus)*
+- **Struktúra:** teljes szélességű `.sav` → benne a szokásos 1180px-es oszlop
+- **Variánsok:** `sav` (fehér) · `sav-halvany` (`--accent-wash`, hajszálkerettel)
+- **Használat:** szekciónként **felváltva**, hogy a lap fejezetekre tagolódjon
+- **Miért:** minden oldal egyetlen, végtelen fehér lap volt. Nem a dísz
+  hiányzott, hanem a tagolás — a szem nem talált fejezethatárt
+- **Az elrendezés nem változik:** csak a háttér fut ki a képernyő széléig
+
+### Lapszéli rács
+- **Osztály:** `.lap-racs` a `main`-en; a rács a `::before`-ban ül, `z-index: -1`
+- 34px-es négyzetháló, `--accent-deep`, **5% fedés**
+- Maszk: a tartalomoszlop mögött (26–74%) teljesen eltűnik — így egyetlen betű
+  kontrasztját sem rontja
+- **`lg` alatt kikapcsol:** keskeny képernyőn nincs szabad szél, ott csak zaj lenne
+
+### Mélykék lábléc
+- **A rendszer egyetlen sötét felülete.** `--accent-deep` alap, fehér szöveg
+  (mért kontraszt: **11,8:1**)
+- Bal oldalt névjegy + jelzővonal (itt fehérből türkizbe, mert sötéten a
+  mélykék vége nem látszana), jobb oldalt a linkrács
+- Alul elválasztott sávban a fejlesztési figyelmeztetés
+- **Miért:** az oldal sehol nem ért véget — a tartalom után fehér jött, aztán
+  még több fehér. A sötét tömb lezárja a lapot
 
 ### AppNav
 - Mobil: alsó fix sáv, 3–4 elem, ikon + 12px címke, 56px magas

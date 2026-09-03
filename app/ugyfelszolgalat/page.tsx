@@ -44,7 +44,10 @@ export default function UgyfelszolgalatOldal() {
         leiras="Ha elakadtál vagy kérdésed van, itt segítünk. Igyekszünk emberi nyelven válaszolni, nem sablonszöveggel."
       />
 
-      <main className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16">
+      <main className="lap-racs flex flex-col">
+
+        <div className="sav">
+          <div className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16">
 
         {/* Állapot — őszintén megmondjuk, mi működik és mi nem */}
         <Card>
@@ -66,7 +69,11 @@ export default function UgyfelszolgalatOldal() {
         </Card>
 
         {/* Elérhetőségek */}
-        <section className="flex flex-col gap-4">
+          </div>
+        </div>
+
+        <div className="sav sav-halvany">
+          <section className="mx-auto flex max-w-[1180px] flex-col gap-4 px-4 py-12 md:px-6 md:py-16">
           <h2 className="text-h2 font-semibold tracking-tight">
             Így érsz el minket
           </h2>
@@ -141,7 +148,8 @@ export default function UgyfelszolgalatOldal() {
               </details>
             ))}
           </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       <PublicFooter />

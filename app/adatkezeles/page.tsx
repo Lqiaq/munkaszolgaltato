@@ -42,7 +42,7 @@ export default function AdatkezelesOldal() {
         leiras="Itt írjuk le, milyen adatokat kezelünk, miért, meddig, és mihez van jogod."
       />
 
-      <main className="mx-auto flex max-w-[820px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16">
+      <main className="lap-racs mx-auto flex w-full max-w-[820px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16">
 
         <Card>
           <div className="flex items-start gap-3">
