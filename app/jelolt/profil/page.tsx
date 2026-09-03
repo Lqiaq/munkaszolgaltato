@@ -23,7 +23,7 @@ export default async function ProfilOldal() {
         leiras="Ezt látják a munkáltatók, amikor keresnek. Az elérhetőséged rejtve marad, amíg el nem fogadsz egy ajánlatot."
       />
       <LathatosagKapcsolo kezdo={profil.lathato} />
-      <ProfilUrlap profil={profil} />
+      <ProfilUrlap profil={profil} felhasznalo={felhasznalo} />
     </div>
   );
 }

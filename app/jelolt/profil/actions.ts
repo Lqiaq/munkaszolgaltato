@@ -1,12 +1,43 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
+import { z } from "zod";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { jeloltProfilok } from "@/lib/schema";
+import { jeloltProfilok, users } from "@/lib/schema";
 
-export type MentesAllapot = { ok?: boolean; hiba?: string } | undefined;
+export type MentesAllapot =
+  | { ok?: boolean; hiba?: string; hibasMezo?: "nev" | "email" | "telefon" }
+  | undefined;
+
+/**
+ * A személyes adatok ellenőrzése.
+ *
+ * Ez a második lépés a profilűrlapon. Külön van a szakmai résztől, mert más a
+ * természete: itt egyetlen elgépelt karakter elérhetetlenné teszi a jelöltet,
+ * ezért itt szigorúbban ellenőrzünk.
+ */
+const szemelyesSema = z.object({
+  nev: z
+    .string()
+    .trim()
+    .min(2, "Add meg a neved.")
+    .max(80, "Ez túl hosszú név."),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Ez az e-mail-cím nem tűnik érvényesnek."),
+  telefon: z
+    .string()
+    .trim()
+    .max(30, "Ez túl hosszú telefonszám.")
+    .refine(
+      (v) => v === "" || /^[+0-9][0-9 ()/-]{5,}$/.test(v),
+      "A telefonszám csak számokat és a + jelet tartalmazhatja."
+    ),
+});
 
 function szam(ertek: FormDataEntryValue | null): number | null {
   if (ertek === null || ertek === "") return null;
@@ -28,6 +59,48 @@ export async function profilMentes(
     return { hiba: "Lépj be újra." };
   }
 
+  // 2. lépés: személyes adatok. Ezek a users táblában élnek, nem a profilban.
+  const szemelyes = szemelyesSema.safeParse({
+    nev: adat.get("nev") ?? "",
+    email: adat.get("email") ?? "",
+    telefon: adat.get("telefon") ?? "",
+  });
+
+  if (!szemelyes.success) {
+    const elso = szemelyes.error.issues[0];
+    return {
+      hiba: elso.message,
+      hibasMezo: elso.path[0] as "nev" | "email" | "telefon",
+    };
+  }
+
+  // Az e-mail egyedi: enélkül a mentés adatbázishibával szállna el.
+  if (szemelyes.data.email !== felhasznalo.email) {
+    const foglalt = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(eq(users.email, szemelyes.data.email), ne(users.id, felhasznalo.id))
+      )
+      .get();
+    if (foglalt) {
+      return {
+        hiba: "Ezzel az e-mail-címmel már van fiók.",
+        hibasMezo: "email",
+      };
+    }
+  }
+
+  await db
+    .update(users)
+    .set({
+      nev: szemelyes.data.nev,
+      email: szemelyes.data.email,
+      telefon: szemelyes.data.telefon === "" ? null : szemelyes.data.telefon,
+    })
+    .where(eq(users.id, felhasznalo.id));
+
+  // 1. lépés: szakmai adatok és feltételek.
   await db
     .update(jeloltProfilok)
     .set({

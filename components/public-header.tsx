@@ -1,14 +1,23 @@
 import Link from "next/link";
+import { LayoutDashboard } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
 
 /**
- * PublicHeader — a belépés előtti oldalak fejléce.
+ * PublicHeader — a bejelentkezés nélkül is elérhető oldalak fejléce.
+ *
+ * **Ismeri a munkamenetet.** Enélkül a belépett jelölt, aki az ajánlatai közül
+ * rákattint egy munkára, egy „Belépés / Regisztráció" fejlécet kapott — és azt
+ * hitte, kiléptették. Valójában végig be volt lépve: csak ez a fejléc nem
+ * tudott róla. Ha van munkamenet, a saját oldalára vezető gomb jelenik meg.
  *
  * Mobilon szándékosan kevesebb elem: a logó maga a főoldal-link, ezért a
  * „Főoldal" felirat csak asztalin jelenik meg. Az ügyfélszolgálat viszont
  * mindenhol ott van — aki elakad, annak a legrosszabb pillanatban kell.
  */
-export function PublicHeader() {
+export async function PublicHeader() {
+  const felhasznalo = await belepettFelhasznalo();
+
   return (
     <header className="border-b border-border-subtle">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-3 px-4 md:px-6">
@@ -50,18 +59,30 @@ export function PublicHeader() {
           >
             Ügyfélszolgálat
           </Link>
-          <Link
-            href="/belepes"
-            className="hidden h-11 items-center rounded-md px-3 text-body-sm
-                       font-medium text-text-secondary transition-colors
-                       duration-150 ease-out hover:bg-surface-secondary
-                       hover:text-text-primary sm:inline-flex"
-          >
-            Belépés
-          </Link>
-          <ButtonLink href="/regisztracio" size="sm" pill>
-            Regisztráció
-          </ButtonLink>
+          {felhasznalo ? (
+            <ButtonLink href={kezdolap(felhasznalo.role)} size="sm" pill>
+              <LayoutDashboard className="size-4" aria-hidden />
+              <span className="hidden sm:inline">
+                {felhasznalo.nev.split(" ")[0]} oldala
+              </span>
+              <span className="sm:hidden">Saját oldal</span>
+            </ButtonLink>
+          ) : (
+            <>
+              <Link
+                href="/belepes"
+                className="hidden h-11 items-center rounded-md px-3 text-body-sm
+                           font-medium text-text-secondary transition-colors
+                           duration-150 ease-out hover:bg-surface-secondary
+                           hover:text-text-primary sm:inline-flex"
+              >
+                Belépés
+              </Link>
+              <ButtonLink href="/regisztracio" size="sm" pill>
+                Regisztráció
+              </ButtonLink>
+            </>
+          )}
         </nav>
       </div>
     </header>
@@ -72,7 +93,9 @@ export function PublicHeader() {
  * PublicFooter — itt kap helyet minden, ami mobilon kifért a fejlécből.
  * A támogatási és jogi linkek konvencionálisan is ide tartoznak.
  */
-export function PublicFooter() {
+export async function PublicFooter() {
+  const felhasznalo = await belepettFelhasznalo();
+
   return (
     <footer className="border-t border-border-subtle">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-4 py-8 md:px-6">
@@ -107,12 +130,21 @@ export function PublicFooter() {
           >
             Adatkezelés
           </Link>
-          <Link
-            href="/belepes"
-            className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
-          >
-            Belépés
-          </Link>
+          {felhasznalo ? (
+            <Link
+              href={kezdolap(felhasznalo.role)}
+              className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
+            >
+              Saját oldalam
+            </Link>
+          ) : (
+            <Link
+              href="/belepes"
+              className="text-body-sm text-text-secondary underline-offset-4 hover:underline"
+            >
+              Belépés
+            </Link>
+          )}
         </nav>
         <div className="flex flex-col gap-1 text-caption text-text-tertiary">
           <p>Munkaerőpiac — fejlesztés alatt (Ü0 alapváz).</p>

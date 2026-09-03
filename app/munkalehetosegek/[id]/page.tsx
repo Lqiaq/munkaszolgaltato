@@ -14,6 +14,7 @@ import { PublicHeader, PublicFooter } from "@/components/public-header";
 import { ButtonLink } from "@/components/ui/button";
 import { VisszaLink } from "@/components/ui/vissza-link";
 import { Badge, Card } from "@/components/ui/surfaces";
+import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { poziciok } from "@/lib/schema";
 
@@ -37,6 +38,10 @@ export default async function PozicioOldal({ params }: Props) {
   const { id } = await params;
   const z = await pozicioBetolt(id);
   if (!z || !z.publikus) notFound();
+
+  // A belépett jelöltnek nincs mit „elkészítenie" — neki más zárás jár.
+  const felhasznalo = await belepettFelhasznalo();
+  const beleptJelolt = felhasznalo?.role === "jelolt";
 
   const elvarasLista = z.elvarasok?.split("·").map((e) => e.trim()) ?? [];
 
@@ -133,22 +138,45 @@ export default async function PozicioOldal({ params }: Props) {
 
         {/* A konverziós pont — itt derül ki, hogy nem pályázni kell */}
         <section className="flex flex-col items-start gap-4 rounded-lg border border-accent-primary/25 bg-accent-soft p-8">
-          <h2 className="max-w-[30ch] text-h2 font-semibold tracking-tight text-text-primary">
-            Érdekel egy ilyen munka?
-          </h2>
-          <p className="max-w-[60ch] text-body text-text-secondary">
-            Készíts profilt — megadod, mit tudsz, milyen munka érdekel, hol és
-            mennyiért. Onnantól az ehhez hasonló lehetőségeket automatikusan
-            kiajánljuk neked, és a munkáltatók is megkereshetnek. Nagyjából húsz
-            perc, egyszer.
-          </p>
-          <ButtonLink href="/regisztracio?szerep=jelolt" size="lg" pill>
-            Profilt készítek
-            <MoveRight className="size-4" aria-hidden />
-          </ButtonLink>
-          <p className="text-caption text-text-tertiary">
-            Ingyenes, és bármikor törölheted.
-          </p>
+          {beleptJelolt ? (
+            <>
+              <h2 className="max-w-[34ch] text-h2 font-semibold tracking-tight text-text-primary">
+                Ilyen munkákat ajánlunk neked a feltételeid alapján.
+              </h2>
+              <p className="max-w-[60ch] text-body text-text-secondary">
+                Minél pontosabban adod meg, mi érdekel, hol és mennyiért,
+                annál jobban fognak illeni hozzád az ajánlásaink.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <ButtonLink href="/jelolt/ajanlatok" size="lg" pill>
+                  Ajánlataim
+                  <MoveRight className="size-4" aria-hidden />
+                </ButtonLink>
+                <ButtonLink href="/jelolt/profil" size="lg" variant="secondary" pill>
+                  Feltételek módosítása
+                </ButtonLink>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 className="max-w-[30ch] text-h2 font-semibold tracking-tight text-text-primary">
+                Érdekel egy ilyen munka?
+              </h2>
+              <p className="max-w-[60ch] text-body text-text-secondary">
+                Készíts profilt — megadod, mit tudsz, milyen munka érdekel, hol
+                és mennyiért. Onnantól az ehhez hasonló lehetőségeket
+                automatikusan kiajánljuk neked, és a munkáltatók is
+                megkereshetnek. Nagyjából húsz perc, egyszer.
+              </p>
+              <ButtonLink href="/regisztracio?szerep=jelolt" size="lg" pill>
+                Profilt készítek
+                <MoveRight className="size-4" aria-hidden />
+              </ButtonLink>
+              <p className="text-caption text-text-tertiary">
+                Ingyenes, és bármikor törölheted.
+              </p>
+            </>
+          )}
         </section>
 
         {/* Őszinteség: ez minta */}

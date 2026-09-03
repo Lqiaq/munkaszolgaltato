@@ -52,9 +52,7 @@ export default function UgyfelszolgalatOldal() {
               <Badge variant="warning">Hamarosan</Badge>
             </div>
             <p className="max-w-[68ch] text-body text-text-secondary">
-              A Munkaerőpiac fejlesztés alatt áll, ezért az ügyfélszolgálat még
-              nem működik teljes körűen. A telefonos elérhetőség és a beépített
-              üzenetküldő <strong>hamarosan indul</strong> — addig e-mailben
+              A Munkaerőpiac fejlesztés alatt áll <strong>hamarosan indul</strong> — addig e-mailben
               tudsz elérni minket, és igyekszünk pár napon belül válaszolni.
             </p>
             <p className="max-w-[68ch] text-body-sm text-text-tertiary">

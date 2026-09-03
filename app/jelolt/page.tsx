@@ -15,18 +15,27 @@ import { jeloltProfilok } from "@/lib/schema";
 /**
  * A teljesség számítása. Ü1-ben ez a valódi mezőstruktúrához igazodik,
  * és szakmánként eltérő súlyokat kap.
+ *
+ * A telefonszám is beleszámít: az űrlap 2. lépése ezt kéri, és enélkül a
+ * mérő akkor is 100%-ot mutatna, ha a jelöltet nem lehet elérni. A nevet és
+ * az e-mailt nem soroljuk ide — azok a regisztrációnál kötelezők.
  */
-function teljesseg(profil: typeof jeloltProfilok.$inferSelect | undefined) {
+function teljesseg(
+  profil: typeof jeloltProfilok.$inferSelect | undefined,
+  telefon: string | null
+) {
   if (!profil) return 0;
   const mezok = [
     profil.szakma,
     profil.tapasztalatEv,
+    profil.erdeklodesiSzakmak,
     profil.megye,
     profil.berigenyMin,
     profil.bejarasKm,
     profil.mikortol,
     profil.jogositvanyok,
     profil.bemutatkozas,
+    telefon,
   ];
   const kitoltott = mezok.filter(
     (m) => m !== null && m !== undefined && m !== ""
@@ -42,7 +51,7 @@ export default async function JeloltAttekintes() {
     .where(eq(jeloltProfilok.userId, felhasznalo.id))
     .get();
 
-  const szazalek = teljesseg(profil);
+  const szazalek = teljesseg(profil, felhasznalo.telefon);
   const keszE = szazalek >= 80;
 
   return (
