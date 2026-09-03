@@ -15,7 +15,8 @@ import {
 import { PublicHeader, PublicFooter } from "@/components/public-header";
 import { ButtonLink } from "@/components/ui/button";
 import { KeresoMezo } from "@/components/ui/kereso-mezo";
-import { Badge, Card, SectionTitle } from "@/components/ui/surfaces";
+import { Badge, Card } from "@/components/ui/surfaces";
+import { OldalFej } from "@/components/ui/oldal-fej";
 import { db } from "@/lib/db";
 import { poziciok } from "@/lib/schema";
 import { MINIMALBER } from "@/lib/torzsadat";
@@ -130,11 +131,13 @@ export default async function MunkalehetosegekOldal({
     <>
       <PublicHeader />
 
+      <OldalFej
+        cimke="Ajánlatok"
+        cim="Munkalehetőségek"
+        leiras="Állítsd be, mit keresel — szakma, megye, bér, beosztás. Ugyanezekből a feltételekből lesz a profilod, és onnantól a hozzád illő munkákat magunktól kiajánljuk."
+      />
+
       <main className="mx-auto flex max-w-[1240px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
-        <SectionTitle
-          cim="Munkalehetőségek"
-          leiras="Állítsd be, mit keresel — szakma, megye, bér, beosztás. Ugyanezekből a feltételekből lesz a profilod, és onnantól a hozzád illő munkákat magunktól kiajánljuk."
-        />
 
         {/* A modell magyarázata — enélkül a látogató állásportálnak hinné */}
         <Card className="bg-accent-wash">

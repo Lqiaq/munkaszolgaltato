@@ -34,11 +34,24 @@ célközönség napfényben nézi, és ott a világos vászon olvashatóbb.
 árnyék-orgia, nincs színes háttér a tartalom mögött. Napfényben olvasható
 kontraszt és nagy érintőfelületek fontosabbak, mint bármilyen effekt.
 
-**Egyetlen engedmény:** a landing hero mögött egy halvány égkék sáv
-(`--accent-wash`) fentről lefelé fehérbe olvad. Ez az `aside` referencia
-légkör-sávjának visszafogott változata: megtöri a nyers fehéret, és jelzi,
-hogy ez egy gondozott termék — de nem von el semmit. Az alkalmazáson belül
-sehol máshol nincs gradiens.
+**A légkör három helyen jelenik meg** — és sehol máshol:
+
+1. **Landing hero** — halvány égkék sáv (`--accent-wash`), fentről fehérbe.
+2. **Oldalfej-sávok** — a publikus oldalak fejrésze mélykékből türkizbe hajló,
+   9% alatti fedésű derengést kap.
+3. **Beléptető felület** — két halvány fényfolt és egy műszaki rajz négyzetrácsa.
+
+> ⚠️ **2026-09-03-i módosítás.** Korábban itt az állt, hogy a hero az egyetlen
+> kivétel, és az alkalmazásban máshol nincs gradiens. Ezt az ügyfél kérésére
+> oldottuk fel: *„folytassuk a többi oldalon is ezt a fehér alapot, és kicsit
+> játsszunk a mélykék és a türkiz színekkel."*
+>
+> A valódi indok, ami miatt ez helyes döntés: a főoldalon kívül minden oldal
+> nyers fehér lappal és egy csupasz címmel indult, és ettől úgy hatott, mintha
+> a termék a főoldalnál véget érne.
+>
+> **A feloldás szűk.** A légkör mindig a tartalom alatt van, mindig fehérbe
+> olvad, sosem visz 7:1 alá kontrasztot, és **sosem használ akcentusszínt**.
 
 ---
 
@@ -69,6 +82,28 @@ vásznon ne hasson nehéznek.
 | Status/warning | `--status-warning` | `#A16207` | `#FACC15` | Hiányos profil |
 | Status/error | `--status-error` | `#B91C1C` | `#F87171` | Hiba, elutasítva |
 | Status/info | `--status-info` | `#1B4D8F` | `#5B9BE8` | Tájékoztatás |
+| Accent/deep | `--accent-deep` | `#10395F` | — | **Csak légkör és jelzővonal** |
+| Accent/turquoise | `--accent-turquoise` | `#0E9AA7` | — | **Csak légkör és jelzővonal** |
+| Accent/turquoise-soft | `--accent-turquoise-soft` | `#E6F6F7` | — | Halvány türkiz felület |
+
+### Mélykék és türkiz — a légkör színei
+
+Ez a kettő **nem cselekvésszín.** Gombra, linkre, aktív állapotra, jelölődobozra
+soha nem kerül. Az `--accent-primary` marad az egyetlen szín, ami azt jelenti,
+hogy *itt tenni lehet valamit* — ez a rendszer legfontosabb szabálya, és a
+bővítés nem gyengítheti.
+
+Hol jelenhetnek meg:
+
+| Hely | Hogyan |
+| --- | --- |
+| Oldalfej-sáv | mélykék és türkiz derengés, 9% alatti fedéssel |
+| Jelzővonal | 4px magas, mélykék→türkiz, a cím alatt és a beléptető kártya tetején |
+| Beléptető háttér | két fényfolt + 14%-os opacitású négyzetrács |
+| Oldalfej-címke (`overline`) | `--accent-deep` szöveg — rövid, nagybetűs, nem link |
+
+**Amit tilos:** mélykék vagy türkiz gomb, kék-türkiz átmenet szövegen,
+színes háttér törzsszöveg mögött, két gradiens egymás mellett.
 
 ### ⚠️ Világos mód, kötelezően
 
@@ -213,6 +248,27 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   mobilon nem egyértelmű, hogy kattintható. Kivezető út nélkül a felhasználó
   a böngésző vissza gombjára kényszerül.
 - **Magasság:** 48px, hogy az érintésszabály itt is teljesüljön
+
+### OldalFej *(publikus oldalak fejrésze)*
+- **Struktúra:** `.oldalfej` sáv → opcionális overline-címke → H1 → **jelzővonal** → bevezető
+- **Légkör:** mélykék + türkiz derengés, `--accent-wash`-ból fehérbe
+- **Jelzővonal:** 4×56px, `--radius-pill`, mélykék→türkiz. Ez a rendszer
+  aláírás-részlete: ettől látszik egy családnak a több oldal
+- **Hol:** munkalehetőségek · hogyan működik · ügyfélszolgálat · adatkezelés
+- **Nem interaktív**, ezért nincs rajta akcentusszín és nincs hover-állapota
+
+### BelepteteKeret *(belépés, regisztráció, jelszó)*
+- **Struktúra:** `.belepteto-hatter` → margóvonal · kártya · margóvonal
+- **Kártya:** `--surface-elevated`, 1px `--border-default`, `--radius-lg`,
+  `0 8px 24px rgba(9,11,12,0.08)`, tetején 4px-es jelzővonal
+- **Háttér:** két fényfolt (balra mélykék, jobbra türkiz) + négyzetrács, ami a
+  szélek felé látszik és középen elhalványul
+- **Margóvonalak:** hajszálvékony függőleges vonal a kártya két oldalán, fent-lent
+  elhalványulva, középen egy 7px-es türkiz csomóponttal. **Csak `lg` fölött** —
+  telefonon nincs rá hely
+- **Miért:** asztali gépen ezek az oldalak egyetlen fehér lapon álló űrlapok
+  voltak, és félkésznek hatottak
+- **Szélesség:** `keskeny` 460px (belépés, jelszó) · `szeles` 520px (regisztráció)
 
 ### AppNav
 - Mobil: alsó fix sáv, 3–4 elem, ikon + 12px címke, 56px magas

@@ -4,7 +4,8 @@ import {
 } from "lucide-react";
 import { PublicHeader, PublicFooter } from "@/components/public-header";
 import { ButtonLink } from "@/components/ui/button";
-import { Card, SectionTitle } from "@/components/ui/surfaces";
+import { Card } from "@/components/ui/surfaces";
+import { OldalFej } from "@/components/ui/oldal-fej";
 
 export const metadata: Metadata = {
   title: "Hogyan működik — Munkaerőpiac",
@@ -58,11 +59,13 @@ export default function HogyanMukodikOldal() {
   return (
     <>
       <PublicHeader />
+      <OldalFej
+        cimke="A modell"
+        cim="Hogyan működik"
+        leiras="A legtöbb állásportálon neked kell böngészned, pályáznod és várnod. Itt egyszer beállítod a feltételeidet, és onnantól kétfelől jönnek a lehetőségek."
+      />
+
       <main className="mx-auto flex max-w-[1180px] flex-col gap-14 px-4 py-12 md:px-6 md:py-16">
-        <SectionTitle
-          cim="Hogyan működik"
-          leiras="A legtöbb állásportálon neked kell böngészned, pályáznod és várnod. Itt egyszer beállítod a feltételeidet, és onnantól kétfelől jönnek a lehetőségek."
-        />
 
         <section className="flex flex-col gap-6">
           <ol className="flex flex-col gap-4">

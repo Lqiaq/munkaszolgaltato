@@ -41,6 +41,17 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
+  /*
+   * Mélykék és türkiz — a légkörsávok és a finom díszítés színei.
+   *
+   * Ezek NEM cselekvésszínek: gombra, linkre, aktív állapotra soha nem
+   * kerülnek. Az `--accent-primary` marad az egyetlen, ami azt jelenti,
+   * hogy „itt tenni lehet valamit". Ez a kettő csak légkört ad.
+   */
+  --color-accent-deep: #10395f;
+  --color-accent-turquoise: #0e9aa7;
+  --color-accent-turquoise-soft: #e6f6f7;
+
   /* Betű */
   --font-sans: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
@@ -118,6 +129,155 @@
  */
 .ajanlat-erkezik {
   animation: ajanlat-erkezik 520ms var(--ease-out-back);
+}
+
+/* ========================================================================== */
+/*  Légkör — oldalfejek és a beléptető felület                                */
+/* ========================================================================== */
+
+/*
+ * Oldalfej-sáv.
+ *
+ * A landing hero légkörsávjának visszafogott, kisebb testvére: mélykékből
+ * türkizbe hajló, nagyon halvány derengés a cím mögött, ami fehérbe olvad.
+ *
+ * Miért kell: a főoldalon kívül minden oldal nyers fehér lappal indult, és
+ * ettől úgy hatott, mintha a termék ott véget érne. Ez a sáv köti össze az
+ * oldalakat anélkül, hogy bármit is elvonna a szövegtől.
+ *
+ * A szöveg mindig a tiszta fehér fölött ül: a sáv legerősebb pontja is 6%
+ * alatti fedés, így a 7:1 kontrasztszabály sértetlen marad.
+ */
+.oldalfej {
+  position: relative;
+  isolation: isolate;
+}
+
+.oldalfej::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      120% 100% at 8% 0%,
+      color-mix(in srgb, var(--color-accent-deep) 9%, transparent) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      90% 100% at 92% 10%,
+      color-mix(in srgb, var(--color-accent-turquoise) 8%, transparent) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-accent-wash) 0%,
+      var(--color-surface-primary) 100%
+    );
+}
+
+/*
+ * Jelzővonal a cím alatt.
+ *
+ * Ez a rendszer aláírás-részlete: mélykékből türkizbe futó, rövid, vastag
+ * vonal. Minden oldalfejen ott van, és ez az, amitől az oldalak egy
+ * családnak látszanak. Nem kattintható, ezért nem is akcentusszínű.
+ */
+.jelzovonal {
+  height: 4px;
+  width: 56px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--color-accent-deep) 0%,
+    var(--color-accent-turquoise) 100%
+  );
+}
+
+/*
+ * Beléptető felület háttere.
+ *
+ * Asztali gépen a belépés eddig egyetlen fehér lap volt egy űrlappal. Ez ad
+ * neki teret: két nagyon halvány fényfolt (balra mélykék, jobbra türkiz), és
+ * egy műszaki rajzra emlékeztető négyzetrács — a „jól megvilágított műhely"
+ * azonosságból következik, nem díszítés önmagáért.
+ *
+ * A rács a szélek felé látszik, középen elhalványul, hogy a kártya tiszta
+ * fehéren üljön.
+ */
+.belepteto-hatter {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      60% 55% at 12% 18%,
+      color-mix(in srgb, var(--color-accent-deep) 8%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 50% at 88% 82%,
+      color-mix(in srgb, var(--color-accent-turquoise) 9%, transparent) 0%,
+      transparent 70%
+    ),
+    var(--color-surface-primary);
+}
+
+.belepteto-hatter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-accent-deep) 22%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-accent-deep) 22%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+  opacity: 0.14;
+  -webkit-mask-image: radial-gradient(
+    70% 60% at 50% 50%,
+    transparent 0%,
+    #000 100%
+  );
+  mask-image: radial-gradient(70% 60% at 50% 50%, transparent 0%, #000 100%);
+}
+
+/*
+ * Margóvonalak a kártya két oldalán — a felhasználó kérése: „balra, jobbra
+ * valami apró dizájn". Műszaki rajz margója: hajszálvékony függőleges vonal,
+ * ami fent és lent elhalványul, középen egy apró csomóponttal.
+ *
+ * Csak `lg` fölött látszik: telefonon nincs rá hely, és ott a kártya
+ * önmagában is kitölti a képet.
+ */
+.margovonal {
+  position: relative;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--color-border-default) 22%,
+    var(--color-border-default) 78%,
+    transparent 100%
+  );
+}
+
+.margovonal::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--color-surface-primary);
+  border: 1px solid var(--color-accent-turquoise);
 }
 
 /*

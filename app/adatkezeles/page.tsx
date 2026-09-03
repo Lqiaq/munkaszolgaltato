@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { AlertTriangle, Database, Globe, Clock, UserCheck, ShieldCheck } from "lucide-react";
 import { PublicHeader, PublicFooter } from "@/components/public-header";
-import { Badge, Card, SectionTitle } from "@/components/ui/surfaces";
+import { Badge, Card } from "@/components/ui/surfaces";
+import { OldalFej } from "@/components/ui/oldal-fej";
 
 export const metadata: Metadata = {
   title: "Adatkezelés — Munkaerőpiac",
@@ -35,11 +36,13 @@ export default function AdatkezelesOldal() {
   return (
     <>
       <PublicHeader />
+      <OldalFej
+        cimke="Átláthatóság"
+        cim="Adatkezelés"
+        leiras="Itt írjuk le, milyen adatokat kezelünk, miért, meddig, és mihez van jogod."
+      />
+
       <main className="mx-auto flex max-w-[820px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16">
-        <SectionTitle
-          cim="Adatkezelés"
-          leiras="Itt írjuk le, milyen adatokat kezelünk, miért, meddig, és mihez van jogod."
-        />
 
         <Card>
           <div className="flex items-start gap-3">

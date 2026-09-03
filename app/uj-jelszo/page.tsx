@@ -8,6 +8,7 @@ import { ujJelszoBeallit } from "@/app/jelszo/actions";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { VisszaLink } from "@/components/ui/vissza-link";
+import { BelepteteKeret } from "@/components/ui/belepteto-keret";
 
 function Urlap() {
   const token = useSearchParams().get("token") ?? "";
@@ -16,7 +17,8 @@ function Urlap() {
 
   if (kesz) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-4 py-12">
+      <BelepteteKeret szelesseg="keskeny">
+      <div className="flex flex-col">
         <div className="flex flex-col items-start gap-4">
           <CheckCircle2 className="size-8 text-status-success" aria-hidden />
           <h1 className="text-h1 font-semibold tracking-tight">Kész, megvan.</h1>
@@ -26,15 +28,17 @@ function Urlap() {
           </p>
           <ButtonLink href="/belepes" size="lg">Belépés</ButtonLink>
         </div>
-      </main>
+      </div>
+    </BelepteteKeret>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-4 py-12">
+    <BelepteteKeret szelesseg="keskeny">
+      <div className="flex flex-col">
       <VisszaLink href="/belepes" cimke="Vissza a belépéshez" />
 
-      <h1 className="mt-8 text-h1 font-semibold tracking-tight">Új jelszó</h1>
+      <h1 className="mt-5 text-h1 font-semibold tracking-tight">Új jelszó</h1>
       <p className="mt-2 text-body-sm text-text-secondary">
         Adj meg egy új jelszót. Legalább 8 karakter legyen.
       </p>
@@ -72,7 +76,8 @@ function Urlap() {
           </Button>
         </form>
       )}
-    </main>
+    </div>
+    </BelepteteKeret>
   );
 }
 

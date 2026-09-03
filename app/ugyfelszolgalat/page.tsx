@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Mail, Clock, LifeBuoy, MessageSquare } from "lucide-react";
 import { PublicHeader, PublicFooter } from "@/components/public-header";
-import { Card, SectionTitle, Badge } from "@/components/ui/surfaces";
+import { Card, Badge } from "@/components/ui/surfaces";
+import { OldalFej } from "@/components/ui/oldal-fej";
 
 export const metadata: Metadata = {
   title: "Ügyfélszolgálat — Munkaerőpiac",
@@ -37,11 +38,13 @@ export default function UgyfelszolgalatOldal() {
     <>
       <PublicHeader />
 
+      <OldalFej
+        cimke="Segítség"
+        cim="Ügyfélszolgálat"
+        leiras="Ha elakadtál vagy kérdésed van, itt segítünk. Igyekszünk emberi nyelven válaszolni, nem sablonszöveggel."
+      />
+
       <main className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16">
-        <SectionTitle
-          cim="Ügyfélszolgálat"
-          leiras="Ha elakadtál vagy kérdésed van, itt segítünk. Igyekszünk emberi nyelven válaszolni, nem sablonszöveggel."
-        />
 
         {/* Állapot — őszintén megmondjuk, mi működik és mi nem */}
         <Card>

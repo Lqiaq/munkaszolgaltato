@@ -9,6 +9,7 @@ import { regisztracio } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { VisszaLink } from "@/components/ui/vissza-link";
+import { BelepteteKeret } from "@/components/ui/belepteto-keret";
 
 type Szerep = "jelolt" | "munkaltato";
 
@@ -20,10 +21,11 @@ function Urlap() {
   const [allapot, akcio, folyamatban] = useActionState(regisztracio, undefined);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[460px] flex-col justify-center px-4 py-12">
+    <BelepteteKeret szelesseg="szeles">
+      <div className="flex flex-col">
       <VisszaLink />
 
-      <h1 className="mt-8 text-h1 font-semibold tracking-tight">
+      <h1 className="mt-5 text-h1 font-semibold tracking-tight">
         Fiók készítése
       </h1>
       <p className="mt-2 text-body-sm text-text-secondary">
@@ -134,7 +136,8 @@ function Urlap() {
           Fiók készítése
         </Button>
       </form>
-    </main>
+    </div>
+    </BelepteteKeret>
   );
 }
 

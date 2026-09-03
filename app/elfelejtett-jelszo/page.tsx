@@ -7,16 +7,18 @@ import { jelszoEmlekezteto } from "@/app/jelszo/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { VisszaLink } from "@/components/ui/vissza-link";
+import { BelepteteKeret } from "@/components/ui/belepteto-keret";
 
 export default function ElfelejtettJelszoOldal() {
   const [allapot, akcio, folyamatban] = useActionState(jelszoEmlekezteto, undefined);
   const kesz = allapot && "kesz" in allapot;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-4 py-12">
+    <BelepteteKeret szelesseg="keskeny">
+      <div className="flex flex-col">
       <VisszaLink href="/belepes" cimke="Vissza a belépéshez" />
 
-      <h1 className="mt-8 text-h1 font-semibold tracking-tight">
+      <h1 className="mt-5 text-h1 font-semibold tracking-tight">
         Elfelejtetted a jelszavad?
       </h1>
       <p className="mt-2 text-body-sm text-text-secondary">
@@ -75,6 +77,7 @@ export default function ElfelejtettJelszoOldal() {
           </Button>
         </form>
       )}
-    </main>
+    </div>
+    </BelepteteKeret>
   );
 }
