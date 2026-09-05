@@ -145,6 +145,25 @@ export async function PublicFooter() {
             </Link>
           ))}
         </nav>
+
+        {/*
+          Kilépés — csak mobilon és csak belépve.
+
+          Asztali gépen a fejlécben ott van, az alsó fix navigációba viszont nem
+          fér ki: oda a négy-öt fő szekció megy. Enélkül telefonon nem lenne
+          kiút a fiókból.
+        */}
+        {felhasznalo && (
+          <form action="/api/kilepes" method="post" className="md:hidden">
+            <button
+              type="submit"
+              className="inline-flex min-h-11 items-center text-body-sm
+                         underline-offset-4 hover:underline"
+            >
+              Kilépés
+            </button>
+          </form>
+        )}
       </div>
 
       <div className="border-t border-white/15">

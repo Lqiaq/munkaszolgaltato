@@ -31,7 +31,9 @@ export default async function JelentkezeseimOldal() {
   sorok.sort((a, b) => b.jelentkezes.createdAt - a.jelentkezes.createdAt);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div
+      className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 pb-16 pt-8 md:px-6 md:pb-20"
+    >
       <SectionTitle
         cim="Jelentkezéseim"
         leiras="Ide gyűlnek a munkák, amikre jelentkeztél. Itt látod, hol tart mindegyik."

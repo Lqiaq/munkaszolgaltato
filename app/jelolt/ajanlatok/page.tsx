@@ -41,7 +41,9 @@ export default async function AjanlatokOldal() {
   const vanErdeklodes = !!profil?.erdeklodesiSzakmak?.trim();
 
   return (
-    <div className="flex flex-col gap-10">
+    <div
+      className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 pb-16 pt-8 md:px-6 md:pb-20"
+    >
       <SectionTitle
         cim="Neked ajánljuk"
         leiras="Ezek a munkák illenek a profilodhoz. Jelentkezni bármelyikre tudsz — ahogy a többire is."

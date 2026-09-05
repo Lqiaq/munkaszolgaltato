@@ -335,11 +335,26 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - Alul elválasztott sávban a fejlesztési figyelmeztetés
 - **Miért:** az oldal sehol nem ért véget — a tartalom után fehér jött, aztán
   még több fehér. A sötét tömb lezárja a lapot
+- **Belépve is ez a lábléc.** Korábban a belépett felületnek külön, halvány
+  láblece volt, ami asztali gépen el is tűnt — a lap ott a semmibe ért. Mobilon
+  a **Kilépés** is itt kap helyet: az alsó fix sávba nem fér ki, asztali gépen
+  pedig a fejlécben van
 
 ### AppNav
 - Mobil: alsó fix sáv, 3–4 elem, ikon + 12px címke, 56px magas
 - Asztali: felső sáv, bal logó, középen szekciók, jobbra fiók
 - Aktív elem: akcentus ikon + címke, nem háttérszín
+
+### A belépett felület kerete
+- A `main` **nincs a tartalomoszlopra szorítva** — pontosan úgy, ahogy a
+  publikus oldalakon. A szélességet az egyes oldalak adják meg
+  (`mx-auto max-w-[1180px] px-4 md:px-6`)
+- **Miért:** amíg a keret szorított, a jelölti áttekintő hero-fotója mellett
+  fehér sáv maradt, és a belépett oldal megint másik terméknek látszott. Így a
+  teljes szélességű elemek — hero, sávok — ki tudnak futni a képernyő széléig
+- A lábléc a `main`-en **kívül** van, teljes szélességben
+- Mobilon a keret alján `pb-14` (56px): az alsó fix navigáció alá ne csússzon
+  a lábléc
 
 ---
 

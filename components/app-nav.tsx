@@ -182,33 +182,3 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
     </>
   );
 }
-
-/**
- * AppFooter — mobilon az alsó sávba nem fér ki az ügyfélszolgálat és a
- * kilépés, ezért itt kapnak helyet. Asztalin a fejlécben már ott vannak.
- */
-export function AppFooter() {
-  return (
-    <footer className="mt-12 border-t border-border-subtle pt-6 md:hidden">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link
-          href="/ugyfelszolgalat"
-          className="inline-flex h-11 items-center gap-2 text-body-sm
-                     text-text-secondary underline-offset-4 hover:underline"
-        >
-          <LifeBuoy className="size-4" aria-hidden />
-          Ügyfélszolgálat
-        </Link>
-        <form action="/api/kilepes" method="post">
-          <button
-            type="submit"
-            className="h-11 text-body-sm text-text-secondary underline-offset-4
-                       hover:underline"
-          >
-            Kilépés
-          </button>
-        </form>
-      </div>
-    </footer>
-  );
-}

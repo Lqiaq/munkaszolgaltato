@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { AppNav, AppFooter } from "@/components/app-nav";
+import { AppNav } from "@/components/app-nav";
+import { PublicFooter } from "@/components/public-header";
 import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
 
 export default async function MunkaltatoLayout({
@@ -14,10 +15,13 @@ export default async function MunkaltatoLayout({
   return (
     <>
       <AppNav valtozat="munkaltato" />
-      <main className="mx-auto max-w-[1180px] px-4 pb-20 pt-8 md:px-6 md:pb-16">
-        {children}
-        <AppFooter />
-      </main>
+      {/* pb-14 mobilon: az alsó fix navigáció (56px) alá ne csússzon a lábléc */}
+      <div className="pb-14 md:pb-0">
+        <main className="mx-auto max-w-[1180px] px-4 pb-16 pt-8 md:px-6 md:pb-20">
+          {children}
+        </main>
+        <PublicFooter />
+      </div>
     </>
   );
 }
