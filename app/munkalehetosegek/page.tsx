@@ -25,7 +25,7 @@ import { AktivSzurok, Rendezes, Szurok } from "./szurok";
 export const metadata: Metadata = {
   title: "Munkalehetőségek — Munkaerőpiac",
   description:
-    "Szűrj szakmára, megyére, bérre és beosztásra. Ha elkészíted a profilod, a hozzád illő munkákat magunktól kiajánljuk.",
+    "Szűrj szakmára, megyére, bérre és beosztásra, és jelentkezz egy kattintással. Önéletrajz nem kell.",
 };
 
 type Params = Promise<Record<string, string | undefined>>;
@@ -134,7 +134,7 @@ export default async function MunkalehetosegekOldal({
       <OldalFej
         cimke="Ajánlatok"
         cim="Munkalehetőségek"
-        leiras="Állítsd be, mit keresel — szakma, megye, bér, beosztás. Ugyanezekből a feltételekből lesz a profilod, és onnantól a hozzád illő munkákat magunktól kiajánljuk."
+        leiras="Szűrj szakmára, megyére, bérre és beosztásra. Ha megvan, amit keresel, egy kattintással jelentkezel — önéletrajz nélkül."
       />
 
       <main className="lap-racs mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
@@ -148,12 +148,13 @@ export default async function MunkalehetosegekOldal({
             />
             <p className="max-w-[76ch] text-body text-text-secondary">
               <strong className="text-text-primary">
-                Itt nem kell egyesével pályázni.
+                Jelentkezni egy kattintás.
               </strong>{" "}
-              Szűrj nyugodtan, nézz körül — de a lényeg utána jön: ha elmented a
-              feltételeidet egy profilban, a hozzád illő munkákat{" "}
-              <strong className="text-text-primary">kiajánljuk neked</strong>, és
-              a munkáltatók is rád találnak, ha illesz a keresésükbe.
+              Nem kell önéletrajzot írnod és csatolnod. Egyszer kitöltöd a
+              profilod, és onnantól bármelyik munkára jelentkezhetsz eggyel. A
+              munkáltató pedig{" "}
+              <strong className="text-text-primary">rangsorolva látja</strong>{" "}
+              a jelentkezéseket, indoklással — így a tiéd nem vész el a kupacban.
             </p>
           </div>
         </Card>
@@ -295,12 +296,11 @@ export default async function MunkalehetosegekOldal({
               >
                 <h3 className="inline-flex items-center gap-2 text-h3 font-semibold tracking-tight">
                   <BellRing className="size-5 text-accent-primary" aria-hidden />
-                  Mentsük el ezt a szűrőt?
+Nem találtad meg, amit kerestél?
                 </h3>
                 <p className="max-w-[60ch] text-body-sm text-text-secondary">
-                  Ha regisztrálsz, ezek a feltételek a profilodba kerülnek.
-                  Onnantól nem neked kell visszajárnod: szólunk, ha érkezik
-                  ilyen munka, és a munkáltatók is megtalálnak.
+                  Készíts profilt, és szólunk, amint érkezik olyan munka, ami
+                  illik a feltételeidhez. Jelentkezni onnantól egy kattintás.
                 </p>
                 <ButtonLink href="/regisztracio?szerep=jelolt" pill>
                   Profilt készítek

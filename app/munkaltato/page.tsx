@@ -24,7 +24,7 @@ export default async function MunkaltatoAttekintes() {
     <div className="flex flex-col gap-8">
       <SectionTitle
         cim={ceg?.cegnev ?? "Munkáltatói fiók"}
-        leiras="Keress a jelöltek között, és küldj nekik ajánlatot. Nem kell hirdetned és nem kell önéletrajzokat átnézned."
+        leiras="A beérkezett jelentkezéseket rangsorolva kapod meg, indoklással. Nem önéletrajzokat nézel át, hanem sorrendet."
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -51,11 +51,13 @@ export default async function MunkaltatoAttekintes() {
           <div className="flex items-start gap-3">
             <Search className="mt-0.5 size-5 shrink-0 text-accent-primary" aria-hidden />
             <div>
-              <h2 className="text-h3 font-semibold">Kezdd a kereséssel</h2>
+              <h2 className="text-h3 font-semibold">
+                Kezdd a jelentkezésekkel
+              </h2>
               <p className="mt-1 max-w-[60ch] text-body-sm text-text-secondary">
-                Add meg, milyen szakmát keresel, hol van a munkahely és mennyit
-                tudsz fizetni. Csak azok a jelöltek jelennek meg, akik ezért a
-                bérért tényleg elvállalnák.
+                A pozícióidra érkezett jelentkezéseket sorba rendezve mutatjuk:
+                szakma, tapasztalat, bérigény, lakóhely alapján. Minden sor
+                mellett ott áll, miért került oda.
               </p>
             </div>
           </div>

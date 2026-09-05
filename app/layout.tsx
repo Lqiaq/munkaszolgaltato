@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Munkaerőpiac — téged keressenek meg",
+  title: "Munkaerőpiac — szakmunkás állások",
   description:
-    "Töltsd ki egyszer a profilod, és a munkáltatók megtalálnak. Nem neked kell önéletrajzot küldözgetned.",
+    "Böngéssz a szakmunkás állások között, szűrj a feltételeidre, és jelentkezz egy kattintással. Önéletrajz nélkül.",
 };
 
 export const viewport: Viewport = {

@@ -10,7 +10,7 @@ import { OldalFej } from "@/components/ui/oldal-fej";
 export const metadata: Metadata = {
   title: "Hogyan működik — Munkaerőpiac",
   description:
-    "Nem neked kell munkát keresned. Kitöltöd egyszer a profilod, és a munkáltatók megtalálnak.",
+    "Böngéssz, szűrj, jelentkezz. A különbség a munkáltatói oldalon van: a jelentkezéseket rangsorolva kapja meg.",
 };
 
 const LEPESEK = [
@@ -42,7 +42,7 @@ const LEPESEK = [
     ido: "amikor van miből",
     reszletek: [
       "A hozzád illő munkák megjelennek az Ajánlatok között — indoklással, hogy miért gondoljuk, hogy jó neked.",
-      "És a munkáltatók is megkereshetnek, ha illesz abba, amit keresnek.",
+      "A jelentkezésed nem vész el a kupacban: a munkáltató rangsorolva látja, indoklással.",
       "Szólunk a telefonodra, ha érkezett valami.",
       "Eldöntöd: érdekel vagy nem. Csak akkor kapja meg az elérhetőséged, ha te igent mondasz.",
     ],

@@ -1,16 +1,22 @@
+import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { Sparkles, Eye, Inbox } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
 import {
-  Card,
-  Badge,
-  ProgressMeter,
-  SectionTitle,
-  EmptyState,
-} from "@/components/ui/surfaces";
+  Sparkles,
+  Search,
+  Inbox,
+  MoveRight,
+  MapPin,
+  Wallet,
+  Clock,
+  Home,
+} from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, Badge, ProgressMeter, EmptyState } from "@/components/ui/surfaces";
+import { HeroMockup } from "@/components/hero-mockup";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok } from "@/lib/schema";
+import { ajanlasokJeloltnek, sajatJelentkezesek } from "@/lib/ajanlas";
 
 /**
  * A teljesség számítása. Ü1-ben ez a valódi mezőstruktúrához igazodik,
@@ -43,6 +49,16 @@ function teljesseg(
   return (kitoltott / mezok.length) * 100;
 }
 
+/**
+ * A jelölt kezdőlapja.
+ *
+ * **A fő út a böngészés.** Ez egy állásportál: a jelölt keres, szűr és
+ * jelentkezik. Az ajánlások segítenek, de nem helyettesítik a keresést —
+ * ezért a „Munkák böngészése" az elsődleges cselekvés.
+ *
+ * A felület a nyitóoldal hangulatát viszi tovább (légkörsáv, ajánlatkártya),
+ * hogy a belépés ne egy másik termékbe vezessen.
+ */
 export default async function JeloltAttekintes() {
   const felhasznalo = (await belepettFelhasznalo())!;
   const profil = await db
@@ -52,62 +68,226 @@ export default async function JeloltAttekintes() {
     .get();
 
   const szazalek = teljesseg(profil, felhasznalo.telefon);
-  const keszE = szazalek >= 80;
+  const ajanlasok = profil ? (await ajanlasokJeloltnek(profil)).slice(0, 3) : [];
+  const jelentkezesek = await sajatJelentkezesek(felhasznalo.id);
 
   return (
-    <div className="flex flex-col gap-8">
-      <SectionTitle
-        cim={`Szia, ${felhasznalo.nev.split(" ")[0]}!`}
-        leiras="Itt látod, hol tart a profilod, és ide érkeznek a munkáltatói ajánlatok."
-      />
+    <div className="flex flex-col gap-10">
+      {/* Fejrész — a nyitóoldal hangulatával, de belépett tartalommal */}
+      <section className="oldalfej -mx-4 rounded-lg px-4 py-8 md:-mx-6 md:px-6 md:py-10">
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_300px] lg:gap-12">
+          <div className="flex flex-col gap-4">
+            <p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent-deep">
+              Álláskereső
+            </p>
+            <h1 className="max-w-[20ch] text-h1 font-semibold tracking-tight">
+              Szia, {felhasznalo.nev.split(" ")[0]}!
+            </h1>
+            <span className="jelzovonal" aria-hidden />
+            <p className="max-w-[56ch] text-body-lg text-text-secondary">
+              Böngéssz a munkák között, szűrj a feltételeidre, és jelentkezz egy
+              kattintással. Önéletrajz nem kell hozzá.
+            </p>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/munkalehetosegek" size="lg" pill>
+                Munkák böngészése
+                <MoveRight className="size-4" aria-hidden />
+              </ButtonLink>
+              <ButtonLink
+                href="/jelolt/jelentkezeseim"
+                size="lg"
+                variant="secondary"
+                pill
+              >
+                Jelentkezéseim
+                {jelentkezesek.length > 0 && ` (${jelentkezesek.length})`}
+              </ButtonLink>
+            </div>
+          </div>
 
+          <div className="hidden lg:block">
+            <HeroMockup />
+          </div>
+        </div>
+      </section>
+
+      {/* Profil teljessége — a signature elem */}
       <Card>
         <div className="flex flex-col gap-5">
           <ProgressMeter ertek={szazalek} />
-          {keszE ? (
-            <div className="flex items-start gap-3">
-              <Eye className="mt-0.5 size-5 shrink-0 text-status-success" aria-hidden />
-              <div>
-                <p className="text-body-sm font-medium">
-                  A profilod látható a munkáltatóknak.
-                </p>
-                <p className="mt-1 text-body-sm text-text-secondary">
-                  Az elérhetőséged rejtve marad, amíg el nem fogadsz egy ajánlatot.
-                </p>
-              </div>
+          <div className="flex items-start gap-3">
+            <Sparkles
+              className="mt-0.5 size-5 shrink-0 text-accent-primary"
+              aria-hidden
+            />
+            <div>
+              <p className="text-body-sm font-medium">
+                {szazalek >= 80
+                  ? "A profilod kész — a jelentkezéseid előrébb kerülnek."
+                  : "Töltsd ki a profilod, hogy előrébb kerülj."}
+              </p>
+              <p className="mt-1 max-w-[68ch] text-body-sm text-text-secondary">
+                A munkáltató a jelentkezéseket rangsorolva látja, és a sorrendet
+                a profilod adatai adják: szakma, tapasztalat, bérigény,
+                lakóhely. Minél pontosabb, annál előrébb kerülsz.
+              </p>
             </div>
-          ) : (
-            <div className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 size-5 shrink-0 text-accent-primary" aria-hidden />
-              <div>
-                <p className="text-body-sm font-medium">
-                  Töltsd ki a profilod, hogy megtaláljanak.
-                </p>
-                <p className="mt-1 text-body-sm text-text-secondary">
-                  Minél többet adsz meg, annál pontosabb ajánlatokat kapsz. Nem
-                  kell egyszerre — bármikor folytathatod.
-                </p>
-              </div>
-            </div>
-          )}
+          </div>
           <div>
-            <ButtonLink href="/jelolt/profil" size="lg">
+            <ButtonLink href="/jelolt/profil" variant="secondary">
               {szazalek === 0 ? "Profil kitöltése" : "Profil folytatása"}
             </ButtonLink>
           </div>
         </div>
       </Card>
 
+      {/* Ajánlások — segítség a böngészéshez, nem helyette */}
       <section className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <h2 className="text-h2 font-semibold tracking-tight">Ajánlataid</h2>
-          <Badge>0 új</Badge>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Sparkles className="size-5 text-accent-primary" aria-hidden />
+            <h2 className="text-h2 font-semibold tracking-tight">
+              Neked ajánljuk
+            </h2>
+            {ajanlasok.length > 0 && (
+              <Badge variant="accent">{ajanlasok.length} találat</Badge>
+            )}
+          </div>
+          <Link
+            href="/munkalehetosegek"
+            className="inline-flex min-h-11 items-center gap-1.5 text-body-sm
+                       font-medium text-accent-primary underline-offset-4 hover:underline"
+          >
+            Összes munka
+            <MoveRight className="size-4" aria-hidden />
+          </Link>
         </div>
-        <EmptyState
-          icon={Inbox}
-          cim="Még nem érkezett ajánlat"
-          leiras="Amint egy munkáltató rád talál, itt jelenik meg az ajánlata. Szólunk, amint történik valami."
-        />
+
+        {ajanlasok.length === 0 ? (
+          <EmptyState
+            icon={Search}
+            cim="Még nincs ajánlásunk"
+            leiras="Töltsd ki a profilod, és ide kerülnek a hozzád illő munkák. Addig is böngészhetsz a teljes kínálatban."
+          >
+            <ButtonLink href="/munkalehetosegek">Munkák böngészése</ButtonLink>
+          </EmptyState>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {ajanlasok.map(({ pozicio: z, pontszam, indokok }) => (
+              <li key={z.id}>
+                <Link href={`/munkalehetosegek/${z.id}`} className="block">
+                  <Card interactive>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-1">
+                          <p className="text-caption font-medium text-text-tertiary">
+                            {z.cegnev}
+                          </p>
+                          <h3 className="text-h3 font-semibold">{z.pozicio}</h3>
+                        </div>
+                        <dl className="flex flex-wrap gap-x-5 gap-y-2 text-body-sm text-text-secondary">
+                          <div className="inline-flex items-center gap-1.5">
+                            <MapPin className="size-4 shrink-0" aria-hidden />
+                            <dt className="sr-only">Helyszín</dt>
+                            <dd>
+                              {z.telepules ? `${z.telepules}, ` : ""}
+                              {z.megye}
+                            </dd>
+                          </div>
+                          {z.berMin !== null && (
+                            <div className="inline-flex items-center gap-1.5">
+                              <Wallet className="size-4 shrink-0" aria-hidden />
+                              <dt className="sr-only">Bér</dt>
+                              <dd className="font-medium text-text-primary tabular-nums">
+                                {z.berMin.toLocaleString("hu-HU")}
+                                {z.berMax
+                                  ? ` – ${z.berMax.toLocaleString("hu-HU")}`
+                                  : ""}{" "}
+                                Ft
+                              </dd>
+                            </div>
+                          )}
+                          {z.muszak && (
+                            <div className="inline-flex items-center gap-1.5">
+                              <Clock className="size-4 shrink-0" aria-hidden />
+                              <dt className="sr-only">Műszak</dt>
+                              <dd>{z.muszak}</dd>
+                            </div>
+                          )}
+                          {z.szallas && (
+                            <div className="inline-flex items-center gap-1.5">
+                              <Home className="size-4 shrink-0" aria-hidden />
+                              <dd>Szállás</dd>
+                            </div>
+                          )}
+                        </dl>
+                        {indokok.length > 0 && (
+                          <ul className="flex flex-col gap-1">
+                            {indokok.slice(0, 3).map((i) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2 text-caption text-text-secondary"
+                              >
+                                <span
+                                  aria-hidden
+                                  className="mt-1.5 size-1 shrink-0 rounded-pill bg-accent-primary"
+                                />
+                                {i}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="text-caption text-text-tertiary">
+                          Illeszkedés
+                        </span>
+                        <span className="text-h2 font-semibold tabular-nums text-accent-primary">
+                          {pontszam}%
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* Jelentkezések — rövid összefoglaló */}
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Inbox className="size-5 text-text-tertiary" aria-hidden />
+          <h2 className="text-h2 font-semibold tracking-tight">
+            Jelentkezéseid
+          </h2>
+        </div>
+        {jelentkezesek.length === 0 ? (
+          <EmptyState
+            icon={Inbox}
+            cim="Még nem jelentkeztél sehova"
+            leiras="Ha találsz valamit, egy kattintás az egész. A jelentkezésed a munkáltatónál rangsorolva jelenik meg."
+          >
+            <ButtonLink href="/munkalehetosegek" variant="secondary">
+              Munkák böngészése
+            </ButtonLink>
+          </EmptyState>
+        ) : (
+          <Card>
+            <p className="text-body">
+              <strong className="tabular-nums">{jelentkezesek.length}</strong>{" "}
+              munkára jelentkeztél. Az állapotukat a Jelentkezéseim oldalon
+              követheted.
+            </p>
+            <div className="mt-4">
+              <ButtonLink href="/jelolt/jelentkezeseim" variant="secondary">
+                Jelentkezéseim
+                <MoveRight className="size-4" aria-hidden />
+              </ButtonLink>
+            </div>
+          </Card>
+        )}
       </section>
     </div>
   );

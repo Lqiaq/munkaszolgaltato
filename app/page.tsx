@@ -19,21 +19,21 @@ import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
 const LEPESEK = [
   {
     icon: UserRoundPlus,
-    cim: "Beállítod, mit keresel",
+    cim: "Elkészíted a profilod",
     leiras:
-      "Megadod, mit tudsz, milyen munka érdekel, hol és mennyiért. Ez lesz a te szűrőd.",
+      "Megadod, mit tudsz, hol laksz, mennyiért mennél el. Pár perc, és nem kell hozzá önéletrajz.",
   },
   {
     icon: Filter,
-    cim: "Mindkét irányban szűrünk",
+    cim: "Böngészel és jelentkezel",
     leiras:
-      "A te feltételeid alapján ajánlunk neked munkát. A munkáltató a sajátjai alapján szűkít — sok száz jelöltből néhányra.",
+      "Szűrsz szakmára, megyére, bérre — és egy kattintással jelentkezel bárhova. Ahányszor akarsz.",
   },
   {
     icon: Send,
-    cim: "Találkoztok félúton",
+    cim: "Előrébb kerülsz a sorban",
     leiras:
-      "Megkapod az ajánlásokat, és a munkáltatók is megkereshetnek. Te döntöd el, melyik érdekel.",
+      "A munkáltató a jelentkezéseket rangsorolva látja. Minél pontosabb a profilod, annál előrébb kerülsz.",
   },
 ];
 
@@ -101,19 +101,19 @@ export default async function Landing() {
                 Szakmunkásoknak
               </p>
               <h1 className="mt-4 text-[clamp(2rem,6vw,3rem)] font-semibold leading-[1.08] tracking-tight">
-                Beállítod egyszer.{" "}
+                Szakmunkás állások.{" "}
                 <span className="text-accent-primary">
-                  Utána jönnek a lehetőségek.
+                  Jelentkezés egy kattintással.
                 </span>
               </h1>
               <p className="mt-5 max-w-[54ch] text-body-lg text-text-secondary">
-                Megadod, milyen munka érdekel, hol és mennyiért — és mi ez
-                alapján ajánlunk neked. Közben a munkáltatók is rád találnak, ha
-                illesz a keresésükbe. Nem kell böngészned, és nem kell pályáznod.
+                Böngéssz a munkák között, szűrj szakmára, megyére és bérre, és
+                jelentkezz, ahányszor akarsz. Önéletrajz nem kell — egyszer
+                kitöltöd a profilod, és onnantól egy kattintás az egész.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/regisztracio?szerep=jelolt" size="lg" pill>
-                  Profilt készítek
+                <ButtonLink href="/munkalehetosegek" size="lg" pill>
+                  Munkák böngészése
                   <MoveRight className="size-4" aria-hidden />
                 </ButtonLink>
                 <ButtonLink
@@ -238,11 +238,11 @@ export default async function Landing() {
             <Card>
               <Search className="size-5 text-accent-primary" aria-hidden />
               <h3 className="mt-4 text-h3 font-semibold">
-                Kétfelől jönnek a lehetőségek
+                Nem tűnsz el a kupacban
               </h3>
               <p className="mt-2 text-body-sm text-text-secondary">
-                Kapsz ajánlásokat a saját feltételeid alapján — és a munkáltatók
-                is megkereshetnek, ha illesz ahhoz, amit keresnek.
+                A munkáltató nem száz önéletrajzot néz át: rangsorolt listát
+                kap, amiben ott áll, ki miért illik a munkához.
               </p>
             </Card>
             <Card>
@@ -251,8 +251,8 @@ export default async function Landing() {
                 Te döntöd el, ki lát
               </h3>
               <p className="mt-2 text-body-sm text-text-secondary">
-                Az elérhetőséged rejtve marad. A munkáltató ajánlatot küld, és
-                csak akkor lát többet, ha te elfogadod.
+                Az elérhetőséged akkor sem látszik, ha jelentkeztél. Csak akkor
+                kapja meg a munkáltató, ha te is akarod.
               </p>
             </Card>
           </div>

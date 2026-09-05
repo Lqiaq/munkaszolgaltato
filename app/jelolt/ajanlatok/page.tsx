@@ -23,9 +23,11 @@ import { jeloltProfilok } from "@/lib/schema";
 import { ajanlasokJeloltnek } from "@/lib/ajanlas";
 
 /**
- * A jelölt két irányból kap lehetőséget, ezért két szekció:
- *  1. amit a rendszer ajánl neki (a saját szűrője alapján),
- *  2. amivel a munkáltatók megkeresték.
+ * Neked ajánljuk — a böngészés mellé, nem helyette.
+ *
+ * A termék fő útja a keresés és a jelentkezés. Ez az oldal azt gyűjti össze,
+ * ami a profil alapján illik a jelölthöz — segítségként, hogy ne kelljen
+ * mindent végignéznie.
  */
 export default async function AjanlatokOldal() {
   const felhasznalo = (await belepettFelhasznalo())!;
@@ -41,8 +43,8 @@ export default async function AjanlatokOldal() {
   return (
     <div className="flex flex-col gap-10">
       <SectionTitle
-        cim="Ajánlatok"
-        leiras="Két helyről érkezhet lehetőség: amit mi ajánlunk a feltételeid alapján, és amivel a munkáltatók keresnek meg."
+        cim="Neked ajánljuk"
+        leiras="Ezek a munkák illenek a profilodhoz. Jelentkezni bármelyikre tudsz — ahogy a többire is."
       />
 
       {/* 1. Amit mi ajánlunk */}
@@ -168,28 +170,10 @@ export default async function AjanlatokOldal() {
         </p>
       </section>
 
-      {/* 2. Amivel megkerestek */}
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <Inbox className="size-5 text-text-tertiary" aria-hidden />
-          <h2 className="text-h2 font-semibold tracking-tight">
-            Munkáltatói megkeresések
-          </h2>
-        </div>
-        <EmptyState
-          icon={Inbox}
-          cim="Még nem keresett meg senki"
-          leiras="Ha egy munkáltató rád talál a keresésben, itt jelenik meg az ajánlata — és szólunk a telefonodra is."
-        >
-          <ButtonLink href="/jelolt/profil" variant="secondary">
-            Profil ellenőrzése
-            <MoveRight className="size-4" aria-hidden />
-          </ButtonLink>
-        </EmptyState>
-        <p className="text-caption text-text-tertiary">
-          A megkeresések fogadása az Ü4 ütemben készül el.
-        </p>
-      </section>
+      <p className="text-caption text-text-tertiary">
+        Az ajánlások segítenek, de nem helyettesítik a keresést: a teljes
+        kínálatot a Munkák oldalon böngészheted, és bárhova jelentkezhetsz.
+      </p>
     </div>
   );
 }

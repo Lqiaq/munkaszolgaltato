@@ -97,3 +97,24 @@ CREATE TABLE IF NOT EXISTS mentett_keresesek (
   szurok TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+-- Jelentkezés: a jelölt jelentkezik egy pozícióra.
+--
+-- Ez a termék fő útja. A rendszer újdonsága nem itt van, hanem azon, hogy a
+-- munkáltató a beérkező jelentkezéseket RANGSOROLVA kapja meg, indoklással —
+-- így nem kell háromszáz jelentkezést átnéznie.
+--
+-- Egy jelölt egy pozícióra egyszer jelentkezhet: ezt az egyedi index védi.
+CREATE TABLE IF NOT EXISTS jelentkezesek (
+  id TEXT PRIMARY KEY,
+  pozicio_id TEXT NOT NULL REFERENCES poziciok(id) ON DELETE CASCADE,
+  jelolt_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  uzenet TEXT,
+  -- uj | megnezve | meghivva | elutasitva
+  allapot TEXT NOT NULL DEFAULT 'uj',
+  created_at INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS jelentkezes_egyedi_idx
+  ON jelentkezesek(pozicio_id, jelolt_id);
+CREATE INDEX IF NOT EXISTS jelentkezes_pozicio_idx ON jelentkezesek(pozicio_id);
+CREATE INDEX IF NOT EXISTS jelentkezes_jelolt_idx ON jelentkezesek(jelolt_id);

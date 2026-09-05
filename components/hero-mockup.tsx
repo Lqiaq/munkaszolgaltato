@@ -7,8 +7,8 @@ import { Bell, MapPin, Wallet, Route } from "lucide-react";
  * HeroMockup — a landing hero jobb oldala.
  *
  * Nem dekoráció: **megmutatja a termék ígéretét**. A látogató egy pillantás
- * alatt látja, mit fog kapni — egy ajánlatot a telefonjára, amit elfogadhat
- * vagy elutasíthat.
+ * alatt látja, mit fog kapni — a hozzá illő munkákat, amikre egy kattintással
+ * jelentkezhet.
  *
  * ## A mozgás logikája
  *
@@ -128,7 +128,7 @@ export function HeroMockup() {
               />
             </span>
             <span className="text-body-sm font-medium text-text-secondary">
-              Új ajánlatod érkezett
+              Ez illik hozzád
             </span>
           </div>
 
@@ -177,7 +177,7 @@ export function HeroMockup() {
                   className="inline-flex h-11 flex-1 items-center justify-center rounded-md
                              bg-accent-primary text-body-sm font-medium text-white"
                 >
-                  Érdekel
+                  Jelentkezem
                 </span>
                 <span
                   className="inline-flex h-11 flex-1 items-center justify-center rounded-md
@@ -209,9 +209,9 @@ export function HeroMockup() {
           </div>
 
           <p className="mt-4 text-center text-body-sm text-text-tertiary">
-            Az elérhetőséged csak akkor látják,
+            A jelentkezésed rangsorolva
             <br />
-            ha te érdeklődsz.
+            jelenik meg a munkáltatónál.
           </p>
         </div>
       </div>

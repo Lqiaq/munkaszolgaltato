@@ -7,7 +7,7 @@ import {
   UserRound,
   Inbox,
   Search,
-  Bookmark,
+  Briefcase,
   Bell,
   LifeBuoy,
   type LucideIcon,
@@ -37,8 +37,15 @@ const NAVIGACIO: Record<Valtozat, { cimSzoveg: string; elemek: NavElem[] }> = {
     cimSzoveg: "Álláskereső",
     elemek: [
       { href: "/jelolt", cimke: "Áttekintés", rovidCimke: "Kezdőlap", icon: Home },
+      // A böngészés a fő út: a jelölt keres, szűr és jelentkezik.
+      { href: "/munkalehetosegek", cimke: "Munkák", icon: Search },
+      {
+        href: "/jelolt/jelentkezeseim",
+        cimke: "Jelentkezéseim",
+        rovidCimke: "Jelentkezés",
+        icon: Inbox,
+      },
       { href: "/jelolt/profil", cimke: "Profilom", icon: UserRound },
-      { href: "/jelolt/ajanlatok", cimke: "Ajánlatok", icon: Inbox },
       {
         href: "/jelolt/ertesitesek",
         cimke: "Értesítések",
@@ -56,8 +63,13 @@ const NAVIGACIO: Record<Valtozat, { cimSzoveg: string; elemek: NavElem[] }> = {
         rovidCimke: "Kezdőlap",
         icon: Home,
       },
+      {
+        href: "/munkaltato/poziciok",
+        cimke: "Pozícióim",
+        rovidCimke: "Pozíciók",
+        icon: Briefcase,
+      },
       { href: "/munkaltato/kereses", cimke: "Keresés", icon: Search },
-      { href: "/munkaltato/mentett", cimke: "Mentett", icon: Bookmark },
       {
         href: "/munkaltato/ertesitesek",
         cimke: "Értesítések",

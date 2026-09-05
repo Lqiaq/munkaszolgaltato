@@ -167,8 +167,33 @@ export const poziciok = sqliteTable("poziciok", {
   createdAt: integer("created_at").notNull(),
 });
 
+/**
+ * Jelentkezés — a jelölt jelentkezik egy pozícióra.
+ *
+ * **Ez a termék fő útja.** A jelölt böngész, szűr, és jelentkezik, mint
+ * bármelyik állásportálon. A rendszer újdonsága nem itt van, hanem azon, hogy
+ * a munkáltató a beérkező jelentkezéseket **rangsorolva** kapja meg,
+ * indoklással — így nem kell háromszáz jelentkezést átnéznie.
+ *
+ * Egy jelölt egy pozícióra egyszer jelentkezhet (egyedi index a sémában).
+ */
+export const jelentkezesek = sqliteTable("jelentkezesek", {
+  id: text("id").primaryKey(),
+  pozicioId: text("pozicio_id")
+    .notNull()
+    .references(() => poziciok.id, { onDelete: "cascade" }),
+  jeloltId: text("jelolt_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  uzenet: text("uzenet"),
+  /** uj | megnezve | meghivva | elutasitva */
+  allapot: text("allapot").notNull().default("uj"),
+  createdAt: integer("created_at").notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type Pozicio = typeof poziciok.$inferSelect;
 export type JeloltProfil = typeof jeloltProfilok.$inferSelect;
 export type MunkaltatoProfil = typeof munkaltatoProfilok.$inferSelect;
 export type Ajanlat = typeof ajanlatok.$inferSelect;
+export type Jelentkezes = typeof jelentkezesek.$inferSelect;

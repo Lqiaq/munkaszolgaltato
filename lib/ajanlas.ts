@@ -1,24 +1,51 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "./db";
-import { poziciok, type JeloltProfil, type Pozicio } from "./schema";
+import {
+  jelentkezesek,
+  jeloltProfilok,
+  poziciok,
+  users,
+  type JeloltProfil,
+  type Pozicio,
+} from "./schema";
 
 /**
- * Jelölti oldali ajánlás.
+ * Illeszkedés-pontozás — a termék magja.
  *
- * A rendszer **kétirányú**. A munkáltatói keresés a jelöltek közül szűr; ez
- * itt a másik irány: a jelölt megadja, mi érdekli és mik a feltételei, és
- * ebből kap ajánlásokat.
+ * ## Mire való
  *
- * A szűrés determinisztikus — a jelölt megadott adataiból dolgozik, nem
- * találgat. Az AI-alapú rangsorolás az Ü6 ütemben jön, és a **leszűrt**
- * halmazon fog dolgozni: ez a „300-ból 10" belső szűrő.
+ * A rendszer működésében normál állásportál: a jelölt böngész, szűr és
+ * jelentkezik. **Az újdonság a munkáltatói oldalon van:** a beérkező
+ * jelentkezéseket rangsorolva kapja meg, indoklással — nem kell háromszáz
+ * jelentkezést átnéznie. Ezért fizet.
+ *
+ * Ugyanez a pontszám szolgálja ki a jelölti ajánlásokat is. **Egyetlen
+ * függvény mindkét irányra**, mert ha kettő lenne, előbb-utóbb elcsúsznának,
+ * és a munkáltató mást látna, mint amit a jelöltnek ígértünk.
+ *
+ * ## Miért determinisztikus
+ *
+ * Strukturált adaton nincs mit „megérteni": ha a jelölt megadta, hogy 40 km-t
+ * ingázik, az adat. Ezért olcsó, kiszámítható és auditálható — és minden
+ * pontszám mellett ott az indoklás, ahogy azt az EU AI Act és a GDPR 22. cikke
+ * megkívánja. A rendszer **rangsorol és indokol, de nem utasít el.**
  */
 
-export type Ajanlas = {
-  pozicio: Pozicio;
-  /** 0–100, mennyire illik a jelölthöz */
+export type Ertekeles = {
+  /** 0–100 */
   pontszam: number;
-  /** Miért ajánljuk — a felületen is megjelenik */
+  /** Miért ennyi — a felületen is megjelenik. */
+  indokok: string[];
+  /** Van-e kizáró eltérés (a jelölt feltételeivel ellentétes). */
+  kizaro: boolean;
+};
+
+export type Ajanlas = { pozicio: Pozicio; pontszam: number; indokok: string[] };
+
+export type Jelentkezo = {
+  jelentkezes: typeof jelentkezesek.$inferSelect;
+  profil: JeloltProfil | undefined;
+  pontszam: number;
   indokok: string[];
 };
 
@@ -28,21 +55,105 @@ function muszakosE(muszak: string | null) {
   return /két|három|több/i.test(muszak);
 }
 
+/**
+ * Mennyire illik egy pozíció és egy jelölt egymáshoz.
+ *
+ * A `kizaro` nem azt jelenti, hogy a jelentkezést eldobjuk — a munkáltató
+ * minden jelentkezést lát. Csak azt, hogy a lista aljára kerül, és megmondjuk,
+ * miért. A jelölti **ajánlásoknál** viszont valóban kihagyjuk: felesleges
+ * olyat kínálni, amit ő maga zárt ki.
+ */
+export function ertekel(profil: JeloltProfil, z: Pozicio): Ertekeles {
+  const indokok: string[] = [];
+  let pontszam = 0;
+  let kizaro = false;
+
+  // 1. Szakma — a legnagyobb súly. Vagy a jelenlegi szakmája, vagy amire vágyik.
+  const erdeklodes =
+    profil.erdeklodesiSzakmak?.split(",").map((e) => e.trim()).filter(Boolean) ??
+    [];
+  if (profil.szakma === z.szakma) {
+    pontszam += 40;
+    indokok.push(`${z.szakma}ként dolgozik most`);
+  } else if (erdeklodes.includes(z.szakma)) {
+    pontszam += 32;
+    indokok.push(`Érdekli a(z) ${z.szakma} munkakör`);
+  } else {
+    kizaro = true;
+    indokok.push("Más szakma, mint amit megadott");
+  }
+
+  // 2. Tapasztalat
+  if (profil.tapasztalatEv !== null) {
+    if (profil.tapasztalatEv >= 5) {
+      pontszam += 15;
+      indokok.push(`${profil.tapasztalatEv} év tapasztalat`);
+    } else if (profil.tapasztalatEv >= 2) {
+      pontszam += 10;
+      indokok.push(`${profil.tapasztalatEv} év tapasztalat`);
+    } else {
+      pontszam += 4;
+    }
+  }
+
+  // 3. Bér — a jelölt küszöbe a kínált bérhez képest
+  const kinalt = z.berMax ?? z.berMin;
+  if (profil.berigenyMin && kinalt) {
+    if (kinalt >= profil.berigenyMin * 1.15) {
+      pontszam += 25;
+      indokok.push("A bér érezhetően a küszöbe fölött van");
+    } else if (kinalt >= profil.berigenyMin) {
+      pontszam += 20;
+      indokok.push("A bér eléri, amit kért");
+    } else {
+      kizaro = true;
+      indokok.push(
+        `Kevesebb a bér, mint amit kért (${profil.berigenyMin.toLocaleString("hu-HU")} Ft)`
+      );
+    }
+  }
+
+  // 4. Helyszín — egy megye, vagy szállással elérhető
+  if (profil.megye && z.megye === profil.megye) {
+    pontszam += 20;
+    indokok.push(`${z.megye} megyében lakik`);
+  } else if (z.szallas && profil.vallalSzallast) {
+    pontszam += 12;
+    indokok.push("Távolabb lakik, de vállal szállást");
+  } else if (profil.megye) {
+    kizaro = true;
+    indokok.push(`${profil.megye} megyében lakik, és nem vállal szállást`);
+  }
+
+  // 5. Műszak
+  if (muszakosE(z.muszak)) {
+    if (profil.vallalMuszakot) {
+      pontszam += 5;
+      indokok.push("Vállal több műszakot");
+    } else {
+      kizaro = true;
+      indokok.push("Nem vállal több műszakot");
+    }
+  }
+
+  // 6. Azonnali kezdés
+  if (z.azonnali && !profil.mikortol) {
+    pontszam += 5;
+    indokok.push("Azonnal tudna kezdeni");
+  }
+
+  return { pontszam: Math.min(100, pontszam), indokok, kizaro };
+}
+
+/**
+ * Jelölti ajánlások — a böngészés mellé, nem helyette.
+ *
+ * Kihagyja azt, ami a jelölt saját feltételeivel ellentétes: felesleges olyat
+ * ajánlani, amit ő maga zárt ki. Böngészni viszont mindent tud.
+ */
 export async function ajanlasokJeloltnek(
   profil: JeloltProfil
 ): Promise<Ajanlas[]> {
-  const erdeklodes =
-    profil.erdeklodesiSzakmak
-      ?.split(",")
-      .map((s) => s.trim())
-      .filter(Boolean) ?? [];
-
-  // Ha még nem adott meg érdeklődést, a jelenlegi szakmájából indulunk ki.
-  const keresettSzakmak =
-    erdeklodes.length > 0 ? erdeklodes : profil.szakma ? [profil.szakma] : [];
-
-  if (keresettSzakmak.length === 0) return [];
-
   const osszes = await db
     .select()
     .from(poziciok)
@@ -50,60 +161,104 @@ export async function ajanlasokJeloltnek(
     .all();
 
   const talalatok: Ajanlas[] = [];
-
   for (const z of osszes) {
-    // 1. Szakma — ez kizáró. Ami nem érdekli, azt nem ajánljuk.
-    if (!keresettSzakmak.includes(z.szakma)) continue;
-
-    const indokok: string[] = [];
-    let pontszam = 40; // az alap: a szakma stimmel
-
-    // 2. Bér — kizáró. Amiért nem menne el, azt ne is lássa.
-    const kinalt = z.berMax ?? z.berMin;
-    if (profil.berigenyMin && kinalt) {
-      if (kinalt < profil.berigenyMin) continue;
-      pontszam += 25;
-      indokok.push(
-        kinalt >= profil.berigenyMin * 1.15
-          ? "A bér érezhetően a küszöböd fölött van"
-          : "A bér eléri, amit kértél"
-      );
-    }
-
-    // 3. Helyszín — vagy egy megyében vagytok, vagy van szállás és az érdekel
-    const egyMegyeben = profil.megye && z.megye === profil.megye;
-    const szallassalElerheto = z.szallas && profil.vallalSzallast;
-
-    if (egyMegyeben) {
-      pontszam += 25;
-      indokok.push(`${z.megye} megyében van, ahol laksz`);
-    } else if (szallassalElerheto) {
-      pontszam += 15;
-      indokok.push("Távolabb van, de szállást biztosítanak");
-    } else if (profil.megye) {
-      // Se nem közeli, se nem szállásos — nem zaklatjuk vele.
-      continue;
-    }
-
-    // 4. Műszak — ha kell és nem vállalja, kizáró
-    if (muszakosE(z.muszak)) {
-      if (!profil.vallalMuszakot) continue;
-      pontszam += 5;
-      indokok.push("Vállalsz több műszakot, itt pedig az kell");
-    }
-
-    // 5. Azonnali kezdés — bónusz, ha a jelölt is ráér
-    if (z.azonnali && !profil.mikortol) {
-      pontszam += 5;
-      indokok.push("Azonnal kezdhetnél");
-    }
-
-    talalatok.push({
-      pozicio: z,
-      pontszam: Math.min(100, pontszam),
-      indokok,
-    });
+    const { pontszam, indokok, kizaro } = ertekel(profil, z);
+    if (kizaro) continue;
+    talalatok.push({ pozicio: z, pontszam, indokok });
   }
-
   return talalatok.sort((a, b) => b.pontszam - a.pontszam);
+}
+
+/**
+ * Egy pozíció jelentkezői, **rangsorolva**.
+ *
+ * Ez az, amiért a munkáltató fizet. Minden jelentkezés megjelenik — a
+ * rendszer nem utasít el senkit —, de a sorrend és az indoklás megmondja,
+ * kivel érdemes kezdeni.
+ */
+export async function jelentkezokRangsorolva(
+  pozicioId: string
+): Promise<Jelentkezo[]> {
+  const z = await db
+    .select()
+    .from(poziciok)
+    .where(eq(poziciok.id, pozicioId))
+    .get();
+  if (!z) return [];
+
+  const sorok = await db
+    .select({ jelentkezes: jelentkezesek, profil: jeloltProfilok })
+    .from(jelentkezesek)
+    .leftJoin(jeloltProfilok, eq(jeloltProfilok.userId, jelentkezesek.jeloltId))
+    .where(eq(jelentkezesek.pozicioId, pozicioId))
+    .all();
+
+  return sorok
+    .map(({ jelentkezes, profil }) => {
+      if (!profil) {
+        return {
+          jelentkezes,
+          profil: undefined,
+          pontszam: 0,
+          indokok: ["Nincs kitöltött profil"],
+        };
+      }
+      const { pontszam, indokok } = ertekel(profil, z);
+      return { jelentkezes, profil, pontszam, indokok };
+    })
+    .sort((a, b) => b.pontszam - a.pontszam);
+}
+
+/** Jelentkezett-e már erre a pozícióra. */
+export async function jelentkezettE(pozicioId: string, jeloltId: string) {
+  const sor = await db
+    .select({ id: jelentkezesek.id })
+    .from(jelentkezesek)
+    .where(
+      and(
+        eq(jelentkezesek.pozicioId, pozicioId),
+        eq(jelentkezesek.jeloltId, jeloltId)
+      )
+    )
+    .get();
+  return Boolean(sor);
+}
+
+/** A jelölt saját jelentkezései, a pozícióval együtt. */
+export async function sajatJelentkezesek(jeloltId: string) {
+  return db
+    .select({ jelentkezes: jelentkezesek, pozicio: poziciok })
+    .from(jelentkezesek)
+    .innerJoin(poziciok, eq(poziciok.id, jelentkezesek.pozicioId))
+    .where(eq(jelentkezesek.jeloltId, jeloltId))
+    .all();
+}
+
+/** Egy munkáltató pozíciói, jelentkezésszámmal. */
+export async function munkaltatoPoziciok(munkaltatoId: string) {
+  const sajat = await db
+    .select()
+    .from(poziciok)
+    .where(eq(poziciok.munkaltatoId, munkaltatoId))
+    .all();
+
+  const eredmeny = [];
+  for (const z of sajat) {
+    const jelek = await db
+      .select({ id: jelentkezesek.id })
+      .from(jelentkezesek)
+      .where(eq(jelentkezesek.pozicioId, z.id))
+      .all();
+    eredmeny.push({ pozicio: z, jelentkezesSzam: jelek.length });
+  }
+  return eredmeny;
+}
+
+/** Csak a jelentkezés elfogadása után adjuk ki az elérhetőséget. */
+export async function jelentkezoElerhetosege(jeloltId: string) {
+  return db
+    .select({ nev: users.nev, email: users.email, telefon: users.telefon })
+    .from(users)
+    .where(eq(users.id, jeloltId))
+    .get();
 }

@@ -37,7 +37,7 @@ export function LathatosagKapcsolo({ kezdo }: { kezdo: boolean }) {
             </h2>
             <p className="mt-1 max-w-[60ch] text-body-sm text-text-secondary">
               {lathato
-                ? "A munkáltatók megtalálnak a keresésben, és küldhetnek neked ajánlatot. Az elérhetőséged továbbra is rejtve marad."
+                ? "A profilod látszik azoknál a munkáltatóknál, akikhez jelentkeztél. Az elérhetőséged továbbra is rejtve marad."
                 : "Egyetlen keresésben sem jelensz meg, és nem kapsz ajánlatot. A profilod megmarad — bármikor visszakapcsolhatod."}
             </p>
           </div>

@@ -333,5 +333,61 @@ for (const z of POZICIOK) {
   poz_uj++;
 }
 
+/**
+ * A próbacéghez rendelünk néhány pozíciót, és jelentkezéseket teszünk rájuk.
+ *
+ * Enélkül a munkáltatói oldalon nincs mit rangsorolni — márpedig a rangsor a
+ * termék lényege, azt kell tudni megmutatni.
+ */
+const cegSor = await db.execute({
+  sql: "SELECT id FROM users WHERE email = ?",
+  args: ["ceg@teszt.hu"],
+});
+const cegId = cegSor.rows[0]?.id;
+
+let atvett = 0;
+let jelentkezes_uj = 0;
+
+if (cegId) {
+  // Három mintapozíció a próbacéghez kerül — ezekre lehet jelentkezni,
+  // és ezek rangsorát látja a munkáltatói oldalon.
+  const CEGES = ["Targoncavezető", "Hegesztő (AWI/MIG)", "Raktáros"];
+  for (const nev of CEGES) {
+    const r = await db.execute({
+      sql: "UPDATE poziciok SET munkaltato_id = ? WHERE pozicio = ? AND munkaltato_id IS NULL",
+      args: [cegId, nev],
+    });
+    atvett += r.rowsAffected ?? 0;
+  }
+
+  const cegesPoziciok = await db.execute({
+    sql: "SELECT id FROM poziciok WHERE munkaltato_id = ?",
+    args: [cegId],
+  });
+  const jeloltek = await db.execute({
+    sql: "SELECT id FROM users WHERE role = 'jelolt' ORDER BY email",
+  });
+
+  // Minden céges pozícióra jelentkezik néhány jelölt — köztük olyanok is,
+  // akik nem illenek rá. Ez szándékos: a rangsor akkor mond valamit, ha van
+  // mit sorba rakni, és a gyengébb illeszkedés indoklása is látszik.
+  for (const [i, poz] of cegesPoziciok.rows.entries()) {
+    const kivalasztott = jeloltek.rows.filter((_, j) => (j + i) % 2 === 0);
+    for (const j of kivalasztott) {
+      const van = await db.execute({
+        sql: "SELECT 1 FROM jelentkezesek WHERE pozicio_id = ? AND jelolt_id = ?",
+        args: [poz.id, j.id],
+      });
+      if (van.rows.length > 0) continue;
+      await db.execute({
+        sql: "INSERT INTO jelentkezesek (id, pozicio_id, jelolt_id, uzenet, allapot, created_at) VALUES (?,?,?,?,?,?)",
+        args: [randomUUID(), poz.id, j.id, null, "uj", most],
+      });
+      jelentkezes_uj++;
+    }
+  }
+}
+
 console.log(`Kész. ${db_uj} új felhasználó, ${poz_uj} új pozíció.`);
+console.log(`A próbacéghez ${atvett} pozíció került, ${jelentkezes_uj} új jelentkezéssel.`);
 console.log("Belépés: jelolt1@teszt.hu / ceg@teszt.hu / admin@teszt.hu — jelszó: tesztjelszo123");
