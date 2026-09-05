@@ -20,7 +20,7 @@ function Urlap() {
       <div className="flex flex-col">
       <VisszaLink />
 
-      <h1 className="mt-5 text-h1 font-semibold tracking-tight">Belépés</h1>
+      <h1 className="mt-5 text-h1 font-semibold tracking-tight">Jelentkezz be a Munkaerőpiacra</h1>
       <p className="mt-2 text-body-sm text-text-secondary">
         Nincs még fiókod?{" "}
         <Link
@@ -93,7 +93,7 @@ function Urlap() {
           className="self-center py-2 text-body-sm text-text-secondary
                      underline-offset-4 hover:text-text-primary hover:underline"
         >
-          Elfelejtettem a jelszavam
+          Elfelejtetted a jelszavad?
         </Link>
       </form>
     </div>

@@ -53,7 +53,7 @@ export function Szurok({
       else uj.set(kulcs, v);
     }
     const qs = uj.toString();
-    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL));
+    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL, { scroll: false }));
   }
 
   /** Többértékű szűrő (szakma, műszak) egy elemének be- és kikapcsolása. */
@@ -92,23 +92,23 @@ export function Szurok({
 
       <div
         id="szuropanel"
-        className={`${nyitva ? "flex" : "hidden"} flex-col overflow-hidden
-                    rounded-lg border border-border-default bg-surface-primary
+        className={`${nyitva ? "flex" : "hidden"} szuro-panel flex-col overflow-hidden
+                    rounded-lg border border-border-default
                     lg:flex lg:sticky lg:top-6`}
       >
         {/* Fejléc */}
         <div
-          className="flex items-center justify-between gap-3 border-b
-                     border-border-subtle bg-surface-sunken px-5 py-4"
+          className="szuro-panel-fej flex items-center justify-between gap-3
+                     border-b border-border-subtle px-5 py-4"
         >
           <h2 className="inline-flex items-center gap-2 text-body font-semibold text-text-primary">
-            <SlidersHorizontal className="size-4 text-text-tertiary" aria-hidden />
+            <SlidersHorizontal className="size-4 text-accent-primary" aria-hidden />
             Szűrés
           </h2>
           {aktivSzuroSzam > 0 && (
             <button
               type="button"
-              onClick={() => startTransition(() => router.replace(UTVONAL))}
+              onClick={() => startTransition(() => router.replace(UTVONAL, { scroll: false }))}
               className="inline-flex h-10 items-center gap-1.5 rounded-md px-2.5
                          text-body-sm font-medium text-text-secondary
                          transition-colors duration-150 ease-out
@@ -469,7 +469,7 @@ export function AktivSzurok() {
     if (uj) p.set(kulcs, uj);
     else p.delete(kulcs);
     const qs = p.toString();
-    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL));
+    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL, { scroll: false }));
   }
 
   return (
@@ -506,7 +506,7 @@ export function Rendezes() {
     if (ertek === "friss") p.delete("rendez");
     else p.set("rendez", ertek);
     const qs = p.toString();
-    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL));
+    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL, { scroll: false }));
   }
 
   return (

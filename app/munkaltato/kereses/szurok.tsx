@@ -30,7 +30,7 @@ export function Szurok({ talalatok }: { talalatok: number }) {
       if (v === null || v === "") uj.delete(kulcs);
       else uj.set(kulcs, v);
     }
-    startTransition(() => router.replace(`/munkaltato/kereses?${uj}`));
+    startTransition(() => router.replace(`/munkaltato/kereses?${uj}`, { scroll: false }));
   }
 
   const aktivSzuroSzam = [...params.keys()].length;
@@ -64,7 +64,7 @@ export function Szurok({ talalatok }: { talalatok: number }) {
           {aktivSzuroSzam > 0 && (
             <button
               type="button"
-              onClick={() => startTransition(() => router.replace("/munkaltato/kereses"))}
+              onClick={() => startTransition(() => router.replace("/munkaltato/kereses", { scroll: false }))}
               className="inline-flex h-10 items-center gap-1.5 rounded-md px-3
                          text-body-sm font-medium text-text-secondary
                          transition-colors duration-150 ease-out

@@ -132,6 +132,56 @@
 }
 
 /* ========================================================================== */
+/*  Szűrőpanel — a fejléc kékjének folytatása                                 */
+/* ========================================================================== */
+
+/*
+ * A szűrőpanel háttere ugyanazt a mozdulatot ismétli, mint az oldalfej:
+ * halványkékből fehérbe olvad, fentről lefelé.
+ *
+ * Miért itt: a panel a lap bal oldalán végigfut, tehát ez a leghosszabb
+ * összefüggő felület az oldalon — ha ez fehér, az egész lap fehérnek hat.
+ * A találati oldal marad tiszta fehér, hogy a kártyák elváljanak tőle.
+ *
+ * Az átmenet felső harmadában a legerősebb, onnan halványul — így a panel
+ * teteje (ahol a „Szűrés" felirat van) kapcsolódik a fölötte lévő fejléchez.
+ */
+.szuro-panel {
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-accent-wash) 0%,
+      color-mix(in srgb, var(--color-accent-wash) 45%, var(--color-surface-primary)) 34%,
+      var(--color-surface-primary) 100%
+    );
+}
+
+/*
+ * A panel fejléce egy fokozattal telítettebb, és alatta ott a jelzővonal
+ * kicsinyített változata — ugyanaz a mélykék→türkiz jel, ami az oldalfejeken.
+ */
+.szuro-panel-fej {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-wash) 60%,
+    var(--color-surface-secondary)
+  );
+}
+
+/*
+ * A szabad szöveges kereső is a kék családba kerül: halvány kék alap,
+ * fókuszban akcentuskerettel. Eddig semleges szürke volt, és emiatt
+ * kilógott a szűrő és a fejléc közül.
+ */
+.kereso-mezo {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-wash) 70%,
+    var(--color-surface-primary)
+  );
+}
+
+/* ========================================================================== */
 /*  Lenyíló (gyakori kérdések)                                                */
 /* ========================================================================== */
 

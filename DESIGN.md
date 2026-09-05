@@ -43,6 +43,10 @@ kontraszt és nagy érintőfelületek fontosabbak, mint bármilyen effekt.
 4. **Sávos ritmus** — a szekciók felváltva ülnek fehér és `--accent-wash` alapon.
 5. **Lapszéli rács** — a tartalomoszlop két oldalán, 5% fedéssel, `lg` fölött.
 6. **Mélykék lábléc** — a rendszer egyetlen sötét felülete.
+7. **Szűrőpanel** — ugyanaz a halványkék→fehér átmenet, mint az oldalfejen.
+   A panel a lap bal oldalán végigfut, tehát ez a leghosszabb összefüggő
+   felület; ha ez fehér, az egész lap fehérnek hat. A **találati oldal marad
+   tiszta fehér**, hogy a kártyák elváljanak tőle.
 
 > ⚠️ **2026-09-03-i módosítás.** Korábban itt az állt, hogy a hero az egyetlen
 > kivétel, és az alkalmazásban máshol nincs gradiens. Ezt az ügyfél kérésére

@@ -42,7 +42,7 @@ export function KeresoMezo({
       if (ertek.trim()) uj.set("q", ertek.trim());
       else uj.delete("q");
       const qs = uj.toString();
-      startTransition(() => router.replace(qs ? `${utvonal}?${qs}` : utvonal));
+      startTransition(() => router.replace(qs ? `${utvonal}?${qs}` : utvonal, { scroll: false }));
     }, 350);
     return () => clearTimeout(ido);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,8 +63,8 @@ export function KeresoMezo({
         value={ertek}
         onChange={(e) => setErtek(e.target.value)}
         placeholder={placeholder}
-        className="h-14 w-full rounded-md border border-border-default
-                   bg-surface-secondary pl-12 pr-12 text-body text-text-primary
+        className="kereso-mezo h-14 w-full rounded-md border border-border-default
+                   pl-12 pr-12 text-body text-text-primary
                    placeholder:text-text-tertiary transition-colors duration-150
                    ease-out hover:border-border-strong
                    focus:border-accent-primary focus:outline-none
