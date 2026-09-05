@@ -13,6 +13,7 @@ import {
 import { ButtonLink } from "@/components/ui/button";
 import { Card, Badge, ProgressMeter, EmptyState } from "@/components/ui/surfaces";
 import { HeroMockup } from "@/components/hero-mockup";
+import { HeroHatter } from "@/components/hero-hatter";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok } from "@/lib/schema";
@@ -73,8 +74,15 @@ export default async function JeloltAttekintes() {
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Fejrész — a nyitóoldal hangulatával, de belépett tartalommal */}
-      <section className="oldalfej -mx-4 rounded-lg px-4 py-8 md:-mx-6 md:px-6 md:py-10">
+      {/* Fejrész — ugyanaz a háttér, mint a nyitóoldalon, csak belépett
+          tartalommal. Szándékosan nem `.oldalfej`: a belépés ne vezessen
+          átmenetbe egy másik felületre. A `HeroHatter` rétegei negatív
+          z-indexen ülnek, ezért kell az `isolate` — így a saroklekerekítésen
+          belül maradnak. */}
+      <section className="relative isolate -mx-4 overflow-hidden rounded-lg px-4 py-12
+                          md:-mx-6 md:px-6 md:py-16">
+        <HeroHatter priority />
+
         <div className="grid items-center gap-8 lg:grid-cols-[1fr_300px] lg:gap-12">
           <div className="flex flex-col gap-4">
             <p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent-deep">

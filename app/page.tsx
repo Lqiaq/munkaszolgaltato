@@ -12,6 +12,7 @@ import {
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/surfaces";
 import { HeroMockup } from "@/components/hero-mockup";
+import { HeroHatter } from "@/components/hero-hatter";
 import { SzakmaSzalag } from "@/components/szakma-szalag";
 import { PublicHeader, PublicFooter } from "@/components/public-header";
 import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
@@ -45,52 +46,11 @@ export default async function Landing() {
     <main>
       <PublicHeader />
 
-      {/* Hero — a megfordított toborzás ígérete.
-          Háttérkép: szakmunkás laptoppal, azaz maga az üzenet. Erősen
-          fátyolozva, hogy a szöveg kontrasztja ne romoljon (DESIGN.md: 7:1). */}
+      {/* Hero. A háttér (fotó + fátylak) a HeroHatter-ben ül, mert ugyanez
+          áll a belépett jelölt áttekintője mögött is. */}
       <section className="relative overflow-hidden">
-        <Image
-          src="/hero-muhely.webp"
-          alt=""
-          aria-hidden
-          fill
-          priority
-          sizes="100vw"
-          className="pointer-events-none -z-30 object-cover object-[70%_center]
-                     opacity-45 md:opacity-70"
-        />
+        <HeroHatter priority />
 
-        {/* Mobil: egyenletes, erős fátyol — itt a szöveg a kép fölött fut */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-20 md:hidden"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,0.90) 0%, rgba(255,255,255,0.94) 55%, var(--color-surface-primary) 100%)",
-          }}
-        />
-
-        {/* Asztali: balról erős, jobbra oldódik — a szöveg mögött szinte fehér,
-            a mockup körül viszont látszik a műhely */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-20 hidden md:block"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,0) 60%, var(--color-surface-primary) 100%)," +
-              "linear-gradient(100deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.94) 34%, rgba(255,255,255,0.74) 58%, rgba(255,255,255,0.58) 100%)",
-          }}
-        />
-
-        {/* Égkék tónus — összeköti a fotót a rendszer színeivel */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 mix-blend-multiply"
-          style={{
-            background:
-              "linear-gradient(180deg, var(--color-accent-wash) 0%, rgba(255,255,255,0) 70%)",
-          }}
-        />
         <div className="mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
           {/* A mockup oszlopa FIX szélességű. `auto` esetén a tartalomhoz
               igazodna, és minden ajánlatváltásnál — mert más hosszú a pozíció

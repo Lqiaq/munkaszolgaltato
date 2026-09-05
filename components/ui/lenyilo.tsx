@@ -100,7 +100,15 @@ export function Lenyilo({
         aria-labelledby={gombId}
         className={`lenyilo-panel ${nyitva ? "lenyilo-panel--nyitva" : ""}`}
       >
-        <div className="lenyilo-tartalom max-w-[68ch] px-6 pb-5 text-body-sm text-text-secondary">
+        {/* Elválasztó a kérdés alatt. A kérdés és a válasz azonos méretű
+            szövegblokként egybefolyt — a vonal megmondja, hol ér véget az
+            egyik és hol kezdődik a másik. A panelen belül ül, tehát zárt
+            állapotban a nulla magasság elrejti; a szélein behúzva fut, hogy a
+            kérdés szövegkezdetéhez igazodjon. A `border-subtle` (#efefed) fehér
+            kártyán szinte eltűnik, ezért `border-default`. */}
+        <div aria-hidden className="mx-6 h-px bg-border-default" />
+
+        <div className="lenyilo-tartalom max-w-[68ch] px-6 pb-5 pt-4 text-body-sm text-text-secondary">
           {children}
         </div>
       </div>

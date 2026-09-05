@@ -34,9 +34,11 @@ célközönség napfényben nézi, és ott a világos vászon olvashatóbb.
 árnyék-orgia, nincs színes háttér a tartalom mögött. Napfényben olvasható
 kontraszt és nagy érintőfelületek fontosabbak, mint bármilyen effekt.
 
-**A légkör három helyen jelenik meg** — és sehol máshol:
+**A légkör hét helyen jelenik meg** — és sehol máshol:
 
-1. **Landing hero** — halvány égkék sáv (`--accent-wash`), fentről fehérbe.
+1. **Hero-háttér** — a műhelyfotó, három fátyollal. **Két helyen:** a
+   nyitóoldalon és a belépett jelölt áttekintőjén. Ugyanaz a komponens
+   (`HeroHatter`), mert a belépés nem vezethet másik termékbe.
 2. **Oldalfej-sávok** — a publikus oldalak fejrésze mélykékből türkizbe hajló,
    17% alatti fedésű derengést kap.
 3. **Beléptető felület** — két halvány fényfolt és egy műszaki rajz négyzetrácsa.
@@ -281,6 +283,21 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   megmarad — az a szándékos kilépés, ez pedig a tájékozódás
 - **Szélesség:** `keskeny` 460px (belépés, jelszó) · `szeles` 520px (regisztráció)
 
+### HeroHatter *(nyitóoldal + belépett áttekintő)*
+- **Struktúra:** `hero-muhely.webp` (`fill`, `object-[70%_center]`) + három
+  fátyolréteg, mind negatív `z-index`-en
+- **Fátylak:** mobilon egyenletes, erős fehér (a szöveg a kép fölött fut, nincs
+  hova elhúzódni) · asztali gépen balról 97%-ról jobbra 58%-ra oldódik, tehát a
+  cím mögött szinte fehér, a mockup körül viszont látszik a műhely · végül egy
+  `multiply` égkék tónus, ami a fotót a rendszer színeibe köti
+- **Fotóátlátszóság:** 45% mobilon, 70% `md` fölött
+- **Befoglaló:** `relative overflow-hidden`; ha a szekció le van kerekítve, kell
+  az `isolate` is, különben a rétegek kilógnak a saroklekerekítésen
+- **Hol:** nyitóoldal hero · `/jelolt` áttekintő fejrésze. A belépett fejrész
+  ezért **nem** `.oldalfej` — a kettő egymásra rakva zavaros lenne
+- **Miért egy komponens:** két helyre bemásolva előbb-utóbb elcsúsznának, és a
+  belépés egy másik felületre vezetne
+
 ### Lenyíló *(gyakori kérdések)*
 - **Struktúra:** `<button aria-expanded aria-controls>` + `role="region"` panel
 - **Nyitás:** a keret magassága **mért értékre** animál (260ms), a szöveg
@@ -289,6 +306,10 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Nem natív `<details>`:** az pattanásszerűen nyílik, animálni nem lehet
 - **Nem `0fr → 1fr` rácstrükk:** magasság nélküli rácsban az `fr` nem oszt el
   semmit, a sor mindkét állapotban nullára esik össze
+- **Elválasztó:** hajszálvonal (`--border-default`) a kérdés alatt, a
+  szövegkezdethez behúzva (`mx-6`), fölötte-alatta 16-16px. A kérdés és a
+  válasz azonos méretű szövegblokként egybefolyt; a vonal megmondja, hol
+  ér véget az egyik. `--border-subtle` fehér kártyán szinte eltűnik
 - Ikon: `Plus`, nyitva 45°-kal elfordulva és akcentusszínű
 
 ### Sáv *(sávos ritmus)*
