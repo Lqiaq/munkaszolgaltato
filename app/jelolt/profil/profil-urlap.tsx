@@ -8,13 +8,16 @@ import {
   MoveLeft,
   Briefcase,
   UserRound,
+  Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea, Checkbox } from "@/components/ui/field";
 import { Card } from "@/components/ui/surfaces";
 import { profilMentes } from "./actions";
 import { SzakmaValaszto } from "./szakma-valaszto";
+import { NyelvValaszto } from "./nyelv-valaszto";
 import { MEGYEK, SZAKMAK, VEGZETTSEGEK } from "@/lib/torzsadat";
+import { nyelvekBeolvas } from "@/lib/nyelvtudas";
 import { FenykepMezo } from "./fenykep-mezo";
 import type { JeloltProfil, User } from "@/lib/schema";
 
@@ -48,6 +51,7 @@ export function ProfilUrlap({
   const kezdoErdeklodes =
     profil.erdeklodesiSzakmak?.split(",").map((s) => s.trim()).filter(Boolean) ??
     [];
+  const kezdoNyelvek = nyelvekBeolvas(profil.nyelvek);
 
   // Ha a személyes adatoknál van a hiba, oda visszük a kitöltőt — különben egy
   // rejtett mezőre panaszkodnánk, amit nem is lát.
@@ -112,34 +116,39 @@ export function ProfilUrlap({
               />
             </Field>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field id="vegzettseg" label="Legmagasabb végzettség">
-                <Select
-                  id="vegzettseg"
-                  name="vegzettseg"
-                  defaultValue={profil.vegzettseg ?? ""}
-                >
-                  <option value="">Nem adom meg</option>
-                  {VEGZETTSEGEK.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-
-              <Field
-                id="nyelvek"
-                label="Nyelvtudás"
-                hint="Például: német — alapfok, beszédben jó."
+            <Field id="vegzettseg" label="Legmagasabb végzettség">
+              <Select
+                id="vegzettseg"
+                name="vegzettseg"
+                defaultValue={profil.vegzettseg ?? ""}
               >
-                <Input
-                  id="nyelvek"
-                  name="nyelvek"
-                  defaultValue={profil.nyelvek ?? ""}
-                />
-              </Field>
+                <option value="">Nem adom meg</option>
+                {VEGZETTSEGEK.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-start gap-3">
+            <Languages
+              className="mt-0.5 size-5 shrink-0 text-accent-primary"
+              aria-hidden
+            />
+            <div>
+              <h2 className="text-h3 font-semibold">Milyen nyelveket beszélsz?</h2>
+              <p className="mt-1 max-w-[62ch] text-body-sm text-text-secondary">
+                Válaszd ki a nyelvet, aztán jelöld be, milyen szinten beszéled.
+                Külföldi munkánál sokszor ez az első kérdés.
+              </p>
             </div>
+          </div>
+          <div className="mt-5">
+            <NyelvValaszto kezdo={kezdoNyelvek} />
           </div>
         </Card>
 

@@ -298,6 +298,21 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Miért egy komponens:** két helyre bemásolva előbb-utóbb elcsúsznának, és a
   belépés egy másik felületre vezetne
 
+### Nyelvválasztó
+- **Két lépés:** legördülőből a nyelv, a megjelenő soron rádiógombokkal a szint
+- **Szintek:** Alapszint · Középszint · Felsőfok — mindegyik alatt egy gyakorlati
+  mondat („Elboldogulok a munkahelyen"). Nem A1–C2: a célközönség nem
+  nyelvvizsgára készül
+- **Miért legördülő, ha a szakmáknál chipek vannak:** tizennyolc nyelvből a
+  legtöbb ember egyet-kettőt tud, tehát a chipsor itt üres választásokkal
+  töltené a képernyőt. A szakmáknál fordítva van — ott a böngészés a lényeg
+- **Valódi rádiógombok** `fieldset`/`legend`-del: egy nyelvhez egy szint
+  tartozik, és nyílbillentyűvel is váltható. A rádió `sr-only`, a látható elem
+  a címke — de a fókusz az igazi vezérlőn van
+- Chipmagasság 48px, ahogy a [[FilterChip]]-nél
+- **Nem szabad szöveg:** a szűrés miatt. Beírva ugyanaz a tudás ötféleképpen
+  érkezett be, és nem lehetett rá keresni
+
 ### Profilkép-mező
 - **Struktúra:** 112px-es squircle előnézet + „Kép feltöltése" · „Eltávolítás"
 - A kép **a böngészőben** lesz 320×320-as, középre vágott JPEG (~30 kB), és

@@ -19,6 +19,7 @@ import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { poziciok } from "@/lib/schema";
 import { jelentkezokRangsorolva } from "@/lib/ajanlas";
+import { nyelvekBeolvas, szintCimke } from "@/lib/nyelvtudas";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -146,11 +147,15 @@ export default async function RangsorOldal({ params }: Props) {
                               <dd>{profil.vegzettseg}</dd>
                             </div>
                           )}
-                          {profil.nyelvek && (
+                          {nyelvekBeolvas(profil.nyelvek).length > 0 && (
                             <div className="inline-flex items-center gap-1.5">
                               <Languages className="size-4 shrink-0" aria-hidden />
                               <dt className="sr-only">Nyelvtudás</dt>
-                              <dd>{profil.nyelvek}</dd>
+                              <dd>
+                                {nyelvekBeolvas(profil.nyelvek)
+                                  .map((t) => `${t.nyelv} (${szintCimke(t.szint).toLowerCase()})`)
+                                  .join(" · ")}
+                              </dd>
                             </div>
                           )}
                           {profil.vallalMuszakot && (

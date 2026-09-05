@@ -6,6 +6,7 @@ import { z } from "zod";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok, users } from "@/lib/schema";
+import { nyelvekTisztit } from "@/lib/nyelvtudas";
 
 type HibasMezo = "nev" | "email" | "telefon" | "szuletesiDatum";
 
@@ -150,7 +151,7 @@ export async function profilMentes(
       mikortol: szoveg(adat.get("mikortol")),
       jogositvanyok: szoveg(adat.get("jogositvanyok")),
       vegzettseg: szoveg(adat.get("vegzettseg")),
-      nyelvek: szoveg(adat.get("nyelvek")),
+      nyelvek: nyelvekTisztit(adat.get("nyelvek")),
       bemutatkozas: szoveg(adat.get("bemutatkozas")),
       szuletesiDatum:
         szemelyes.data.szuletesiDatum === ""
