@@ -1,22 +1,31 @@
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
+import { AppNav } from "@/components/app-nav";
 import { ButtonLink } from "@/components/ui/button";
 import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
 
 /**
  * PublicHeader — a bejelentkezés nélkül is elérhető oldalak fejléce.
  *
- * **Ismeri a munkamenetet.** Enélkül a belépett jelölt, aki a munkák közül
- * rákattint egy munkára, egy „Belépés / Regisztráció" fejlécet kapott — és azt
- * hitte, kiléptették. Valójában végig be volt lépve: csak ez a fejléc nem
- * tudott róla. Ha van munkamenet, a saját oldalára vezető gomb jelenik meg.
+ * **Belépve ugyanazt a menüt adja, mint az alkalmazás.** A munkalehetőségek és
+ * az ügyfélszolgálat publikus útvonalon él, de a belépett felhasználó
+ * számára ezek is a termék részei: ha itt más fejléc állna, a menü minden
+ * átlépéskor megváltozna — eltűnnének a szekciók, a „Profilom"-ból „Saját
+ * oldalam" lenne, az „Áttekintés"-ből „Főoldal". A fejléc ezért belépve
+ * átadja a helyét az {@link AppNav}-nak, és a navigáció végig ugyanaz marad.
  *
- * Mobilon szándékosan kevesebb elem: a logó maga a főoldal-link, ezért a
- * „Főoldal" felirat csak asztalin jelenik meg. Az ügyfélszolgálat viszont
- * mindenhol ott van — aki elakad, annak a legrosszabb pillanatban kell.
+ * Az adminnak nincs `AppNav`-változata, ő a publikus fejlécet kapja.
+ *
+ * Kilépve: mobilon szándékosan kevesebb elem — a logó maga a főoldal-link,
+ * ezért a „Főoldal" felirat csak asztalin jelenik meg. Az ügyfélszolgálat
+ * viszont mindenhol ott van: aki elakad, annak a legrosszabb pillanatban kell.
  */
 export async function PublicHeader() {
   const felhasznalo = await belepettFelhasznalo();
+
+  if (felhasznalo?.role === "jelolt" || felhasznalo?.role === "munkaltato") {
+    return <AppNav valtozat={felhasznalo.role} />;
+  }
 
   return (
     <header className="border-b border-border-subtle">
@@ -97,6 +106,14 @@ export async function PublicHeader() {
 export async function PublicFooter() {
   const felhasznalo = await belepettFelhasznalo();
 
+  /**
+   * Belépve mobilon alsó fix navigáció fut a képernyő alján. A lábléc az
+   * utolsó elem az oldalon, tehát neki kell helyet hagynia alatta — különben
+   * az utolsó sorai a sáv alá csúsznának.
+   */
+  const alsoSav =
+    felhasznalo?.role === "jelolt" || felhasznalo?.role === "munkaltato";
+
   const linkek = [
     { href: "/", cimke: "Főoldal" },
     { href: "/munkalehetosegek", cimke: "Munkalehetőségek" },
@@ -109,7 +126,7 @@ export async function PublicFooter() {
   ];
 
   return (
-    <footer className="melykek-lablec">
+    <footer className={`melykek-lablec ${alsoSav ? "pb-14 md:pb-0" : ""}`}>
       <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-6 md:py-14">
         <div className="flex flex-col gap-3">
           <p className="text-h3 font-semibold tracking-tight text-accent-turquoise">

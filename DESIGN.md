@@ -355,6 +355,12 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - Mobil: alsó fix sáv, 3–4 elem, ikon + 12px címke, 56px magas
 - Asztali: felső sáv, bal logó, középen szekciók, jobbra fiók
 - Aktív elem: akcentus ikon + címke, nem háttérszín
+- **Belépve ez a fejléc mindenhol.** A munkalehetőségek, az ügyfélszolgálat és
+  az adatkezelés publikus útvonalon él, de a belépett felhasználónak ezek is a
+  termék részei: a `PublicHeader` belépve átadja a helyét az `AppNav`-nak. Ha
+  nem így lenne, a menü minden átlépéskor megváltozna — eltűnnének a szekciók,
+  a „Profilom"-ból „Saját oldalam" lenne, az „Áttekintés"-ből „Főoldal"
+- A láblécnek belépve `pb-14` kell mobilon: alatta fut az alsó fix navigáció
 
 ### A belépett felület kerete
 - A `main` **nincs a tartalomoszlopra szorítva** — pontosan úgy, ahogy a
