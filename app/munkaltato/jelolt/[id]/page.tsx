@@ -140,7 +140,7 @@ export default async function JeloltAdatlap({ params }: Props) {
             <div>
               <h2 className="text-h3 font-semibold">Kapcsolatfelvétel</h2>
               <p className="mt-1 max-w-[68ch] text-body-sm text-text-secondary">
-                A jelölt neve és elérhetősége rejtve marad. Küldj ajánlatot — ha
+                A jelölt neve és elérhetősége rejtve marad. Szólítsd meg — ha
                 a jelölt érdeklődik, onnantól látod az adatait, és fel tudod
                 venni vele a kapcsolatot.
               </p>
@@ -148,11 +148,11 @@ export default async function JeloltAdatlap({ params }: Props) {
           </div>
           <div>
             <Button size="lg" disabled>
-              Ajánlat küldése
+              Megkeresés küldése
             </Button>
           </div>
           <p className="text-caption text-text-tertiary">
-            Az ajánlatküldés az Ü4 ütemben készül el.
+            A megkeresés az Ü4 ütemben készül el.
           </p>
         </div>
       </Card>

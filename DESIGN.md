@@ -298,6 +298,17 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Miért egy komponens:** két helyre bemásolva előbb-utóbb elcsúsznának, és a
   belépés egy másik felületre vezetne
 
+### Profilkép-mező
+- **Struktúra:** 112px-es squircle előnézet + „Kép feltöltése" · „Eltávolítás"
+- A kép **a böngészőben** lesz 320×320-as, középre vágott JPEG (~30 kB), és
+  `data:` URL-ként utazik az űrlappal — fájltárolónk nincs
+- A fájlválasztó `sr-only`, a `<label>` a látható vezérlő. Így a gomb a rendszer
+  gombjaival egyezik, és a 48px-es érintőfelület is teljesül
+- **Nem `next/image`:** `data:` URL-en nincs mit optimalizálni
+- **A munkáltató nem látja** — sem a rangsorban, sem a jelöltkeresésben.
+  Az arckép a jelölt saját profilját teszi teljessé; a rangsor arc nélkül marad,
+  hogy a sorrendbe ne szólhasson bele az, ami nem tartozik a munkára
+
 ### Lenyíló *(gyakori kérdések)*
 - **Struktúra:** `<button aria-expanded aria-controls>` + `role="region"` panel
 - **Nyitás:** a keret magassága **mért értékre** animál (260ms), a szöveg
@@ -405,3 +416,26 @@ A célközönség miatt a szöveg is designdöntés:
 - **Nincs angol szó**, ha van magyar: *jelentkezés*, nem *apply*; *ajánlat*, nem *offer*.
 - Hibaüzenet mindig megmondja, **mit kell tenni**, nem azt, mi történt.
 - Ikon soha nem áll önmagában címke nélkül a fő navigációban.
+
+### ⚠️ A modell szövegszabálya
+
+**Soha ne írjuk, hogy „a munkáltató megkeres téged".** Ez a termék állásportál:
+a jelölt böngész, szűr és **jelentkezik**, a profiljától függetlenül bárhova.
+Az újdonság a másik oldalon van — a munkáltató a jelentkezéseket **rangsorolva
+és indokolva** kapja meg.
+
+Ami tiltott megfogalmazás:
+
+| Ne | Helyette |
+|---|---|
+| „Beállítod, és jönnek az ajánlatok" | „Böngészel, szűrsz, jelentkezel" |
+| „Téged keresnek meg" | „Egy kattintás a jelentkezés" |
+| „A munkáltatók rád találnak" | „A jelentkezésed előrébb kerül a sorban" |
+| „Elutasítod az ajánlatot" | „Csak oda jelentkezel, ahova akarsz" |
+
+Van egy **mellékút**, ahol a munkáltató keres és megszólít (jelöltkeresés,
+`ajanlatok` tábla, láthatóság-kapcsoló). Ez létezik, de nem ez a fő ígéret —
+csak ott szabad említeni, ahol tényleg erről van szó.
+
+> Ez a szabály azért van itt, mert a modell **kétszer** csúszott vissza a
+> fejlesztés során. Új szöveg írásakor ezt a táblázatot kell átfutni.

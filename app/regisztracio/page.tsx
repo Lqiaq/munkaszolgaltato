@@ -99,7 +99,7 @@ function Urlap() {
         <Field
           id="telefon"
           label="Telefonszám"
-          hint="Nem kötelező. Csak akkor látja bárki, ha te elfogadsz egy ajánlatot."
+          hint="Nem kötelező. Csak akkor látja bárki, ha te megerősíted."
         >
           <Input
             id="telefon"

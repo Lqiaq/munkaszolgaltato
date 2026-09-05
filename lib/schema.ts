@@ -54,6 +54,16 @@ export const jeloltProfilok = sqliteTable("jelolt_profilok", {
    */
   erdeklodesiSzakmak: text("erdeklodesi_szakmak"),
 
+  /**
+   * Legmagasabb befejezett végzettség és nyelvtudás.
+   *
+   * Ettől lesz a profil önéletrajzszerű anélkül, hogy önéletrajz lenne: a
+   * munkáltató ugyanazt a néhány adatot látja mindenkinél, ugyanabban a
+   * formában — nem kell kétoldalas dokumentumokat összehasonlítania.
+   */
+  vegzettseg: text("vegzettseg"),
+  nyelvek: text("nyelvek"),
+
   /** Hol lakik — a pontos cím szándékosan nincs itt (adattakarékosság) */
   megye: text("megye"),
   telepules: text("telepules"),
@@ -72,6 +82,29 @@ export const jeloltProfilok = sqliteTable("jelolt_profilok", {
   /** Az AI profilépítő (Ü2) ide írja a jelölt által jóváhagyott összefoglalót */
   bemutatkozas: text("bemutatkozas"),
 
+  /**
+   * Születési dátum (ISO, ÉÉÉÉ-HH-NN).
+   *
+   * Nem a rangsorolás bemenete és soha nem is lesz az: életkor alapján
+   * sorrendet állítani az egyenlő bánásmódról szóló törvénybe ütközik. Azért
+   * van itt, mert a munkaviszonyhoz kell, és mert egyes munkakörök korhoz
+   * kötöttek (éjszakai műszak, veszélyes gép).
+   */
+  szuletesiDatum: text("szuletesi_datum"),
+
+  /**
+   * Profilkép — 320 képpontos JPEG, `data:` URL-ként.
+   *
+   * Miért az adatbázisban: fájltárolónk nincs, és egy ekkora kép ~30 kB.
+   * A méretezés a böngészőben történik, tehát nyers telefonos fotó soha nem
+   * indul el a hálózaton.
+   *
+   * **A munkáltató nem látja.** A rangsor arca-nélküli marad — a fénykép a
+   * jelölt saját profilját teszi teljessé, és a kapcsolatfelvétel után válik
+   * érdekessé (Ü4).
+   */
+  fenykep: text("fenykep"),
+
   /** Kereshető-e a munkáltatók számára */
   lathato: integer("lathato", { mode: "boolean" }).notNull().default(true),
   updatedAt: integer("updated_at").notNull(),
@@ -89,8 +122,11 @@ export const munkaltatoProfilok = sqliteTable("munkaltato_profilok", {
 });
 
 /**
- * Ajánlat: a munkáltató keres, majd megkeresi a jelöltet.
- * Ü4-ben bővül üzenetszállal és értesítéssel.
+ * Ajánlat — a **mellékút**, nem a fő út.
+ *
+ * A fő út a `jelentkezesek` tábla: a jelölt böngész és jelentkezik. Ez itt az
+ * ellenirány, amikor a munkáltató talál rá valakire a jelöltkeresésben, és
+ * megszólítja. Ü4-ben bővül üzenetszállal és értesítéssel.
  */
 export const ajanlatok = sqliteTable("ajanlatok", {
   id: text("id").primaryKey(),
@@ -139,9 +175,8 @@ export const jelszoTokenek = sqliteTable("jelszo_tokenek", {
 /**
  * Pozíció.
  *
- * A termék fő logikája szerint a munkáltató KERES, nem hirdet. A pozíció
- * mégis kell: (1) ebből jönnek a keresési feltételek, (2) a publikus
- * munkalehetőség-oldal ebből él, ami a jelöltszerzés fő csalija.
+ * A pozíció a termék kiindulópontja: a jelölt ezek között böngész és ezekre
+ * jelentkezik. A munkáltató a beérkező jelentkezéseket kapja meg rangsorolva.
  *
  * `publikus = true` esetén megjelenik a bejelentkezés nélkül elérhető listában.
  */

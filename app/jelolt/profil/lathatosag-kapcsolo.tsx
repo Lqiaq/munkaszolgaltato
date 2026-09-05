@@ -8,9 +8,11 @@ import { lathatosagValt } from "./actions";
 /**
  * Láthatóság-kapcsoló.
  *
- * Nem apróság: a főoldal ígérete („te döntöd el, ki lát") ezen áll vagy bukik.
- * A passzív jelöltnek — aki most is dolgozik — ez adja meg a biztonságérzetet
- * a regisztrációhoz.
+ * **Csak a munkáltatói jelöltkeresésre vonatkozik**, nem a jelentkezésre. A
+ * fő út — böngészés, szűrés, jelentkezés — kikapcsolva is ugyanúgy működik;
+ * ez azt dönti el, hogy a munkáltató magától rád találhat-e.
+ *
+ * Annak a jelöltnek fontos, aki most is dolgozik: enélkül nem mer regisztrálni.
  */
 export function LathatosagKapcsolo({ kezdo }: { kezdo: boolean }) {
   const [lathato, setLathato] = useState(kezdo);
@@ -33,12 +35,14 @@ export function LathatosagKapcsolo({ kezdo }: { kezdo: boolean }) {
           )}
           <div>
             <h2 className="text-h3 font-semibold">
-              {lathato ? "A profilod látható" : "A profilod rejtve van"}
+              {lathato
+                ? "Szerepelsz a jelöltkeresésben"
+                : "Nem szerepelsz a jelöltkeresésben"}
             </h2>
             <p className="mt-1 max-w-[60ch] text-body-sm text-text-secondary">
               {lathato
-                ? "A profilod látszik azoknál a munkáltatóknál, akikhez jelentkeztél. Az elérhetőséged továbbra is rejtve marad."
-                : "Egyetlen keresésben sem jelensz meg, és nem kapsz ajánlatot. A profilod megmarad — bármikor visszakapcsolhatod."}
+                ? "A munkáltatók a jelöltek között keresve is rád találhatnak, és megszólíthatnak. Az elérhetőséged ilyenkor sem látszik."
+                : "A munkáltatók keresésében nem jelensz meg. Böngészni és jelentkezni ettől függetlenül ugyanúgy tudsz."}
             </p>
           </div>
         </div>

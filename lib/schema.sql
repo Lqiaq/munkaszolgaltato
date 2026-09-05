@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS jelolt_profilok (
   szakma TEXT,
   tapasztalat_ev INTEGER,
   erdeklodesi_szakmak TEXT,
+  vegzettseg TEXT,
+  nyelvek TEXT,
   megye TEXT,
   telepules TEXT,
   berigeny_min INTEGER,
@@ -33,6 +35,9 @@ CREATE TABLE IF NOT EXISTS jelolt_profilok (
   mikortol TEXT,
   jogositvanyok TEXT,
   bemutatkozas TEXT,
+  szuletesi_datum TEXT,
+  -- 320px-es JPEG data URL-ként; a böngésző méretezi le. Lásd lib/schema.ts.
+  fenykep TEXT,
   lathato INTEGER NOT NULL DEFAULT 1,
   updated_at INTEGER NOT NULL
 );

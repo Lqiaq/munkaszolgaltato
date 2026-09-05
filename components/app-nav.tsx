@@ -30,6 +30,14 @@ type NavElem = {
   /** Az alsó sávban négy elem fér ki — ott rövidebb felirat kell. */
   rovidCimke?: string;
   icon: LucideIcon;
+  /**
+   * Fiókelem: nem a termék egyik szekciója, hanem a saját beállításaid.
+   *
+   * Asztali gépen ezért nem a középső menübe kerül, hanem jobbra, az
+   * ügyfélszolgálat és a kilépés mellé. Mobilon marad az alsó sávban: ott a
+   * hüvelykujj közelében van a helye, és nincs hova máshova tenni.
+   */
+  fiok?: boolean;
 };
 
 const NAVIGACIO: Record<Valtozat, { cimSzoveg: string; elemek: NavElem[] }> = {
@@ -45,7 +53,7 @@ const NAVIGACIO: Record<Valtozat, { cimSzoveg: string; elemek: NavElem[] }> = {
         rovidCimke: "Jelentkezés",
         icon: Inbox,
       },
-      { href: "/jelolt/profil", cimke: "Profilom", icon: UserRound },
+      { href: "/jelolt/profil", cimke: "Profilom", icon: UserRound, fiok: true },
       {
         href: "/jelolt/ertesitesek",
         cimke: "Értesítések",
@@ -82,6 +90,8 @@ const NAVIGACIO: Record<Valtozat, { cimSzoveg: string; elemek: NavElem[] }> = {
 
 export function AppNav({ valtozat }: { valtozat: Valtozat }) {
   const { cimSzoveg, elemek } = NAVIGACIO[valtozat];
+  const szekciok = elemek.filter((e) => !e.fiok);
+  const fiokElemek = elemek.filter((e) => e.fiok);
   const utvonal = usePathname();
   const aktivE = (href: string) =>
     utvonal === href || (href !== "/" && utvonal.startsWith(`${href}/`));
@@ -105,7 +115,7 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
             </span>
           </Link>
           <ul className="flex items-center gap-1">
-            {elemek.map(({ href, cimke, icon: Icon }) => (
+            {szekciok.map(({ href, cimke, icon: Icon }) => (
               <li key={href}>
                 <Link
                   href={href}
@@ -136,6 +146,23 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
               <LifeBuoy className="size-4" aria-hidden />
               Ügyfélszolgálat
             </Link>
+            {fiokElemek.map(({ href, cimke, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={aktivE(href) ? "page" : undefined}
+                className={`inline-flex h-10 items-center gap-2 rounded-md px-3
+                            text-body-sm font-medium transition-colors duration-150
+                            ease-out hover:bg-surface-secondary ${
+                              aktivE(href)
+                                ? "text-accent-primary"
+                                : "text-text-secondary"
+                            }`}
+              >
+                <Icon className="size-4" aria-hidden />
+                {cimke}
+              </Link>
+            ))}
             <form action="/api/kilepes" method="post">
               <button
                 type="submit"

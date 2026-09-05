@@ -132,7 +132,7 @@ export default async function MunkalehetosegekOldal({
       <PublicHeader />
 
       <OldalFej
-        cimke="Ajánlatok"
+        cimke="Állások"
         cim="Munkalehetőségek"
         leiras="Szűrj szakmára, megyére, bérre és beosztásra. Ha megvan, amit keresel, egy kattintással jelentkezel — önéletrajz nélkül."
       />
@@ -299,8 +299,8 @@ export default async function MunkalehetosegekOldal({
 Nem találtad meg, amit kerestél?
                 </h3>
                 <p className="max-w-[60ch] text-body-sm text-text-secondary">
-                  Készíts profilt, és szólunk, amint érkezik olyan munka, ami
-                  illik a feltételeidhez. Jelentkezni onnantól egy kattintás.
+                  Készíts profilt, és a következő jelentkezésed már egy
+                  kattintás lesz. A hirdetések naponta frissülnek.
                 </p>
                 <ButtonLink href="/regisztracio?szerep=jelolt" pill>
                   Profilt készítek

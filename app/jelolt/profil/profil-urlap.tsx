@@ -14,7 +14,8 @@ import { Field, Input, Select, Textarea, Checkbox } from "@/components/ui/field"
 import { Card } from "@/components/ui/surfaces";
 import { profilMentes } from "./actions";
 import { SzakmaValaszto } from "./szakma-valaszto";
-import { MEGYEK, SZAKMAK } from "@/lib/torzsadat";
+import { MEGYEK, SZAKMAK, VEGZETTSEGEK } from "@/lib/torzsadat";
+import { FenykepMezo } from "./fenykep-mezo";
 import type { JeloltProfil, User } from "@/lib/schema";
 
 /**
@@ -110,6 +111,35 @@ export function ProfilUrlap({
                 defaultValue={profil.jogositvanyok ?? ""}
               />
             </Field>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="vegzettseg" label="Legmagasabb végzettség">
+                <Select
+                  id="vegzettseg"
+                  name="vegzettseg"
+                  defaultValue={profil.vegzettseg ?? ""}
+                >
+                  <option value="">Nem adom meg</option>
+                  {VEGZETTSEGEK.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field
+                id="nyelvek"
+                label="Nyelvtudás"
+                hint="Például: német — alapfok, beszédben jó."
+              >
+                <Input
+                  id="nyelvek"
+                  name="nyelvek"
+                  defaultValue={profil.nyelvek ?? ""}
+                />
+              </Field>
+            </div>
           </div>
         </Card>
 
@@ -130,9 +160,8 @@ export function ProfilUrlap({
           <div className="flex flex-col gap-1">
             <h2 className="text-h3 font-semibold">Mik a feltételeid?</h2>
             <p className="text-body-sm text-text-secondary">
-              Ez kétfelé dolgozik: eszerint ajánlunk neked munkát, és eszerint
-              találnak rád a munkáltatók. Amit nem vállalsz, azzal nem is
-              zaklatunk.
+              Ebből lesz a sorrend a munkáltatónál, és ebből ajánlunk neked
+              munkát. Jelentkezni ettől függetlenül bárhova tudsz.
             </p>
           </div>
           <div className="mt-5 flex flex-col gap-5">
@@ -160,7 +189,7 @@ export function ProfilUrlap({
             <Field
               id="berigenyMin"
               label="Mennyi a legkevesebb, amiért elmennél? (Ft / hó, nettó)"
-              hint="Ennél kevesebbért nem ajánlunk neked munkát, és a munkáltatók sem találnak rád."
+              hint="Ennél kevesebbért nem ajánlunk neked munkát. Jelentkezni azért ide is tudsz, ha akarsz."
             >
               <Input
                 id="berigenyMin"
@@ -267,14 +296,16 @@ export function ProfilUrlap({
                 <strong className="text-text-primary">
                   Ezt a munkáltatók nem látják.
                 </strong>{" "}
-                A keresésben csak a szakmád és a feltételeid jelennek meg. Az
-                elérhetőségedet csak akkor kapja meg egy munkáltató, ha te
-                elfogadtad az ajánlatát.
+                Amikor jelentkezel valahova, a munkáltató a szakmádat és a
+                feltételeidet kapja meg. A neved, a képed és az elérhetőséged
+                csak akkor, ha megerősíted.
               </p>
             </div>
           </div>
 
           <div className="mt-5 flex flex-col gap-5">
+            <FenykepMezo kezdo={profil.fenykep} />
+
             <Field
               id="nev"
               label="Név"
@@ -304,6 +335,24 @@ export function ProfilUrlap({
                 autoComplete="email"
                 defaultValue={felhasznalo.email}
                 error={allapot?.hibasMezo === "email"}
+              />
+            </Field>
+
+            <Field
+              id="szuletesiDatum"
+              label="Születési dátum"
+              hint="A munkaviszonyhoz kell, és van munka, ami korhoz kötött. A rangsorolásba nem számít bele."
+              error={
+                allapot?.hibasMezo === "szuletesiDatum" ? allapot.hiba : undefined
+              }
+            >
+              <Input
+                id="szuletesiDatum"
+                name="szuletesiDatum"
+                type="date"
+                autoComplete="bday"
+                defaultValue={profil.szuletesiDatum ?? ""}
+                error={allapot?.hibasMezo === "szuletesiDatum"}
               />
             </Field>
 

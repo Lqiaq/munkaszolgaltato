@@ -6,6 +6,8 @@ import {
   Route,
   Clock,
   Home,
+  GraduationCap,
+  Languages,
   Users,
   Info,
   CheckCircle2,
@@ -137,6 +139,20 @@ export default async function RangsorOldal({ params }: Props) {
                               </dd>
                             </div>
                           )}
+                          {profil.vegzettseg && (
+                            <div className="inline-flex items-center gap-1.5">
+                              <GraduationCap className="size-4 shrink-0" aria-hidden />
+                              <dt className="sr-only">Végzettség</dt>
+                              <dd>{profil.vegzettseg}</dd>
+                            </div>
+                          )}
+                          {profil.nyelvek && (
+                            <div className="inline-flex items-center gap-1.5">
+                              <Languages className="size-4 shrink-0" aria-hidden />
+                              <dt className="sr-only">Nyelvtudás</dt>
+                              <dd>{profil.nyelvek}</dd>
+                            </div>
+                          )}
                           {profil.vallalMuszakot && (
                             <div className="inline-flex items-center gap-1.5">
                               <Clock className="size-4 shrink-0" aria-hidden />
@@ -208,8 +224,9 @@ export default async function RangsorOldal({ params }: Props) {
 
       <p className="inline-flex items-start gap-2 text-caption text-text-tertiary">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        A jelöltek neve és elérhetősége nem látszik. A kapcsolatfelvétel az Ü4
-        ütemben készül el — akkor is csak akkor kapod meg, ha a jelölt elfogadja.
+        A jelöltek neve, fényképe és elérhetősége nem látszik. A
+        kapcsolatfelvétel az Ü4 ütemben készül el — akkor is csak akkor kapod
+        meg, ha a jelölt megerősíti.
       </p>
     </div>
   );

@@ -75,7 +75,7 @@ export default async function KeresesOldal({
     <div className="flex flex-col gap-8">
       <SectionTitle
         cim="Jelöltek keresése"
-        leiras="Szűkítsd a kört a feltételeiddel. Az elérhetőséget csak akkor látod, ha a jelölt elfogadja az ajánlatod."
+        leiras="A jelentkezéseken túl magad is kereshetsz. Az elérhetőséget csak akkor látod, ha a jelölt megerősíti."
       />
 
       <Kereso />

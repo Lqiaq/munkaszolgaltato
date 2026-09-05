@@ -89,9 +89,9 @@ export default function AdatkezelesOldal() {
           <h2 className="text-h2 font-semibold tracking-tight">Ki látja</h2>
           <Card>
             <ul className="flex flex-col gap-3 text-body-sm text-text-secondary">
-              <li><strong className="text-text-primary">A munkáltató</strong> a szakmádat, tapasztalatodat és feltételeidet látja — a nevedet és az elérhetőségedet <strong className="text-text-primary">nem</strong>, amíg el nem fogadsz egy ajánlatot.</li>
+              <li><strong className="text-text-primary">A munkáltató</strong> a szakmádat, tapasztalatodat és feltételeidet látja — a nevedet, a képedet és az elérhetőségedet <strong className="text-text-primary">nem</strong>, amíg te meg nem erősíted.</li>
               <li><strong className="text-text-primary">Rajtad kívül senki</strong> nem módosíthatja a profilodat.</li>
-              <li>A profilod <strong className="text-text-primary">bármikor láthatatlanná tehető</strong> — ilyenkor egyetlen keresésben sem jelensz meg.</li>
+              <li>A profilod <strong className="text-text-primary">bármikor kivehető a keresésekből</strong> — jelentkezni onnantól is tudsz, ugyanúgy.</li>
             </ul>
           </Card>
         </section>

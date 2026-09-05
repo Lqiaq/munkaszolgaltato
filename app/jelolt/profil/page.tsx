@@ -22,7 +22,7 @@ export default async function ProfilOldal() {
     >
       <SectionTitle
         cim="Profilom"
-        leiras="Ezt látják a munkáltatók, amikor keresnek. Az elérhetőséged rejtve marad, amíg el nem fogadsz egy ajánlatot."
+        leiras="Ez megy el minden jelentkezéseddel — és ez adja a sorrendet a munkáltatónál. A neved, a képed és az elérhetőséged nem megy vele."
       />
       <LathatosagKapcsolo kezdo={profil.lathato} />
       <ProfilUrlap profil={profil} felhasznalo={felhasznalo} />

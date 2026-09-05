@@ -66,5 +66,21 @@ export const MEGYEK = [
   "Zala",
 ] as const;
 
+/**
+ * Legmagasabb befejezett végzettség.
+ *
+ * Rövid, zárt lista — szabad szövegként ugyanaz a végzettség ötféleképpen
+ * érkezne be, és összehasonlíthatatlan lenne. A sorrend a magyar
+ * iskolarendszert követi, de a rangsorolásnak **nem** bemenete: szakmunkánál
+ * a gyakorlat és a papír számít, nem az érettségi.
+ */
+export const VEGZETTSEGEK = [
+  "Általános iskola",
+  "Szakiskola, szakmunkásképző",
+  "Szakközépiskola, érettségi",
+  "Technikum, szakképesítés",
+  "Főiskola, egyetem",
+] as const;
+
 export type Szakma = (typeof SZAKMAK)[number];
 export type Megye = (typeof MEGYEK)[number];

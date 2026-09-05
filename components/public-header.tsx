@@ -6,7 +6,7 @@ import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
 /**
  * PublicHeader — a bejelentkezés nélkül is elérhető oldalak fejléce.
  *
- * **Ismeri a munkamenetet.** Enélkül a belépett jelölt, aki az ajánlatai közül
+ * **Ismeri a munkamenetet.** Enélkül a belépett jelölt, aki a munkák közül
  * rákattint egy munkára, egy „Belépés / Regisztráció" fejlécet kapott — és azt
  * hitte, kiléptették. Valójában végig be volt lépve: csak ez a fejléc nem
  * tudott róla. Ha van munkamenet, a saját oldalára vezető gomb jelenik meg.

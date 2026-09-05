@@ -79,7 +79,7 @@
  * hero-mockupba. Jelzésértékű mozgás, nem dísz — ezért csak a váltás
  * pillanatában, és csak egyszer.
  */
-@keyframes csengo-lukteto {
+@keyframes jelzo-lukteto {
   0% {
     transform: scale(1);
   }
@@ -94,8 +94,8 @@
   }
 }
 
-.csengo-lukteto {
-  animation: csengo-lukteto 620ms var(--ease-out-back);
+.jelzo-lukteto {
+  animation: jelzo-lukteto 620ms var(--ease-out-back);
 }
 
 /*

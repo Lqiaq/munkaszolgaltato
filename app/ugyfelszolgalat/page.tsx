@@ -15,17 +15,17 @@ const GYIK = [
   {
     kerdes: "Kerül valamibe a regisztráció?",
     valasz:
-      "Az álláskeresőknek nem. A profil elkészítése, az ajánlatok fogadása és a fiók törlése is ingyenes marad.",
+      "Az álláskeresőknek nem. A profil elkészítése, a jelentkezés és a fiók törlése is ingyenes marad.",
   },
   {
     kerdes: "Ki látja az adataimat?",
     valasz:
-      "A neved és az elérhetőséged rejtve marad. A munkáltató a szakmádat, a tapasztalatodat és a feltételeidet látja — a kapcsolatfelvételhez neked kell igent mondanod.",
+      "Amikor jelentkezel, a munkáltató a szakmádat, a tapasztalatodat és a feltételeidet kapja meg. A neved, a képed és az elérhetőséged csak akkor, ha te megerősíted.",
   },
   {
-    kerdes: "Mi történik, ha nem érdekel egy ajánlat?",
+    kerdes: "Bárhova jelentkezhetek?",
     valasz:
-      "Semmi. Elutasítod, és ennyi. Nem kell indokolnod, és nem lesz belőle hátrányod.",
+      "Igen. A profilod nem korlátoz: bármelyik munkára jelentkezhetsz, akkor is, ha nem passzol pontosan. A rendszer sorba rendezi a jelentkezéseket a munkáltatónál, de nem zár ki senkit.",
   },
   {
     kerdes: "Törölhetem a profilomat?",

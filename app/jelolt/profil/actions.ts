@@ -7,9 +7,23 @@ import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok, users } from "@/lib/schema";
 
+type HibasMezo = "nev" | "email" | "telefon" | "szuletesiDatum";
+
 export type MentesAllapot =
-  | { ok?: boolean; hiba?: string; hibasMezo?: "nev" | "email" | "telefon" }
+  | { ok?: boolean; hiba?: string; hibasMezo?: HibasMezo }
   | undefined;
+
+/**
+ * A profilkép felső határa bájtban.
+ *
+ * A böngésző 320×320-as JPEG-et küld (~30 kB), tehát ez bőven fölötte van —
+ * a korlát arra való, hogy egy megkerült űrlap se tudjon megabájtokat
+ * betölteni az adatbázisba.
+ */
+const KEP_MAX = 300_000;
+
+/** Csak azt a három formátumot fogadjuk el, amit a böngésző elő tud állítani. */
+const KEP_ELOTAG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 /**
  * A személyes adatok ellenőrzése.
@@ -37,7 +51,29 @@ const szemelyesSema = z.object({
       (v) => v === "" || /^[+0-9][0-9 ()/-]{5,}$/.test(v),
       "A telefonszám csak számokat és a + jelet tartalmazhatja."
     ),
+  /**
+   * Születési dátum. Nem kötelező, de ha megadják, legyen valódi: a jövőbeli
+   * és a 100 évnél régebbi dátum elgépelés, nem adat.
+   */
+  szuletesiDatum: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Ez a dátum nem érvényes.")
+    .refine((v) => {
+      if (v === "") return true;
+      const ev = Number(v.slice(0, 4));
+      const most = new Date().getFullYear();
+      return ev >= most - 100 && ev <= most - 14;
+    }, "Ellenőrizd a születési évet."),
 });
+
+/** A profilkép ellenőrzése. Üres string = nincs kép, ez érvényes. */
+function fenykep(ertek: FormDataEntryValue | null): string | null {
+  const s = typeof ertek === "string" ? ertek.trim() : "";
+  if (s === "") return null;
+  if (s.length > KEP_MAX || !KEP_ELOTAG.test(s)) return null;
+  return s;
+}
 
 function szam(ertek: FormDataEntryValue | null): number | null {
   if (ertek === null || ertek === "") return null;
@@ -64,14 +100,12 @@ export async function profilMentes(
     nev: adat.get("nev") ?? "",
     email: adat.get("email") ?? "",
     telefon: adat.get("telefon") ?? "",
+    szuletesiDatum: adat.get("szuletesiDatum") ?? "",
   });
 
   if (!szemelyes.success) {
     const elso = szemelyes.error.issues[0];
-    return {
-      hiba: elso.message,
-      hibasMezo: elso.path[0] as "nev" | "email" | "telefon",
-    };
+    return { hiba: elso.message, hibasMezo: elso.path[0] as HibasMezo };
   }
 
   // Az e-mail egyedi: enélkül a mentés adatbázishibával szállna el.
@@ -115,7 +149,14 @@ export async function profilMentes(
       vallalMuszakot: adat.get("vallalMuszakot") === "on",
       mikortol: szoveg(adat.get("mikortol")),
       jogositvanyok: szoveg(adat.get("jogositvanyok")),
+      vegzettseg: szoveg(adat.get("vegzettseg")),
+      nyelvek: szoveg(adat.get("nyelvek")),
       bemutatkozas: szoveg(adat.get("bemutatkozas")),
+      szuletesiDatum:
+        szemelyes.data.szuletesiDatum === ""
+          ? null
+          : szemelyes.data.szuletesiDatum,
+      fenykep: fenykep(adat.get("fenykep")),
       updatedAt: Date.now(),
     })
     .where(eq(jeloltProfilok.userId, felhasznalo.id));

@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
-import { Search, Send, Users } from "lucide-react";
+import { Inbox, Search, Users } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, SectionTitle } from "@/components/ui/surfaces";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok, munkaltatoProfilok } from "@/lib/schema";
+import { munkaltatoPoziciok } from "@/lib/ajanlas";
 
 export default async function MunkaltatoAttekintes() {
   const felhasznalo = (await belepettFelhasznalo())!;
@@ -19,6 +20,9 @@ export default async function MunkaltatoAttekintes() {
     .from(jeloltProfilok)
     .where(eq(jeloltProfilok.lathato, true))
     .all();
+
+  const sajat = await munkaltatoPoziciok(felhasznalo.id);
+  const jelentkezesek = sajat.reduce((n, s) => n + s.jelentkezesSzam, 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -38,10 +42,12 @@ export default async function MunkaltatoAttekintes() {
           </p>
         </Card>
         <Card>
-          <Send className="size-5 text-text-tertiary" aria-hidden />
-          <p className="mt-4 text-h1 font-semibold tabular-nums">0</p>
+          <Inbox className="size-5 text-accent-primary" aria-hidden />
+          <p className="mt-4 text-h1 font-semibold tabular-nums">
+            {jelentkezesek}
+          </p>
           <p className="mt-1 text-body-sm text-text-secondary">
-            elküldött ajánlat
+            beérkezett jelentkezés
           </p>
         </Card>
       </div>
@@ -61,8 +67,11 @@ export default async function MunkaltatoAttekintes() {
               </p>
             </div>
           </div>
-          <div>
-            <ButtonLink href="/munkaltato/kereses" size="lg">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href="/munkaltato/poziciok" size="lg">
+              Pozícióim és jelentkezők
+            </ButtonLink>
+            <ButtonLink href="/munkaltato/kereses" size="lg" variant="secondary">
               Jelöltek keresése
             </ButtonLink>
           </div>
