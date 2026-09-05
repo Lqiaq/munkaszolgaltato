@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 /**
  * BelepteteKeret — a belépés, regisztráció és jelszókezelés kerete.
@@ -18,6 +19,10 @@ import type { ReactNode } from "react";
  * - **Margóvonalak** a kártya két oldalán, `lg` fölött. Műszaki rajz margója:
  *   hajszálvékony vonal, ami fent-lent elhalványul, középen egy apró
  *   csomóponttal. Telefonon nincs rájuk hely, ezért ott nem is jelennek meg.
+ * - **Szóvédjegy** a bal felső sarokban. Ezek az oldalak fejléc nélkül álltak,
+ *   így a látogató nem látta, hol jár — és nem volt egy kattintással elérhető
+ *   kivezető út sem. A kártyán belüli „Vissza a főoldalra" link megmarad: az a
+ *   szándékos kilépés, ez pedig a tájékozódás.
  *
  * A dekoráció **soha nem használ akcentusszínt**: az továbbra is azt jelenti,
  * hogy tenni lehet valamit. A háttér minden rétege a tartalom alatt van, és
@@ -35,8 +40,21 @@ export function BelepteteKeret({
     szelesseg === "szeles" ? "max-w-[520px]" : "max-w-[460px]";
 
   return (
-    <main className="belepteto-hatter flex min-h-dvh items-center justify-center px-4 py-12">
-      <div className="flex w-full items-stretch justify-center gap-8 lg:gap-12">
+    <main className="belepteto-hatter flex min-h-dvh flex-col px-4 py-6 md:py-8">
+      {/* Szóvédjegy — bal felül, ahol a fejlécben is lenne */}
+      <div className="mx-auto w-full max-w-[1180px] shrink-0">
+        <Link
+          href="/"
+          className="inline-flex h-12 items-center rounded-md pr-3 text-body
+                     font-semibold tracking-tight text-text-primary
+                     transition-colors duration-150 ease-out
+                     hover:text-accent-primary"
+        >
+          Munkaerőpiac
+        </Link>
+      </div>
+
+      <div className="flex flex-1 items-stretch justify-center gap-8 py-6 lg:gap-12">
         {/* Bal margóvonal — csak ott, ahol van rá hely */}
         <div className="margovonal hidden self-stretch lg:block" aria-hidden />
 

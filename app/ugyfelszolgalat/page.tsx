@@ -3,6 +3,7 @@ import { Mail, Clock, LifeBuoy, MessageSquare } from "lucide-react";
 import { PublicHeader, PublicFooter } from "@/components/public-header";
 import { Card, Badge } from "@/components/ui/surfaces";
 import { OldalFej } from "@/components/ui/oldal-fej";
+import { Lenyilo } from "@/components/ui/lenyilo";
 
 export const metadata: Metadata = {
   title: "Ügyfélszolgálat — Munkaerőpiac",
@@ -123,29 +124,9 @@ export default function UgyfelszolgalatOldal() {
           </h2>
           <div className="flex flex-col gap-3">
             {GYIK.map(({ kerdes, valasz }) => (
-              <details
-                key={kerdes}
-                className="group rounded-lg border border-border-default bg-surface-primary
-                           transition-colors duration-150 ease-out hover:border-border-strong"
-              >
-                <summary
-                  className="flex min-h-14 cursor-pointer list-none items-center justify-between
-                             gap-4 px-6 py-4 text-body font-medium text-text-primary
-                             [&::-webkit-details-marker]:hidden"
-                >
-                  {kerdes}
-                  <span
-                    aria-hidden
-                    className="shrink-0 text-text-tertiary transition-transform
-                               duration-150 ease-out group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="max-w-[68ch] px-6 pb-5 text-body-sm text-text-secondary">
-                  {valasz}
-                </p>
-              </details>
+              <Lenyilo key={kerdes} kerdes={kerdes}>
+                {valasz}
+              </Lenyilo>
             ))}
           </div>
           </section>

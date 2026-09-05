@@ -132,6 +132,68 @@
 }
 
 /* ========================================================================== */
+/*  Lenyíló (gyakori kérdések)                                                */
+/* ========================================================================== */
+
+/*
+ * Lenyíló panel — a válasz legördül, nem egyszerre villan be.
+ *
+ * ## Miért mért magasság, és nem `0fr → 1fr`
+ *
+ * Először a szokásos rácstrükköt használtam: egysoros rács, a sor `0fr`-ből
+ * `1fr`-be. **Nem működött**, és az ok tanulságos: az `fr` egység a *szabad
+ * helyet* osztja el, egy magasság nélküli rácsban viszont nincs szabad hely,
+ * ezért a sor mindkét állapotban nullára esett össze. Lemértem: a tartalom
+ * 404 px magas volt, a sor mégis 0 px.
+ *
+ * Helyette a komponens **megméri a tartalmat** (`scrollHeight`), és pontos
+ * képpontértékre animál. Nyitás után `auto`-ra vált, hogy a szöveg később is
+ * változhasson (átméretezés, betűméret).
+ *
+ * ## Mit lát a szem
+ *
+ * Két mozgás fut egyszerre:
+ *  - a keret magassága nő,
+ *  - a szöveg **fentről lecsúszik** és felúszik (`translateY` + `opacity`),
+ *    kis késleltetéssel, hogy a keret egy hajszállal előrébb járjon.
+ *
+ * ## ⚠️ Kivétel a mozgásszabály alól
+ *
+ * A DESIGN.md 6. szakasza tiltja a layout-tulajdonságok animálását. Itt a
+ * `height` mozog, ami layout — **tudatos kivétel**. Nincs `transform`-alapú
+ * megoldás, ami ne torzítaná a szöveget: a `scaleY` széthúzza a betűket. A
+ * kivétel szűk: kis elem, nem görgetés közben fut, és a szem amúgy is a
+ * tartalom `transform`-ját követi, nem a keretét.
+ */
+.lenyilo-panel {
+  height: 0;
+  overflow: hidden;
+  transition: height 260ms var(--ease-emphasis);
+}
+
+.lenyilo-tartalom {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 180ms ease-out,
+    transform 260ms var(--ease-emphasis);
+}
+
+.lenyilo-panel--nyitva .lenyilo-tartalom {
+  opacity: 1;
+  transform: translateY(0);
+  /* A késleltetés miatt a keret nyílik előbb, a szöveg utána ér a helyére. */
+  transition-delay: 70ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lenyilo-panel,
+  .lenyilo-tartalom {
+    transition: none;
+  }
+}
+
+/* ========================================================================== */
 /*  Lapszerkezet — sávos ritmus és háttértextúra                              */
 /* ========================================================================== */
 

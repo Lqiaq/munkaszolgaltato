@@ -112,8 +112,8 @@ export async function PublicFooter() {
     <footer className="melykek-lablec">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-6 md:py-14">
         <div className="flex flex-col gap-3">
-          <p className="text-h3 font-semibold tracking-tight text-white">
-            Munkaerőpiac
+          <p className="text-h3 font-semibold tracking-tight text-accent-turquoise">
+            Munkaerőpiaac
           </p>
           {/* Ugyanaz a jelzővonal, ami az oldalfejeken — itt fehérből
               türkizbe, mert sötét alapon a mélykék vége nem látszana. */}

@@ -271,7 +271,21 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   telefonon nincs rá hely
 - **Miért:** asztali gépen ezek az oldalak egyetlen fehér lapon álló űrlapok
   voltak, és félkésznek hatottak
+- **Szóvédjegy** a bal felső sarokban, a főoldalra mutatva. Ezek az oldalak
+  fejléc nélkül álltak: nem látszott, hol jár a látogató, és nem volt egy
+  kattintással elérhető kivezető út. A kártyán belüli „Vissza a főoldalra"
+  megmarad — az a szándékos kilépés, ez pedig a tájékozódás
 - **Szélesség:** `keskeny` 460px (belépés, jelszó) · `szeles` 520px (regisztráció)
+
+### Lenyíló *(gyakori kérdések)*
+- **Struktúra:** `<button aria-expanded aria-controls>` + `role="region"` panel
+- **Nyitás:** a keret magassága **mért értékre** animál (260ms), a szöveg
+  közben fentről lecsúszik (`translateY(-8px) → 0`) és felúszik (`opacity`),
+  70ms késleltetéssel — így a keret egy hajszállal előrébb jár
+- **Nem natív `<details>`:** az pattanásszerűen nyílik, animálni nem lehet
+- **Nem `0fr → 1fr` rácstrükk:** magasság nélküli rácsban az `fr` nem oszt el
+  semmit, a sor mindkét állapotban nullára esik össze
+- Ikon: `Plus`, nyitva 45°-kal elfordulva és akcentusszínű
 
 ### Sáv *(sávos ritmus)*
 - **Struktúra:** teljes szélességű `.sav` → benne a szokásos 1180px-es oszlop
@@ -316,6 +330,10 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - Csak `transform`, `opacity`, `background-color`, `border-color`. Layout-tulajdonságot soha.
 - Minden interaktív elemnek van hover + active + focus-visible állapota.
 - **Slop-tilalom:** ha egy mozgás nem jelez állapotváltást vagy affordanciát, nem kerül bele.
+- **Egyetlen kivétel a layout-tilalom alól:** a [[Lenyíló]] `height`-je. Nincs
+  `transform`-alapú megoldás, ami ne torzítaná a szöveget (a `scaleY` széthúzza
+  a betűket). A kivétel szűk: kis elem, nem görgetés közben fut, és a szem
+  amúgy is a tartalom `transform`-ját követi, nem a keretét.
 - `prefers-reduced-motion: reduce` → minden nem-esszenciális animáció kikapcsol.
 
 ---
