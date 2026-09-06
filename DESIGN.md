@@ -41,7 +41,8 @@ kontraszt és nagy érintőfelületek fontosabbak, mint bármilyen effekt.
    (`HeroHatter`), mert a belépés nem vezethet másik termékbe.
 2. **Oldalfej-sávok** — a publikus oldalak fejrésze mélykékből türkizbe hajló,
    17% alatti fedésű derengést kap.
-3. **Beléptető felület** — két halvány fényfolt és egy műszaki rajz négyzetrácsa.
+3. **Beléptető felület** — asztali gépen duotónus fotó a bal hasábon, az
+   űrlap mellett két halvány fényfolt és egy műszaki rajz négyzetrácsa.
 4. **Sávos ritmus** — a szekciók felváltva ülnek fehér és `--accent-wash` alapon.
 5. **Lapszéli rács** — a tartalomoszlop két oldalán, 5% fedéssel, `lg` fölött.
 6. **Mélykék lábléc** — a rendszer egyetlen sötét felülete.
@@ -267,21 +268,34 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Nem interaktív**, ezért nincs rajta akcentusszín és nincs hover-állapota
 
 ### BelepteteKeret *(belépés, regisztráció, jelszó)*
-- **Struktúra:** `.belepteto-hatter` → margóvonal · kártya · margóvonal
-- **Kártya:** `--surface-elevated`, 1px `--border-default`, `--radius-lg`,
-  `0 8px 24px rgba(9,11,12,0.08)`, tetején 4px-es jelzővonal
-- **Háttér:** két fényfolt (balra mélykék, jobbra türkiz) + négyzetrács, ami a
-  szélek felé látszik és középen elhalványul
-- **Margóvonalak:** hajszálvékony függőleges vonal a kártya két oldalán, fent-lent
-  elhalványulva, középen egy 7px-es türkiz csomóponttal. **Csak `lg` fölött** —
-  telefonon nincs rá hely
-- **Miért:** asztali gépen ezek az oldalak egyetlen fehér lapon álló űrlapok
-  voltak, és félkésznek hatottak
-- **Szóvédjegy** a bal felső sarokban, a főoldalra mutatva. Ezek az oldalak
-  fejléc nélkül álltak: nem látszott, hol jár a látogató, és nem volt egy
-  kattintással elérhető kivezető út. A kártyán belüli „Vissza a főoldalra"
-  megmarad — az a szándékos kilépés, ez pedig a tájékozódás
-- **Szélesség:** `keskeny` 460px (belépés, jelszó) · `szeles` 520px (regisztráció)
+- **Osztott elrendezés `lg` fölött:** balra duotónus fotó (44%), jobbra az
+  űrlap (56%). Alatta a képoldal eltűnik, és marad a `.belepteto-hatter`
+- **Képoldal:** `.belepteto-kep`, benne a szóvédjegy fent, egy rövid mondat
+  lent — mindkettő fehéren. **Ez a rendszer egyetlen fotós felülete a hero-n
+  kívül**
+- **Duotónus:** a fotó `grayscale(1)`, fölötte mélykék `mix-blend-mode: color`,
+  fölötte sötétítő átmenet. A rétegsorrendet z-index adja, mert a `::before` a
+  DOM-ban a kép elé kerül, és különben a fotó takarná
+- **Kontraszt:** az alsó sötétítés 92%-ig megy, így a legvilágosabb képpont
+  fölött is 7:1 fölött marad a fehér szöveg
+- **Nincs kártya.** A jobb oldali hasáb maga a felület — kártyát tenni rá
+  dobozt dobozba tenne. (Korábban emelt kártya volt margóvonalakkal; az
+  osztott elrendezés kiváltotta mindkettőt.)
+- **Miért `lg` alatt nincs kép:** telefonon lenyomná az űrlapot a hajtás alá,
+  és 138 kB-ot töltene le olyasmiért, ami ott nem fér el. A szóvédjegy ilyenkor
+  az űrlap fölé kerül
+- **Szerkezet az űrlaposzlopban:** `VisszaLink` → overline → H1 → egy mondat →
+  űrlap → [[Elválasztó]] → másodlagos gomb a másik fiókútra
+- **Szélesség:** `keskeny` 420px (belépés, jelszó) · `szeles` 480px (regisztráció)
+- ⚠️ **A mondat a képen nem tartalmazhat számot**, amit nem tudunk igazolni.
+  A minta, amiről ez az elrendezés készült, „Több mint 4 200 nyitott pozíció"-t
+  írt — nálunk húsz mintapozíció van, tehát ez hazugság lenne
+
+### Elválasztó
+- Vízszintes vonal középen felirattal („vagy"), `--border-default`
+- **Mire való:** két gomb egymás alatt egyenrangúnak látszik. Ez a vonal
+  megmondja, hogy a második nem a folytatás, hanem alternatíva
+- `aria-hidden`: vizuális tagolás, a képernyőolvasónak nem mond semmit
 
 ### HeroHatter *(nyitóoldal + belépett áttekintő)*
 - **Struktúra:** `hero-muhely.webp` (`fill`, `object-[70%_center]`) + három

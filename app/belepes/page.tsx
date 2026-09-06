@@ -5,10 +5,10 @@ import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
 import { belepes } from "@/app/actions";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { VisszaLink } from "@/components/ui/vissza-link";
-import { BelepteteKeret } from "@/components/ui/belepteto-keret";
+import { BelepteteKeret, Elvalaszto } from "@/components/ui/belepteto-keret";
 
 function Urlap() {
   const [allapot, akcio, folyamatban] = useActionState(belepes, undefined);
@@ -20,20 +20,12 @@ function Urlap() {
       <div className="flex flex-col">
       <VisszaLink />
 
-      <h1 className="mt-5 text-h1 font-semibold tracking-tight">Jelentkezz be</h1>
+      <p className="mt-6 text-caption font-semibold uppercase tracking-[0.1em] text-accent-deep">
+        Belépés fiókba
+      </p>
+      <h1 className="mt-2 text-h1 font-semibold tracking-tight">Jelentkezz be</h1>
       <p className="mt-2 text-body-sm text-text-secondary">
-        Nincs még fiókod?{" "}
-        <Link
-          href={
-            tovabb
-              ? `/regisztracio?tovabb=${encodeURIComponent(tovabb)}`
-              : "/regisztracio"
-          }
-          className="font-medium text-accent-primary underline underline-offset-4"
-        >
-          Készíts egyet
-        </Link>
-        .
+        Lépj be a profilodhoz, és jelentkezz egy kattintással.
       </p>
 
       {/* Megmondjuk, miért került ide — enélkül úgy tűnne, elveszett */}
@@ -96,6 +88,24 @@ function Urlap() {
           Elfelejtetted a jelszavad?
         </Link>
       </form>
+
+      {/* A másik út. Másodlagos gomb, mert ez nem a folytatás — aki ide
+          eltéved fiók nélkül, annak viszont kelljen egy kattintás. */}
+      <div className="mt-8 flex flex-col gap-5">
+        <Elvalaszto />
+        <ButtonLink
+          href={
+            tovabb
+              ? `/regisztracio?tovabb=${encodeURIComponent(tovabb)}`
+              : "/regisztracio"
+          }
+          variant="secondary"
+          size="lg"
+          fullWidth
+        >
+          Nincs még fiókod? Regisztrálj
+        </ButtonLink>
+      </div>
     </div>
     </BelepteteKeret>
   );

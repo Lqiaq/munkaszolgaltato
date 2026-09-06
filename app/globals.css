@@ -475,38 +475,6 @@
 }
 
 /*
- * Margóvonalak a kártya két oldalán — a felhasználó kérése: „balra, jobbra
- * valami apró dizájn". Műszaki rajz margója: hajszálvékony függőleges vonal,
- * ami fent és lent elhalványul, középen egy apró csomóponttal.
- *
- * Csak `lg` fölött látszik: telefonon nincs rá hely, és ott a kártya
- * önmagában is kitölti a képet.
- */
-.margovonal {
-  position: relative;
-  width: 1px;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    var(--color-border-default) 22%,
-    var(--color-border-default) 78%,
-    transparent 100%
-  );
-}
-
-.margovonal::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: var(--color-surface-primary);
-  border: 1px solid var(--color-accent-turquoise);
-}
-
-/*
  * Bércsúszka a munkalehetőség-szűrőben.
  *
  * Natív `input[type=range]`, nem újraépített komponens: így megy billentyűvel,
@@ -811,4 +779,69 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* ========================================================================== */
+/*  Beléptető képoldal — duotónus fotó                                        */
+/* ========================================================================== */
+
+/*
+ * A belépés és a regisztráció bal oldalán álló fotó.
+ *
+ * A fotó nyersen színes, és az egész rendszerből kilógna: a felület fehér és
+ * egyetlen kék hordozza a cselekvéseket. Ezért **duotónusra** hangoljuk —
+ * a kép a fényességét adja, a színt a mélykék.
+ *
+ * Három réteg, mindegyiknek külön dolga:
+ *
+ * 1. `filter: grayscale(1)` a képen — enélkül a `color` keverés a meglévő
+ *    színekkel keveredne, és sárgás-zöld foltok maradnának a mellényeken.
+ * 2. `mix-blend-mode: color` mélykékkel — ez adja a hue-t. A fényesség a
+ *    fotóé marad, tehát a részletek nem tűnnek el.
+ * 3. Sötétítő átmenet fentről és lentről. Ez nem dísz: a szóvédjegy fent, a
+ *    mondat lent fehéren áll a képen, és a nyers fotón az ég világos része
+ *    fölött egyik sem lenne olvasható. Az alsó réteg 92%-os fedésnél tart,
+ *    ott a legvilágosabb képpont fölött is 7:1 fölött marad a kontraszt.
+ */
+.belepteto-kep {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-accent-deep);
+}
+
+.belepteto-kep img {
+  filter: grayscale(1) contrast(1.08);
+}
+
+/*
+ * A rétegsorrend nem elhagyható. A `::before` a DOM-ban a kép ELÉ kerül, tehát
+ * z-index nélkül a fotó takarná el mindkét réteget — a duotónus egyszerűen nem
+ * látszana. Ezért: fotó (0) → színréteg (1) → sötétítés (2) → szöveg (3).
+ */
+.belepteto-kep::before,
+.belepteto-kep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Színréteg */
+.belepteto-kep::before {
+  z-index: 1;
+  background-color: var(--color-accent-deep);
+  mix-blend-mode: color;
+}
+
+/* Olvashatóság — fent a szóvédjegynek, lent a mondatnak */
+.belepteto-kep::after {
+  z-index: 2;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 26, 43, 0.62) 0%,
+      rgba(9, 26, 43, 0) 34%,
+      rgba(9, 26, 43, 0) 46%,
+      rgba(9, 26, 43, 0.92) 100%
+    );
 }

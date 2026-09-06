@@ -1,15 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { HardHat, Building2 } from "lucide-react";
 import { regisztracio } from "@/app/actions";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { VisszaLink } from "@/components/ui/vissza-link";
-import { BelepteteKeret } from "@/components/ui/belepteto-keret";
+import { BelepteteKeret, Elvalaszto } from "@/components/ui/belepteto-keret";
 
 type Szerep = "jelolt" | "munkaltato";
 
@@ -25,18 +24,14 @@ function Urlap() {
       <div className="flex flex-col">
       <VisszaLink />
 
-      <h1 className="mt-5 text-h1 font-semibold tracking-tight">
+      <p className="mt-6 text-caption font-semibold uppercase tracking-[0.1em] text-accent-deep">
+        Új fiók
+      </p>
+      <h1 className="mt-2 text-h1 font-semibold tracking-tight">
         Fiók készítése
       </h1>
       <p className="mt-2 text-body-sm text-text-secondary">
-        Van már fiókod?{" "}
-        <Link
-          href={tovabb ? `/belepes?tovabb=${encodeURIComponent(tovabb)}` : "/belepes"}
-          className="font-medium text-accent-primary underline underline-offset-4"
-        >
-          Lépj be
-        </Link>
-        .
+        Pár perc, és onnantól egy kattintás a jelentkezés.
       </p>
 
       {/* Szerepválasztó — nagy, egyértelmű, mobilon is kényelmes */}
@@ -136,6 +131,20 @@ function Urlap() {
           Fiók készítése
         </Button>
       </form>
+
+      <div className="mt-8 flex flex-col gap-5">
+        <Elvalaszto />
+        <ButtonLink
+          href={
+            tovabb ? `/belepes?tovabb=${encodeURIComponent(tovabb)}` : "/belepes"
+          }
+          variant="secondary"
+          size="lg"
+          fullWidth
+        >
+          Van már fiókod? Lépj be
+        </ButtonLink>
+      </div>
     </div>
     </BelepteteKeret>
   );

@@ -1,86 +1,108 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 /**
  * BelepteteKeret — a belépés, regisztráció és jelszókezelés kerete.
  * DESIGN.md 5. szakasz.
  *
- * Miért van rá szükség: ezek az oldalak egyetlen fehér lapon álló űrlapok
- * voltak. Telefonon ez rendben van, asztali gépen viszont elveszett a
- * képernyő közepén, és úgy hatott, mintha félkész lenne.
+ * **Osztott elrendezés.** Balra egy duotónus fotó a szóvédjeggyel és egy
+ * mondattal, jobbra az űrlap. Ezek az oldalak korábban egyetlen fehér lapon
+ * álló kártyák voltak: telefonon rendben, asztali gépen viszont a képernyő
+ * közepén lebegtek, és félkésznek hatottak.
  *
- * Amit hozzáad:
+ * Amit a képoldal ad: **kontextus**. A belépés az egyetlen pont, ahol a
+ * látogatónak nincs mit néznie, miközben gépel — a fotó megmondja, milyen
+ * termékbe lép be. A `.belepteto-kep` duotónusra hangolja, hogy ne lógjon ki
+ * a rendszerből; az indoklás az `app/globals.css`-ben van.
  *
- * - **Háttér**: két nagyon halvány fényfolt (balra mélykék, jobbra türkiz) és
- *   egy műszaki rajzra emlékeztető négyzetrács, ami a szélek felé látszik,
- *   középen elhalványul. A „jól megvilágított műhely" azonosságból következik.
- * - **Keret**: az űrlap valódi, emelt felületű kártyába kerül, a tetején egy
- *   mélykék→türkiz jelzővonallal.
- * - **Margóvonalak** a kártya két oldalán, `lg` fölött. Műszaki rajz margója:
- *   hajszálvékony vonal, ami fent-lent elhalványul, középen egy apró
- *   csomóponttal. Telefonon nincs rájuk hely, ezért ott nem is jelennek meg.
- * - **Szóvédjegy** a bal felső sarokban. Ezek az oldalak fejléc nélkül álltak,
- *   így a látogató nem látta, hol jár — és nem volt egy kattintással elérhető
- *   kivezető út sem. A kártyán belüli „Vissza a főoldalra" link megmarad: az a
- *   szándékos kilépés, ez pedig a tájékozódás.
+ * **`lg` alatt nincs képoldal.** Telefonon a fotó lenyomná az űrlapot a hajtás
+ * alá, és 138 kB-ot töltene le olyasmiért, ami ott nem fér el. A szóvédjegy
+ * ilyenkor az űrlap fölé kerül — tájékozódni ott is kell.
  *
- * A dekoráció **soha nem használ akcentusszínt**: az továbbra is azt jelenti,
- * hogy tenni lehet valamit. A háttér minden rétege a tartalom alatt van, és
- * együtt sem viszi 7:1 alá a szöveg kontrasztját.
+ * Az űrlap **nincs kártyában**: a jobb oldali hasáb maga a felület. Kártyát
+ * tenni rá dobozt dobozba tenne.
  */
 export function BelepteteKeret({
   szelesseg = "keskeny",
   children,
 }: {
-  /** A regisztráció több mezős, ezért kap egy fokozattal szélesebb kártyát. */
+  /** A regisztráció több mezős, ezért kap egy fokozattal szélesebb oszlopot. */
   szelesseg?: "keskeny" | "szeles";
   children: ReactNode;
 }) {
-  const kartyaSzelesseg =
-    szelesseg === "szeles" ? "max-w-[520px]" : "max-w-[460px]";
+  const oszlop = szelesseg === "szeles" ? "max-w-[480px]" : "max-w-[420px]";
 
   return (
-    <main className="belepteto-hatter flex min-h-dvh flex-col px-4 py-6 md:py-8">
-      {/* Szóvédjegy — bal felül, ahol a fejlécben is lenne */}
-      <div className="mx-auto w-full max-w-[1180px] shrink-0">
-        <Link
-          href="/"
-          className="inline-flex h-12 items-center rounded-md pr-3 text-body
-                     font-semibold tracking-tight text-text-primary
-                     transition-colors duration-150 ease-out
-                     hover:text-accent-primary"
-        >
-          Munkaerőpiac
-        </Link>
-      </div>
+    <main className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
+      {/* ---------- Képoldal ---------- */}
+      <aside className="belepteto-kep relative hidden lg:block">
+        <Image
+          src="/login.webp"
+          alt=""
+          aria-hidden
+          fill
+          priority
+          sizes="44vw"
+          className="object-cover object-[45%_center]"
+        />
 
-      <div className="flex flex-1 items-stretch justify-center gap-8 py-6 lg:gap-12">
-        {/* Bal margóvonal — csak ott, ahol van rá hely */}
-        <div className="margovonal hidden self-stretch lg:block" aria-hidden />
-
-        <div className={`w-full ${kartyaSzelesseg}`}>
-          <div
-            className="overflow-hidden rounded-lg border border-border-default
-                       bg-surface-elevated"
-            style={{ boxShadow: "0 8px 24px rgba(9,11,12,0.08)" }}
+        <div className="relative z-[3] flex h-full flex-col justify-between p-10 xl:p-12">
+          <Link
+            href="/"
+            className="inline-flex h-11 items-center self-start text-body
+                       font-semibold uppercase tracking-[0.14em] text-white
+                       transition-opacity duration-150 ease-out hover:opacity-80"
           >
-            {/* A kártya tetején ugyanaz a jelzővonal, mint az oldalfejeken —
-                ettől tartozik ez az oldal is ugyanahhoz a rendszerhez. */}
-            <div
-              aria-hidden
-              className="h-1 w-full"
-              style={{
-                background:
-                  "linear-gradient(90deg, var(--color-accent-deep) 0%, var(--color-accent-turquoise) 100%)",
-              }}
-            />
-            <div className="px-6 py-8 md:px-8 md:py-10">{children}</div>
-          </div>
+            Munkaerőpiac
+          </Link>
+
+          <p
+            className="max-w-[18ch] text-balance text-[clamp(1.75rem,2.4vw,2.5rem)]
+                       font-semibold leading-[1.12] tracking-tight text-white"
+          >
+            Szakmunkás állások. Jelentkezés egy kattintással.
+          </p>
+        </div>
+      </aside>
+
+      {/* ---------- Űrlapoldal ---------- */}
+      <div className="belepteto-hatter flex min-h-dvh flex-col px-4 py-6 md:px-8 lg:min-h-0 lg:px-12">
+        {/* Szóvédjegy — asztalin a képoldalon áll, itt csak alatta */}
+        <div className="shrink-0 lg:hidden">
+          <Link
+            href="/"
+            className="inline-flex h-12 items-center pr-3 text-body font-semibold
+                       tracking-tight text-text-primary transition-colors
+                       duration-150 ease-out hover:text-accent-primary"
+          >
+            Munkaerőpiac
+          </Link>
         </div>
 
-        {/* Jobb margóvonal */}
-        <div className="margovonal hidden self-stretch lg:block" aria-hidden />
+        <div className="flex flex-1 items-center justify-center py-6 lg:py-8">
+          <div className={`w-full ${oszlop}`}>{children}</div>
+        </div>
       </div>
     </main>
+  );
+}
+
+/**
+ * Elválasztó felirattal — „vagy".
+ *
+ * A beléptető oldalakon két út van: az elsődleges művelet és a másik fiókút.
+ * Egymás alatt két gomb egyenrangúnak látszana; ez a vonal megmondja, hogy a
+ * második nem a folytatás, hanem alternatíva.
+ */
+export function Elvalaszto({ cimke = "vagy" }: { cimke?: string }) {
+  return (
+    <div className="flex items-center gap-4" aria-hidden>
+      <span className="h-px flex-1 bg-border-default" />
+      <span className="text-caption uppercase tracking-[0.12em] text-text-tertiary">
+        {cimke}
+      </span>
+      <span className="h-px flex-1 bg-border-default" />
+    </div>
   );
 }
