@@ -18,6 +18,7 @@ import { SzakmaValaszto } from "./szakma-valaszto";
 import { NyelvValaszto } from "./nyelv-valaszto";
 import { MEGYEK, SZAKMAK, VEGZETTSEGEK } from "@/lib/torzsadat";
 import { nyelvekBeolvas } from "@/lib/nyelvtudas";
+import { TELEFON_SUGO } from "@/lib/telefon";
 import { FenykepMezo } from "./fenykep-mezo";
 import type { JeloltProfil, User } from "@/lib/schema";
 
@@ -368,7 +369,7 @@ export function ProfilUrlap({
             <Field
               id="telefon"
               label="Telefonszám"
-              hint="A legtöbb munkáltató telefonon keresne. Enélkül is működik a profil."
+              hint={`A legtöbb munkáltató telefonon keresne. ${TELEFON_SUGO}`}
               error={allapot?.hibasMezo === "telefon" ? allapot.hiba : undefined}
             >
               <Input
@@ -377,6 +378,7 @@ export function ProfilUrlap({
                 type="tel"
                 autoComplete="tel"
                 placeholder="+36 30 123 4567"
+                maxLength={30}
                 defaultValue={felhasznalo.telefon ?? ""}
                 error={allapot?.hibasMezo === "telefon"}
               />

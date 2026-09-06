@@ -9,6 +9,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { VisszaLink } from "@/components/ui/vissza-link";
 import { BelepteteKeret, Elvalaszto } from "@/components/ui/belepteto-keret";
+import { TELEFON_SUGO } from "@/lib/telefon";
 
 type Szerep = "jelolt" | "munkaltato";
 
@@ -94,7 +95,7 @@ function Urlap() {
         <Field
           id="telefon"
           label="Telefonszám"
-          hint="Nem kötelező. Csak akkor látja bárki, ha te megerősíted."
+          hint={`Nem kötelező. ${TELEFON_SUGO}`}
         >
           <Input
             id="telefon"
@@ -102,6 +103,8 @@ function Urlap() {
             type="tel"
             autoComplete="tel"
             inputMode="tel"
+            maxLength={30}
+            placeholder="+36 30 123 4567"
           />
         </Field>
 

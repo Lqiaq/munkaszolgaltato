@@ -118,7 +118,8 @@ export default function UgyfelszolgalatOldal() {
         </section>
 
         {/* Gyakori kérdések */}
-        <section className="flex flex-col gap-4">
+        <section className="mx-auto flex w-full max-w-[1180px] flex-col gap-4
+                            px-4 pb-12 md:px-6 md:pb-16">
           <h2 className="text-h2 font-semibold tracking-tight">
             Gyakori kérdések
           </h2>

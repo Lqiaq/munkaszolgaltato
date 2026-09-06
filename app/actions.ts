@@ -12,6 +12,7 @@ import {
   type Szerep,
 } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { TELEFON_HIBA, telefonNormalizal } from "@/lib/telefon";
 import { jeloltProfilok, munkaltatoProfilok } from "@/lib/schema";
 
 export type UrlapAllapot = { hiba?: string } | undefined;
@@ -58,7 +59,17 @@ const regisztracioSema = z.object({
   szerep: z.enum(["jelolt", "munkaltato"]),
   nev: z.string().min(2, "Add meg a neved."),
   email: z.string().email("Ez nem érvényes e-mail-cím."),
-  telefon: z.string().optional(),
+  /**
+   * Nem kötelező, de ha megadják, legyen valódi — eddig itt bármi átment.
+   * A `transform` egyben egységesíti is a tárolt alakot.
+   */
+  telefon: z
+    .string()
+    .trim()
+    .max(30, TELEFON_HIBA)
+    .transform((v) => telefonNormalizal(v))
+    .refine((v): v is string => v !== null, TELEFON_HIBA)
+    .optional(),
   jelszo: z.string().min(8, "A jelszó legyen legalább 8 karakter."),
   cegnev: z.string().optional(),
 });

@@ -26,6 +26,14 @@ import { ajanlasokJeloltnek, sajatJelentkezesek } from "@/lib/ajanlas";
  * A telefonszám is beleszámít: az űrlap 2. lépése ezt kéri, és enélkül a
  * mérő akkor is 100%-ot mutatna, ha a jelöltet nem lehet elérni. A nevet és
  * az e-mailt nem soroljuk ide — azok a regisztrációnál kötelezők.
+ *
+ * ⚠️ A **mikortól** szándékosan nincs a listán. Az űrlap maga írja ki, hogy
+ * „hagyd üresen, ha azonnal" — az üres mező tehát ott válasz, nem hiány. Amíg
+ * beleszámított, az azonnal kezdő jelölt sosem érte el a 100%-ot, és a
+ * teljességmérő örökre kint maradt a kezdőlapján.
+ *
+ * A születési dátum, a fénykép, a végzettség és a nyelvtudás sem számít bele:
+ * mind a négy megadható, de egyik sem kötelező.
  */
 function teljesseg(
   profil: typeof jeloltProfilok.$inferSelect | undefined,
@@ -39,7 +47,6 @@ function teljesseg(
     profil.megye,
     profil.berigenyMin,
     profil.bejarasKm,
-    profil.mikortol,
     profil.jogositvanyok,
     profil.bemutatkozas,
     telefon,
@@ -122,35 +129,40 @@ export default async function JeloltAttekintes() {
       {/* A hero alatt minden a szokásos tartalomoszlopban ül. */}
       <div className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 pb-16 pt-10
                       md:px-6 md:pb-20">
-        {/* Profil teljessége — a signature elem */}
-        <Card>
-          <div className="flex flex-col gap-5">
-            <ProgressMeter ertek={szazalek} />
-            <div className="flex items-start gap-3">
-              <Sparkles
-                className="mt-0.5 size-5 shrink-0 text-accent-primary"
-                aria-hidden
-              />
+        {/* Profil teljessége — a signature elem.
+            Száz százaléknál eltűnik: onnantól nincs mit mondania, és
+            minden belépéskor ott ülne egy kártya, ami csak annyit közöl,
+            hogy nincs teendő. A profil a menüből ugyanúgy elérhető. */}
+        {szazalek < 100 && (
+          <Card>
+            <div className="flex flex-col gap-5">
+              <ProgressMeter ertek={szazalek} />
+              <div className="flex items-start gap-3">
+                <Sparkles
+                  className="mt-0.5 size-5 shrink-0 text-accent-primary"
+                  aria-hidden
+                />
+                <div>
+                  <p className="text-body-sm font-medium">
+                    {szazalek >= 80
+                      ? "Már csak egy-két mező, és kész a profilod."
+                      : "Töltsd ki a profilod, hogy előrébb kerülj."}
+                  </p>
+                  <p className="mt-1 max-w-[68ch] text-body-sm text-text-secondary">
+                    A munkáltató a jelentkezéseket rangsorolva látja, és a sorrendet
+                    a profilod adatai adják: szakma, tapasztalat, bérigény,
+                    lakóhely. Minél pontosabb, annál előrébb kerülsz.
+                  </p>
+                </div>
+              </div>
               <div>
-                <p className="text-body-sm font-medium">
-                  {szazalek >= 80
-                    ? "A profilod kész — a jelentkezéseid előrébb kerülnek."
-                    : "Töltsd ki a profilod, hogy előrébb kerülj."}
-                </p>
-                <p className="mt-1 max-w-[68ch] text-body-sm text-text-secondary">
-                  A munkáltató a jelentkezéseket rangsorolva látja, és a sorrendet
-                  a profilod adatai adják: szakma, tapasztalat, bérigény,
-                  lakóhely. Minél pontosabb, annál előrébb kerülsz.
-                </p>
+                <ButtonLink href="/jelolt/profil" variant="secondary">
+                  {szazalek === 0 ? "Profil kitöltése" : "Profil folytatása"}
+                </ButtonLink>
               </div>
             </div>
-            <div>
-              <ButtonLink href="/jelolt/profil" variant="secondary">
-                {szazalek === 0 ? "Profil kitöltése" : "Profil folytatása"}
-              </ButtonLink>
-            </div>
-          </div>
-        </Card>
+          </Card>
+        )}
 
         {/* Ajánlások — segítség a böngészéshez, nem helyette */}
         <section className="flex flex-col gap-4">

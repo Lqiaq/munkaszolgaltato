@@ -7,6 +7,7 @@ import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok, users } from "@/lib/schema";
 import { nyelvekTisztit } from "@/lib/nyelvtudas";
+import { TELEFON_HIBA, telefonNormalizal } from "@/lib/telefon";
 
 type HibasMezo = "nev" | "email" | "telefon" | "szuletesiDatum";
 
@@ -44,14 +45,16 @@ const szemelyesSema = z.object({
     .trim()
     .toLowerCase()
     .email("Ez az e-mail-cím nem tűnik érvényesnek."),
+  /**
+   * A `transform` nem csak ellenőriz, egységesít is: ami átmegy, az már
+   * `+36 30 123 4567` alakban kerül az adatbázisba.
+   */
   telefon: z
     .string()
     .trim()
-    .max(30, "Ez túl hosszú telefonszám.")
-    .refine(
-      (v) => v === "" || /^[+0-9][0-9 ()/-]{5,}$/.test(v),
-      "A telefonszám csak számokat és a + jelet tartalmazhatja."
-    ),
+    .max(30, TELEFON_HIBA)
+    .transform((v) => telefonNormalizal(v))
+    .refine((v): v is string => v !== null, TELEFON_HIBA),
   /**
    * Születési dátum. Nem kötelező, de ha megadják, legyen valódi: a jövőbeli
    * és a 100 évnél régebbi dátum elgépelés, nem adat.
