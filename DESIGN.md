@@ -268,8 +268,9 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Nem interaktív**, ezért nincs rajta akcentusszín és nincs hover-állapota
 
 ### BelepteteKeret *(belépés, regisztráció, jelszó)*
-- **Osztott elrendezés `lg` fölött:** balra duotónus fotó (44%), jobbra az
-  űrlap (56%). Alatta a képoldal eltűnik, és marad a `.belepteto-hatter`
+- **Osztott elrendezés `lg` fölött:** pontosan félbe vágva — balra duotónus
+  fotó, jobbra az űrlap. Alatta a képoldal eltűnik, és marad a
+  `.belepteto-hatter`
 - **Képoldal:** `.belepteto-kep`, benne a szóvédjegy fent, egy rövid mondat
   lent — mindkettő fehéren. **Ez a rendszer egyetlen fotós felülete a hero-n
   kívül**

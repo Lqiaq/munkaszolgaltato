@@ -6,8 +6,8 @@ import Link from "next/link";
  * BelepteteKeret — a belépés, regisztráció és jelszókezelés kerete.
  * DESIGN.md 5. szakasz.
  *
- * **Osztott elrendezés.** Balra egy duotónus fotó a szóvédjeggyel és egy
- * mondattal, jobbra az űrlap. Ezek az oldalak korábban egyetlen fehér lapon
+ * **Osztott elrendezés.** A képernyő bal fele duotónus fotó a szóvédjeggyel és
+ * egy mondattal, a jobb fele az űrlap. Ezek az oldalak korábban egyetlen fehér lapon
  * álló kártyák voltak: telefonon rendben, asztali gépen viszont a képernyő
  * közepén lebegtek, és félkésznek hatottak.
  *
@@ -34,7 +34,7 @@ export function BelepteteKeret({
   const oszlop = szelesseg === "szeles" ? "max-w-[480px]" : "max-w-[420px]";
 
   return (
-    <main className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
+    <main className="min-h-dvh lg:grid lg:grid-cols-2">
       {/* ---------- Képoldal ---------- */}
       <aside className="belepteto-kep relative hidden lg:block">
         <Image
@@ -43,7 +43,7 @@ export function BelepteteKeret({
           aria-hidden
           fill
           priority
-          sizes="44vw"
+          sizes="50vw"
           className="object-cover object-[45%_center]"
         />
 
