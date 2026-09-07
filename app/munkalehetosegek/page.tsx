@@ -21,6 +21,7 @@ import { db } from "@/lib/db";
 import { poziciok } from "@/lib/schema";
 import { MINIMALBER } from "@/lib/torzsadat";
 import { AktivSzurok, Rendezes, Szurok } from "./szurok";
+import { Lapozo } from "./lapozo";
 
 export const metadata: Metadata = {
   title: "Munkalehetőségek — Munkaerőpiac",
@@ -29,6 +30,15 @@ export const metadata: Metadata = {
 };
 
 type Params = Promise<Record<string, string | undefined>>;
+
+/**
+ * Hány találat fér egy oldalra.
+ *
+ * Tíz: ennyi az, amit egy telefonon végig lehet görgetni anélkül, hogy a
+ * látogató elveszítené a fonalat. Hatvan találat egyetlen lapon nem lista
+ * volt, hanem fal.
+ */
+const OLDAL_MERET = 10;
 
 /**
  * Jelzőszámok a lista fölé.
@@ -123,13 +133,40 @@ export default async function MunkalehetosegekOldal({
         ? asc(berOszlop)
         : desc(poziciok.createdAt);
 
+  /**
+   * A szűrt halmaz **mérete** külön kérdés, mint a megjelenített oldal.
+   * A darabszám a szűrőpanelen és a lista fejlécében is kell, a lapozó pedig
+   * ebből tudja, hány oldal van — az egy oldalnyi sor erre nem elég.
+   */
+  const [{ darab: talalatDarab }] = await db
+    .select({ darab: sql<number>`count(*)` })
+    .from(poziciok)
+    .where(and(...feltetelek))
+    .all();
+
+  const oldalak = Math.max(1, Math.ceil(talalatDarab / OLDAL_MERET));
+  // Kézzel átírt vagy elavult `?oldal` érték ne adjon üres listát.
+  const oldal = Math.min(oldalak, Math.max(1, Number(p.oldal) || 1));
+
   const talalatok = await db
     .select()
     .from(poziciok)
     .where(and(...feltetelek))
     .orderBy(rendezes)
-    .limit(60)
+    .limit(OLDAL_MERET)
+    .offset((oldal - 1) * OLDAL_MERET)
     .all();
+
+  /** Egy oldalszám címe, a jelenlegi szűrőkkel együtt. */
+  function oldalUrl(cel: number) {
+    const q = new URLSearchParams(
+      Object.entries(p).filter(([, v]) => v) as [string, string][]
+    );
+    if (cel <= 1) q.delete("oldal");
+    else q.set("oldal", String(cel));
+    const qs = q.toString();
+    return qs ? `/munkalehetosegek?${qs}` : "/munkalehetosegek";
+  }
 
   // A szűrő darabszámaihoz és a tölcsérhez a teljes publikus halmaz kell.
   const osszes = await db
@@ -216,19 +253,25 @@ export default async function MunkalehetosegekOldal({
             szakmaDarabok={szakmaDarabok}
             megyeDarabok={megyeDarabok}
             berPlafon={berPlafon}
-            talalatok={talalatok.length}
+            talalatok={talalatDarab}
           />
 
           <section className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col">
                 <h2 className="text-h3 font-semibold tabular-nums">
-                  {talalatok.length} találat
+                  {talalatDarab} találat
                 </h2>
-                {talalatok.length !== osszes.length && (
+                {talalatDarab !== osszes.length ? (
                   <p className="text-caption text-text-tertiary tabular-nums">
                     {osszes.length} lehetőségből szűrve
                   </p>
+                ) : (
+                  oldalak > 1 && (
+                    <p className="text-caption text-text-tertiary tabular-nums">
+                      {oldal}. oldal a {oldalak}-ből
+                    </p>
+                  )
                 )}
               </div>
               <Rendezes />
@@ -236,7 +279,7 @@ export default async function MunkalehetosegekOldal({
 
             <AktivSzurok />
 
-            {talalatok.length === 0 ? (
+            {talalatDarab === 0 ? (
               <div
                 className="flex flex-col items-center gap-3 rounded-lg border
                            border-dashed border-border-default bg-surface-sunken
@@ -353,8 +396,10 @@ export default async function MunkalehetosegekOldal({
               </ul>
             )}
 
+            <Lapozo oldal={oldal} oldalak={oldalak} url={oldalUrl} />
+
             {/* A szűrés vége nem a lista vége: itt válik a nézelődés profillá */}
-            {talalatok.length > 0 && (
+            {talalatDarab > 0 && (
               <div
                 className="flex flex-col items-start gap-4 rounded-lg border
                            border-accent-primary/25 bg-accent-soft p-6"

@@ -254,6 +254,21 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   A gomb csak annyit tesz, hogy nem várja meg a késleltetést
 - `<form role="search">`, tehát Enterre is működik
 
+### Lapozó *(a találati lista alján)*
+- **Linkekből áll, nem gombokból.** Minden oldalnak valódi URL-je van, tehát
+  megosztható, könyvjelzőzhető, és a vissza gomb is oda visz, ahol jártunk
+- Balra „Előző", jobbra „Következő", köztük a számsor. A számok 48×48px
+- **A nyilak a lista két végén nem tűnnek el, csak elhalványulnak** (`<span>`
+  lesz belőlük): ha kikerülnének, a másik nyíl odaugrana a helyükre
+- `sm` alatt a számsor eltűnik, helyette „2 / 8. oldal" — telefonon nyolc apró
+  szám egymás mellett nem célozható
+- Hét oldal fölött szűkítünk: első, utolsó, és az aktuális körüli egy-egy,
+  a többi helyén hármas pont
+- **Szűrő-, keresés- vagy rendezésváltáskor az `?oldal` törlődik.** Enélkül a
+  harmadik oldalon állva egy új szűrő üres listát adna, és a látogató azt
+  hinné, nincs találat
+- Elavult vagy kézzel átírt oldalszám a legutolsó érvényes oldalra korlátozódik
+
 ### FilterChip *(a keresés magja)*
 - Be/ki kapcsolható pill; aktívan `--accent-soft` háttér + akcentus keret
 - Valódi `<button aria-pressed>`; min. 40px magas, 48px érintőfelület

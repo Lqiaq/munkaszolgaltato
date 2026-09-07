@@ -41,6 +41,8 @@ export function KeresoMezo({
   function keres() {
     if (ertek === urlErtek) return;
     const uj = new URLSearchParams(params.toString());
+    // Új keresés = új találati halmaz, tehát az első oldalról indulunk.
+    uj.delete("oldal");
     if (ertek.trim()) uj.set("q", ertek.trim());
     else uj.delete("q");
     const qs = uj.toString();

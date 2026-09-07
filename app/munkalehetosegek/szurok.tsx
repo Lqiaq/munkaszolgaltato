@@ -48,6 +48,9 @@ export function Szurok({
 
   function frissit(valtozas: Record<string, string | null>) {
     const uj = new URLSearchParams(params.toString());
+    // Új szűrő = új találati halmaz. A harmadik oldalon maradva a látogató
+    // üres listát kapna, és azt hinné, nincs találat.
+    uj.delete("oldal");
     for (const [kulcs, v] of Object.entries(valtozas)) {
       if (v === null || v === "") uj.delete(kulcs);
       else uj.set(kulcs, v);
@@ -466,6 +469,7 @@ export function AktivSzurok() {
 
   function levesz(kulcs: string, uj: string | null) {
     const p = new URLSearchParams(params.toString());
+    p.delete("oldal");
     if (uj) p.set(kulcs, uj);
     else p.delete(kulcs);
     const qs = p.toString();
@@ -503,6 +507,8 @@ export function Rendezes() {
 
   function valt(ertek: string) {
     const p = new URLSearchParams(params.toString());
+    // A rendezés átrakja a sorrendet, tehát a mostani oldalszám értelmét veszti.
+    p.delete("oldal");
     if (ertek === "friss") p.delete("rendez");
     else p.set("rendez", ertek);
     const qs = p.toString();
