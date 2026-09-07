@@ -316,8 +316,21 @@ const POZICIO_SQL = `
   VALUES (?,NULL,?,?,?,?,?,?,?,?,?,?,?,?,1,?)
 `;
 
+/**
+ * A pozíciók feladási ideje szétterítve az elmúlt két hétre.
+ *
+ * Ha mind ugyanabban a másodpercben keletkezik, a lista holtnak látszik: a
+ * „ma került fel" örökre nulla, és a „legfrissebb" rendezésnek sincs értelme.
+ * Az első néhány mai, hogy legyen friss tétel is.
+ */
+const ORA = 60 * 60 * 1000;
+function feladasIdeje(i) {
+  if (i < 2) return most - (3 + i * 4) * ORA;
+  return most - (i - 1) * 22 * ORA;
+}
+
 let poz_uj = 0;
-for (const z of POZICIOK) {
+for (const [poz_i, z] of POZICIOK.entries()) {
   const van = await vanMar(
     "SELECT 1 FROM poziciok WHERE cegnev = ? AND pozicio = ?",
     [z.cegnev, z.pozicio]
@@ -327,7 +340,8 @@ for (const z of POZICIOK) {
     sql: POZICIO_SQL,
     args: [
       randomUUID(), z.cegnev, z.pozicio, z.szakma, z.megye, z.telepules,
-      z.berMin, z.berMax, z.muszak, z.szallas, z.azonnali, z.leiras, z.elvarasok, most,
+      z.berMin, z.berMax, z.muszak, z.szallas, z.azonnali, z.leiras, z.elvarasok,
+      feladasIdeje(poz_i),
     ],
   });
   poz_uj++;

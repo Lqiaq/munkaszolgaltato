@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /**
  * Szabad szöveges kereső — mindkét irányban ugyanaz a minta.
@@ -11,6 +12,11 @@ import { Search, X } from "lucide-react";
  * („targoncás", „AWI", „Tatabánya"), nem szűrőbeállítás. Az érték az URL-ben
  * él, a gépelést pedig késleltetjük, hogy ne kérdezzük az adatbázist minden
  * leütésnél.
+ *
+ * **A gomb nem fölösleges a késleltetés mellett sem.** A keresés magától is
+ * lefut, de aki beírt valamit, az egy gombot keres — enélkül nem tudja, hogy
+ * történik-e egyáltalán valami. A gomb csak annyit tesz, hogy nem várja meg a
+ * 350 ezredmásodpercet: azonnal elindítja ugyanazt.
  */
 export function KeresoMezo({
   utvonal,
@@ -31,25 +37,38 @@ export function KeresoMezo({
   // Az URL-ből érkező változást (pl. szűrőtörlés) átvesszük.
   useEffect(() => setErtek(urlErtek), [urlErtek]);
 
+  /** A tényleges navigálás. A késleltetés és a gomb is ezt hívja. */
+  function keres() {
+    if (ertek === urlErtek) return;
+    const uj = new URLSearchParams(params.toString());
+    if (ertek.trim()) uj.set("q", ertek.trim());
+    else uj.delete("q");
+    const qs = uj.toString();
+    startTransition(() =>
+      router.replace(qs ? `${utvonal}?${qs}` : utvonal, { scroll: false })
+    );
+  }
+
   useEffect(() => {
     if (elsoRenderE.current) {
       elsoRenderE.current = false;
       return;
     }
-    const ido = setTimeout(() => {
-      if (ertek === urlErtek) return;
-      const uj = new URLSearchParams(params.toString());
-      if (ertek.trim()) uj.set("q", ertek.trim());
-      else uj.delete("q");
-      const qs = uj.toString();
-      startTransition(() => router.replace(qs ? `${utvonal}?${qs}` : utvonal, { scroll: false }));
-    }, 350);
+    const ido = setTimeout(keres, 350);
     return () => clearTimeout(ido);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ertek]);
 
   return (
-    <div className="relative">
+    <form
+      className="flex flex-col gap-3 sm:flex-row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        keres();
+      }}
+      role="search"
+    >
+      <div className="relative flex-1">
       <label htmlFor="kereses" className="sr-only">
         {cimke}
       </label>
@@ -88,6 +107,11 @@ export function KeresoMezo({
           Keresés folyamatban
         </span>
       )}
-    </div>
+      </div>
+
+      <Button type="submit" size="lg" className="h-14 sm:w-36">
+        Keresés
+      </Button>
+    </form>
   );
 }

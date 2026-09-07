@@ -30,6 +30,36 @@ export const metadata: Metadata = {
 
 type Params = Promise<Record<string, string | undefined>>;
 
+/**
+ * Jelzőszámok a lista fölé.
+ *
+ * Mind a három **valódi adatból** számolódik, nem beírt szám. A látogató első
+ * kérdése az, hogy van-e itt egyáltalán mit nézni — erre válaszol.
+ *
+ * Ami tudatosan **nincs** köztük: átlagos válaszidő. Az szolgáltatási ígéret
+ * lenne a jelöltnek, és nincs mögötte adat — ma senki nem válaszol semmire,
+ * mert a kapcsolatfelvétel még nem készült el.
+ */
+function jelzoszamok(osszes: (typeof poziciok.$inferSelect)[]) {
+  const hajnal = new Date();
+  hajnal.setHours(0, 0, 0, 0);
+
+  const mai = osszes.filter((z) => z.createdAt >= hajnal.getTime()).length;
+
+  const berek = osszes
+    .map((z) => z.berMax ?? z.berMin)
+    .filter((b): b is number => b !== null);
+  const atlagBer = berek.length
+    ? Math.round(berek.reduce((a, b) => a + b, 0) / berek.length / 1000)
+    : 0;
+
+  return [
+    { ertek: String(osszes.length), cimke: "nyitott állás" },
+    { ertek: String(mai), cimke: "ma került fel" },
+    { ertek: `${atlagBer} e Ft`, cimke: "átlagos bér" },
+  ];
+}
+
 /** „450000" → „450 000 Ft" */
 function ber(z: { berMin: number | null; berMax: number | null }) {
   if (z.berMin === null) return "Megegyezés szerint";
@@ -138,6 +168,22 @@ export default async function MunkalehetosegekOldal({
       />
 
       <main className="lap-racs mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
+
+        {/* Jelzőszámok — a lista mérete és frissessége egy pillantásra */}
+        <dl className="flex flex-wrap gap-3">
+          {jelzoszamok(osszes).map(({ ertek, cimke }) => (
+            <div
+              key={cimke}
+              className="flex items-baseline gap-2 rounded-lg border
+                         border-border-default bg-surface-primary px-5 py-3.5"
+            >
+              <dd className="text-h3 font-semibold tabular-nums text-text-primary">
+                {ertek}
+              </dd>
+              <dt className="text-body-sm text-text-secondary">{cimke}</dt>
+            </div>
+          ))}
+        </dl>
 
         {/* A modell magyarázata — enélkül a látogató állásportálnak hinné */}
         <Card className="bg-accent-wash">
@@ -266,19 +312,38 @@ export default async function MunkalehetosegekOldal({
                           </div>
 
                           {/* A bér a döntő adat — külön oszlopban, nagyban */}
-                          <div className="flex flex-col items-start gap-0.5 sm:items-end">
-                            <span className="inline-flex items-center gap-1.5 text-caption text-text-tertiary">
-                              <Wallet className="size-3.5" aria-hidden />
-                              Bér
-                            </span>
-                            <span className="text-body-lg font-semibold text-text-primary tabular-nums">
-                              {ber(z)}
-                            </span>
-                            {z.berMin !== null && (
-                              <span className="text-caption text-text-tertiary">
-                                Ft / hó
+                          <div className="flex flex-col items-start gap-2 sm:items-end">
+                            <div className="flex flex-col items-start gap-0.5 sm:items-end">
+                              <span className="inline-flex items-center gap-1.5 text-caption text-text-tertiary">
+                                <Wallet className="size-3.5" aria-hidden />
+                                Bér
                               </span>
-                            )}
+                              <span className="text-body-lg font-semibold text-text-primary tabular-nums">
+                                {ber(z)}
+                              </span>
+                              {z.berMin !== null && (
+                                <span className="text-caption text-text-tertiary">
+                                  Ft / hó
+                                </span>
+                              )}
+                            </div>
+
+                            {/*
+                              Nem `<a>` és nem `<button>`: az egész kártya már
+                              egy link, és linket linkbe tenni érvénytelen —
+                              gombot beletenni pedig két, egymást takaró
+                              kattintófelületet adna. Ez egy `<span>`, ami a
+                              kártya kattintását kapja meg. Így egy tabstop van,
+                              és a gomb pontosan azt teszi, amit a kártya.
+                            */}
+                            <span
+                              className="mt-1 inline-flex h-11 items-center justify-center
+                                         rounded-md bg-accent-primary px-5 text-body-sm
+                                         font-medium text-white transition-colors
+                                         duration-150 ease-out"
+                            >
+                              Jelentkezés
+                            </span>
                           </div>
                         </div>
                       </Card>

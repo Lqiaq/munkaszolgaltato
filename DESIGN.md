@@ -238,6 +238,22 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Variánsok:** `neutral` · `accent` · `success` · `warning` · `error`
 - Pill sugár, 13px/500, `--space-1`/`--space-3` padding
 
+### Jelzőszámok *(a találati lista fölött)*
+- Vízszintes sorban álló kis dobozok: nagy szám + halkabb címke, egy sorban
+- **Nem nagy számlapok.** A DESIGN.md tiltja a számtömböt ott, ahol a szám nem
+  a lap tárgya — itt a lista a tárgy, ez csak a mérete és a frissessége
+- **Minden érték valódi adatból számolódik.** Beírt szám nem kerül ide: amint
+  egy jelzőszám kitalált, a látogató a többit sem hiszi el
+- ⚠️ **Átlagos válaszidő nem szerepelhet köztük**, amíg a kapcsolatfelvétel nem
+  készült el. Az szolgáltatási ígéret lenne, nem adat
+
+### KeresőMező
+- Bal oldalt nagyító, jobbra törlés `X`, mellette **elsődleges „Keresés" gomb**
+- A keresés magától is lefut 350 ms gépelési szünet után. **A gomb mégis kell:**
+  aki beírt valamit, gombot keres, és enélkül nem tudja, történik-e valami.
+  A gomb csak annyit tesz, hogy nem várja meg a késleltetést
+- `<form role="search">`, tehát Enterre is működik
+
 ### FilterChip *(a keresés magja)*
 - Be/ki kapcsolható pill; aktívan `--accent-soft` háttér + akcentus keret
 - Valódi `<button aria-pressed>`; min. 40px magas, 48px érintőfelület
