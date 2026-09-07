@@ -50,6 +50,7 @@ function Urlap() {
             type="email"
             autoComplete="email"
             inputMode="email"
+            placeholder="kovacs.istvan@example.hu"
             required
             error={!!allapot?.hiba}
           />

@@ -89,7 +89,9 @@ export default async function JeloltAttekintes() {
         <HeroHatter priority />
 
         <div className="mx-auto max-w-[1180px] px-4 py-14 md:px-6 md:py-20">
-          <div className="grid items-center gap-8 lg:grid-cols-[1fr_300px] lg:gap-12">
+          {/* A jobb oszlop szélessége egyezik a nyitóoldaléval (348px): a
+              HeroMockup `w-full`, tehát szűkebb oszlopban összementt volna. */}
+          <div className="grid items-center gap-8 lg:grid-cols-[1fr_348px] lg:gap-12">
             <div className="flex flex-col gap-4">
               <p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent-deep">
                 Álláskereső

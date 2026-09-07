@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { Sparkles, MapPin, Wallet, Route } from "lucide-react";
+import { TrendingUp, MapPin, Wallet, Route } from "lucide-react";
 
 /**
  * HeroMockup — a landing hero jobb oldala.
@@ -10,9 +10,14 @@ import { Sparkles, MapPin, Wallet, Route } from "lucide-react";
  * alatt látja, mit fog kapni — a hozzá illő munkákat, amikre egy kattintással
  * jelentkezhet.
  *
- * ⚠️ Amit **nem** ígér: itt nem a munkáltató keres meg. Ez a saját ajánlási
- * listád, amit böngészel — ezért „Neked ajánljuk", és ezért „Következő" a
- * második gomb, nem „Most nem".
+ * ⚠️ Amit **nem** ígér: itt nem a munkáltató keres meg. Ez egy lista, amit
+ * böngészel — ezért „Most népszerű", és ezért „Következő" a második gomb,
+ * nem „Most nem".
+ *
+ * A felirat a nyitóoldalon is működik, ahol a látogatónak még nincs profilja,
+ * tehát „neked ajánljuk" ott üres ígéret lenne. ⚠️ Népszerűségi adatot ma nem
+ * gyűjtünk — ha ebből valaha valódi lista lesz, megtekintés- és
+ * jelentkezésszám kell mögé.
  *
  * ## A mozgás logikája
  *
@@ -124,7 +129,7 @@ export function HeroMockup() {
           {/* Fejléc — a csengő rezdül egyet, amikor új ajánlat érkezik */}
           <div className="mb-4 flex items-center gap-2">
             <span className="inline-flex size-8 items-center justify-center rounded-pill bg-accent-soft">
-              <Sparkles
+              <TrendingUp
                 key={index}
                 className={`size-4 text-accent-primary ${
                   forog ? "jelzo-lukteto" : ""
@@ -132,7 +137,7 @@ export function HeroMockup() {
               />
             </span>
             <span className="text-body-sm font-medium text-text-secondary">
-              Neked ajánljuk
+              Most népszerű
             </span>
           </div>
 

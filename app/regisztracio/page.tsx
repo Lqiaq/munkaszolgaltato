@@ -73,12 +73,24 @@ function Urlap() {
 
         {szerep === "munkaltato" && (
           <Field id="cegnev" label="Cég neve" required>
-            <Input id="cegnev" name="cegnev" autoComplete="organization" required />
+            <Input
+              id="cegnev"
+              name="cegnev"
+              autoComplete="organization"
+              placeholder="Példa Ipari Kft."
+              required
+            />
           </Field>
         )}
 
         <Field id="nev" label="Neved" required>
-          <Input id="nev" name="nev" autoComplete="name" required />
+          <Input
+            id="nev"
+            name="nev"
+            autoComplete="name"
+            placeholder="Kovács István"
+            required
+          />
         </Field>
 
         <Field id="email" label="E-mail-cím" required>
@@ -88,6 +100,7 @@ function Urlap() {
             type="email"
             autoComplete="email"
             inputMode="email"
+            placeholder="kovacs.istvan@example.hu"
             required
           />
         </Field>
