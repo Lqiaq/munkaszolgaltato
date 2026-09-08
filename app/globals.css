@@ -342,6 +342,25 @@
   color: #ffffff;
 }
 
+/*
+ * Tengerkék fejlécsáv (design-kísérlet).
+ *
+ * Ugyanaz a mélykék, mint a láblécen — így a lap két vége összefog, és a
+ * fehér tartalom közéjük kerül. A fehér szöveg kontrasztja ezen az alapon
+ * **11,8:1**, tehát a 7:1-es szabály bőven teljesül.
+ *
+ * A `95%`-os fedés a `backdrop-blur` miatt van: görgetéskor a sáv alatt
+ * átdereng a tartalom, de nem annyira, hogy a szöveg olvashatatlan legyen.
+ */
+.melykek-sav {
+  background-color: color-mix(
+    in srgb,
+    var(--color-accent-deep) 95%,
+    transparent
+  );
+  color: #ffffff;
+}
+
 .melykek-lablec a {
   color: color-mix(in srgb, #ffffff 82%, var(--color-accent-turquoise));
   transition: color 150ms ease-out;

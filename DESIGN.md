@@ -399,9 +399,13 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   kontrasztját sem rontja
 - **`lg` alatt kikapcsol:** keskeny képernyőn nincs szabad szél, ott csak zaj lenne
 
-### Mélykék lábléc
-- **A rendszer egyetlen sötét felülete.** `--accent-deep` alap, fehér szöveg
-  (mért kontraszt: **11,8:1**)
+### Mélykék felületek
+- `--accent-deep` alap, fehér szöveg (mért kontraszt: **11,8:1**)
+- **Két helyen:** a **lábléc** (mindenhol) és — a `design/munkaltato-attekintes`
+  ágon — a **belépett fejlécsáv** (`.melykek-sav`). A kettő közrefogja a fehér
+  tartalmat, mint egy keret
+- ⚠️ Korábban itt az állt, hogy a lábléc a rendszer egyetlen sötét felülete.
+  Ha a fenti ág bekerül a `main`-be, ez a mondat véglegesen érvényét veszti
 - Bal oldalt névjegy + jelzővonal (itt fehérből türkizbe, mert sötéten a
   mélykék vége nem látszana), jobb oldalt a linkrács
 - Alul elválasztott sávban a fejlesztési figyelmeztetés

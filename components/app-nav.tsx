@@ -98,19 +98,20 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
 
   return (
     <>
-      {/* Asztali — felső sáv */}
+      {/* Asztali — felső sáv, tengerkéken.
+          A fehér szöveg mért kontrasztja a mélykéken 11,8:1 — ugyanaz a szín
+          és ugyanaz az arány, mint a láblécnél. */}
       <nav
         aria-label="Fő navigáció"
-        className="sticky top-0 z-20 hidden border-b border-border-subtle
-                   bg-surface-primary/95 backdrop-blur md:block"
+        className="melykek-sav sticky top-0 z-20 hidden backdrop-blur md:block"
       >
         <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-6 px-6">
           <Link
             href="/"
-            className="text-body font-semibold tracking-tight text-text-primary"
+            className="text-body font-semibold tracking-tight text-white"
           >
             Munkaerőpiac
-            <span className="ml-2 text-caption font-normal text-text-tertiary">
+            <span className="ml-2 text-caption font-normal text-white/60">
               {cimSzoveg}
             </span>
           </Link>
@@ -122,10 +123,10 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
                   aria-current={aktivE(href) ? "page" : undefined}
                   className={`inline-flex h-10 items-center gap-2 rounded-md px-3
                               text-body-sm font-medium transition-colors duration-150
-                              ease-out hover:bg-surface-secondary ${
+                              ease-out hover:bg-white/10 hover:text-white ${
                                 aktivE(href)
-                                  ? "text-accent-primary"
-                                  : "text-text-secondary"
+                                  ? "text-white underline decoration-2 underline-offset-[10px]"
+                                  : "text-white/75"
                               }`}
                 >
                   <Icon className="size-4" aria-hidden />
@@ -139,9 +140,9 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
             <Link
               href="/ugyfelszolgalat"
               className="inline-flex h-10 items-center gap-2 rounded-md px-3
-                         text-body-sm font-medium text-text-secondary
+                         text-body-sm font-medium text-white/75
                          transition-colors duration-150 ease-out
-                         hover:bg-surface-secondary hover:text-text-primary"
+                         hover:bg-white/10 hover:text-white"
             >
               <LifeBuoy className="size-4" aria-hidden />
               Ügyfélszolgálat
@@ -153,10 +154,10 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
                 aria-current={aktivE(href) ? "page" : undefined}
                 className={`inline-flex h-10 items-center gap-2 rounded-md px-3
                             text-body-sm font-medium transition-colors duration-150
-                            ease-out hover:bg-surface-secondary ${
+                            ease-out hover:bg-white/10 hover:text-white ${
                               aktivE(href)
-                                ? "text-accent-primary"
-                                : "text-text-secondary"
+                                ? "text-white underline decoration-2 underline-offset-[10px]"
+                                : "text-white/75"
                             }`}
               >
                 <Icon className="size-4" aria-hidden />
@@ -167,8 +168,8 @@ export function AppNav({ valtozat }: { valtozat: Valtozat }) {
               <button
                 type="submit"
                 className="h-10 rounded-md px-3 text-body-sm font-medium
-                           text-text-secondary transition-colors duration-150
-                           ease-out hover:bg-surface-secondary hover:text-text-primary"
+                           text-white/75 transition-colors duration-150
+                           ease-out hover:bg-white/10 hover:text-white"
               >
                 Kilépés
               </button>
