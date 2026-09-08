@@ -1,11 +1,13 @@
 import { Bookmark } from "lucide-react";
-import { EmptyState, SectionTitle } from "@/components/ui/surfaces";
+import { EmptyState } from "@/components/ui/surfaces";
+import { MunkaltatoFej } from "@/components/ui/munkaltato-fej";
 import { ButtonLink } from "@/components/ui/button";
 
 export default function MentettOldal() {
   return (
     <div className="flex flex-col gap-8">
-      <SectionTitle
+      <MunkaltatoFej
+        hol="Mentett"
         cim="Mentett keresések"
         leiras="Ha elmentesz egy keresést, szólunk, amint új jelölt illeszkedik rá."
       />

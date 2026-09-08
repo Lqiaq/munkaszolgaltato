@@ -238,6 +238,37 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Variánsok:** `neutral` · `accent` · `success` · `warning` · `error`
 - Pill sugár, 13px/500, `--space-1`/`--space-3` padding
 
+### A munkáltatói felület sűrűsége *(elv)*
+- A **jelölti oldal böngészésre való**: levegős, kártyás, nagy érintőfelületek
+- A **munkáltatói oldal munkaeszköz**: valaki végigfut egy listán, dönt, és
+  továbbmegy. Ezért sűrűbb sorok, kevesebb kártya, több tabuláris szám
+- **Nem kártyák, hanem egyetlen keret osztott sorokkal.** Így a szem
+  függőlegesen tud haladni, és minden sor ugyanott kezdődik
+- Soronkénti `hover` háttérszín — ez jelzi, melyik soron áll a szem
+- ⚠️ **Nincs belépő animáció a listákon.** Egy szépen beúszó rangsor csak
+  késleltetné azt, amiért a munkáltató idejött
+
+### MunkaltatoFej
+- **Struktúra:** overline (hol vagyok) → H1 (mi ez a lap) → egy mondat →
+  opcionális jobb oldali jelvény vagy cselekvés
+- Minden munkáltatói lap ezzel indul — ettől lesz belőlük egy eszköz
+
+### Mérősor
+- Számok **egy vonalon**, elválasztó hajszálvonalakkal, fölötte-alatta kerettel
+- **Nem kártyák:** a szám nem külön tárgy, hanem a lap állapota egy pillantásra.
+  Kártyákban mindegyik egyforma súlyt kapna, és a szem nem tudná, hol kezdje
+- A címke **két sorba tördelve** érkezik, hogy a cellák magassága egyezzen —
+  enélkül a számok nem állnának egy vonalon
+- Keskeny képernyőn a szám kisebb: egy dátumérték 2rem-en két sorba törne
+- **Minden érték valódi adatból.** Kitalált szám nem kerül ide
+
+### Illeszkedés-jelző
+- **Szám + sáv együtt.** A „74%" pontos, de nem mondja meg, hogy ez sok vagy
+  kevés a lista többi eleméhez képest — a sáv egy pillantás alatt
+  összehasonlíthatóvá teszi a sorokat
+- A sáv **nem helyettesíti** a számot és az indoklást: a szín önmagában nem
+  hordozhat jelentést (WCAG), ezért mindhárom ott van
+
 ### Jelzőszámok *(a találati lista fölött)*
 - Vízszintes sorban álló kis dobozok: nagy szám + halkabb címke, egy sorban
 - **Nem nagy számlapok.** A DESIGN.md tiltja a számtömböt ott, ahol a szám nem

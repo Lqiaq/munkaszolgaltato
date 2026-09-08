@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   Briefcase,
-  Users,
   MapPin,
   Wallet,
   Clock,
@@ -10,12 +9,18 @@ import {
   Info,
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Card, EmptyState, SectionTitle } from "@/components/ui/surfaces";
+import { EmptyState } from "@/components/ui/surfaces";
+import { MunkaltatoFej, Merosor } from "@/components/ui/munkaltato-fej";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { munkaltatoPoziciok } from "@/lib/ajanlas";
 
 /**
  * A munkáltató pozíciói, jelentkezésszámmal.
+ *
+ * **Sűrű sorok, nem kártyák.** Innen egyetlen kérdésre kell választ kapni:
+ * *hol van jelentkezés, amivel foglalkozni kell?* A jelentkezésszám ezért a
+ * sor jobb szélén, nagyban áll, és a nulla halvány — így a szem magától
+ * megtalálja, ami dolgozik.
  *
  * Innen vezet az út a termék lényegéhez: egy pozícióra kattintva a
  * jelentkezők **rangsorolva** jelennek meg, indoklással.
@@ -24,110 +29,126 @@ export default async function PoziciokOldal() {
   const felhasznalo = (await belepettFelhasznalo())!;
   const sajat = await munkaltatoPoziciok(felhasznalo.id);
   const osszesJelentkezes = sajat.reduce((n, s) => n + s.jelentkezesSzam, 0);
+  const varakozik = sajat.filter((s) => s.jelentkezesSzam > 0).length;
 
   return (
     <div className="flex flex-col gap-8">
-      <SectionTitle
-        cim="Pozícióim"
-        leiras="A meghirdetett munkáid és a rájuk érkezett jelentkezések. A jelentkezőket rangsorolva mutatjuk, indoklással."
+      <MunkaltatoFej
+        hol="Pozícióim"
+        cim="Meghirdetett munkáid"
+        leiras="A jelentkezőket rangsorolva mutatjuk, indoklással. Nyisd meg azt a pozíciót, ahol van mit átnézni."
       />
 
       {sajat.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card>
-            <Briefcase className="size-5 text-accent-primary" aria-hidden />
-            <p className="mt-4 text-h1 font-semibold tabular-nums">
-              {sajat.length}
-            </p>
-            <p className="mt-1 text-body-sm text-text-secondary">
-              meghirdetett pozíció
-            </p>
-          </Card>
-          <Card>
-            <Users className="size-5 text-accent-primary" aria-hidden />
-            <p className="mt-4 text-h1 font-semibold tabular-nums">
-              {osszesJelentkezes}
-            </p>
-            <p className="mt-1 text-body-sm text-text-secondary">
-              beérkezett jelentkezés
-            </p>
-          </Card>
-        </div>
+        <Merosor
+          tetelek={[
+            {
+              ertek: String(sajat.length),
+              cimke: "meghirdetett",
+              alcimke: "pozíció",
+            },
+            {
+              ertek: String(osszesJelentkezes),
+              cimke: "beérkezett",
+              alcimke: "jelentkezés",
+            },
+            {
+              ertek: String(varakozik),
+              cimke: "pozíció vár",
+              alcimke: "átnézésre",
+            },
+          ]}
+        />
       )}
 
       {sajat.length === 0 ? (
         <EmptyState
           icon={Briefcase}
           cim="Még nincs meghirdetett pozíciód"
-          leiras="A pozíciók feladása az Ü4 ütemben készül el. Addig a mintapozíciókon lehet megnézni, hogyan működik a jelentkezők rangsorolása."
+          leiras="A pozíciók feladása még készül. Addig a mintapozíciókon lehet megnézni, hogyan működik a jelentkezők rangsorolása."
         >
           <ButtonLink href="/munkalehetosegek" variant="secondary">
             Mintapozíciók megtekintése
           </ButtonLink>
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="overflow-hidden rounded-lg border border-border-default">
           {sajat.map(({ pozicio: z, jelentkezesSzam }) => (
-            <li key={z.id}>
-              <Link href={`/munkaltato/poziciok/${z.id}`} className="block">
-                <Card interactive>
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex flex-col gap-3">
-                      <h2 className="text-h3 font-semibold">{z.pozicio}</h2>
-                      <dl className="flex flex-wrap gap-x-5 gap-y-2 text-body-sm text-text-secondary">
-                        <div className="inline-flex items-center gap-1.5">
-                          <MapPin className="size-4 shrink-0" aria-hidden />
-                          <dt className="sr-only">Helyszín</dt>
-                          <dd>
-                            {z.telepules ? `${z.telepules}, ` : ""}
-                            {z.megye}
-                          </dd>
-                        </div>
-                        {z.berMin !== null && (
-                          <div className="inline-flex items-center gap-1.5">
-                            <Wallet className="size-4 shrink-0" aria-hidden />
-                            <dt className="sr-only">Bér</dt>
-                            <dd className="font-medium text-text-primary tabular-nums">
-                              {z.berMin.toLocaleString("hu-HU")}
-                              {z.berMax
-                                ? ` – ${z.berMax.toLocaleString("hu-HU")}`
-                                : ""}{" "}
-                              Ft
-                            </dd>
-                          </div>
-                        )}
-                        {z.muszak && (
-                          <div className="inline-flex items-center gap-1.5">
-                            <Clock className="size-4 shrink-0" aria-hidden />
-                            <dt className="sr-only">Műszak</dt>
-                            <dd>{z.muszak}</dd>
-                          </div>
-                        )}
-                        {z.szallas && (
-                          <div className="inline-flex items-center gap-1.5">
-                            <Home className="size-4 shrink-0" aria-hidden />
-                            <dd>Szállás</dd>
-                          </div>
-                        )}
-                      </dl>
+            <li
+              key={z.id}
+              className="border-b border-border-subtle last:border-b-0"
+            >
+              <Link
+                href={`/munkaltato/poziciok/${z.id}`}
+                className="flex flex-col gap-4 bg-surface-primary p-5
+                           transition-colors duration-150 ease-out
+                           hover:bg-surface-sunken sm:flex-row sm:items-center sm:gap-6"
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <h2 className="text-h3 font-semibold">{z.pozicio}</h2>
+                  <dl className="flex flex-wrap gap-x-5 gap-y-1.5 text-body-sm text-text-secondary">
+                    <div className="inline-flex items-center gap-1.5">
+                      <MapPin className="size-4 shrink-0" aria-hidden />
+                      <dt className="sr-only">Helyszín</dt>
+                      <dd>
+                        {z.telepules ? `${z.telepules}, ` : ""}
+                        {z.megye}
+                      </dd>
                     </div>
+                    {z.berMin !== null && (
+                      <div className="inline-flex items-center gap-1.5">
+                        <Wallet className="size-4 shrink-0" aria-hidden />
+                        <dt className="sr-only">Bér</dt>
+                        <dd className="font-medium text-text-primary tabular-nums">
+                          {z.berMin.toLocaleString("hu-HU")}
+                          {z.berMax
+                            ? ` – ${z.berMax.toLocaleString("hu-HU")}`
+                            : ""}{" "}
+                          Ft
+                        </dd>
+                      </div>
+                    )}
+                    {z.muszak && (
+                      <div className="inline-flex items-center gap-1.5">
+                        <Clock className="size-4 shrink-0" aria-hidden />
+                        <dt className="sr-only">Műszak</dt>
+                        <dd>{z.muszak}</dd>
+                      </div>
+                    )}
+                    {z.szallas && (
+                      <div className="inline-flex items-center gap-1.5">
+                        <Home className="size-4 shrink-0" aria-hidden />
+                        <dd>Szállás</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
 
-                    <div className="flex flex-col items-start gap-1 sm:items-end">
-                      <span className="text-h2 font-semibold tabular-nums text-accent-primary">
-                        {jelentkezesSzam}
-                      </span>
-                      <span className="text-caption text-text-tertiary">
-                        {jelentkezesSzam === 1 ? "jelentkezés" : "jelentkezés"}
-                      </span>
-                      {jelentkezesSzam > 0 && (
-                        <span className="mt-1 inline-flex items-center gap-1 text-caption font-medium text-accent-primary">
-                          Rangsor megnyitása
-                          <MoveRight className="size-3.5" aria-hidden />
-                        </span>
-                      )}
-                    </div>
+                {/*
+                  A jelentkezésszám a sor horgonya. A nulla halvány marad: ott
+                  nincs teendő, és nem szabad ugyanakkora súllyal odavonzania a
+                  szemet, mint annak, ahol tizenöt jelentkezés vár.
+                */}
+                <div className="flex shrink-0 items-center justify-between gap-4 sm:w-44 sm:justify-end">
+                  <div className="flex flex-col sm:items-end">
+                    <span
+                      className={`text-h2 font-semibold leading-none tabular-nums ${
+                        jelentkezesSzam > 0
+                          ? "text-accent-primary"
+                          : "text-text-tertiary"
+                      }`}
+                    >
+                      {jelentkezesSzam}
+                    </span>
+                    <span className="mt-1 text-caption text-text-tertiary">
+                      jelentkezés
+                    </span>
                   </div>
-                </Card>
+                  <MoveRight
+                    className="size-5 shrink-0 text-text-tertiary"
+                    aria-hidden
+                  />
+                </div>
               </Link>
             </li>
           ))}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { MoveRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { MunkaltatoFej, Merosor } from "@/components/ui/munkaltato-fej";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
@@ -63,53 +64,43 @@ export default async function MunkaltatoAttekintes() {
 
   return (
     <div className="flex flex-col gap-10">
-      {/* ---------- Fejrész ---------- */}
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="text-caption font-semibold uppercase tracking-[0.12em] text-text-tertiary">
-            Áttekintés
-          </p>
-          <h1 className="text-h1 font-semibold tracking-tight">
-            {ceg?.cegnev ?? "Munkáltatói fiók"}
-          </h1>
-          <p className="max-w-[62ch] text-body-sm text-text-secondary">
-            Nem önéletrajzokat nézel át, hanem sorrendet: a jelentkezéseket
-            rangsorolva és indoklással kapod meg.
-          </p>
-        </div>
+      <MunkaltatoFej
+        hol="Áttekintés"
+        cim={ceg?.cegnev ?? "Munkáltatói fiók"}
+        leiras="Nem önéletrajzokat nézel át, hanem sorrendet: a jelentkezéseket rangsorolva és indoklással kapod meg."
+        jobbra={
+          <span
+            className="inline-flex items-center rounded-md border border-border-default
+                       px-3 py-1.5 text-caption font-medium uppercase
+                       tracking-[0.08em] text-text-secondary"
+          >
+            Aktív fiók
+          </span>
+        }
+      />
 
-        <span
-          className="inline-flex items-center rounded-md border border-border-default
-                     px-3 py-1.5 text-caption font-medium uppercase
-                     tracking-[0.08em] text-text-secondary"
-        >
-          Aktív fiók
-        </span>
-      </header>
-
-      {/* ---------- Mérősor ---------- */}
-      <dl
-        className="grid grid-cols-2 gap-y-6 border-y border-border-default py-6
-                   sm:grid-cols-4"
-      >
-        <Mero
-          ertek={String(elerheto.length)}
-          cimke="elérhető jelölt"
-          alcimke="az adatbázisban"
-          elso
-        />
-        <Mero
-          ertek={String(jelentkezesSzam)}
-          cimke="beérkezett"
-          alcimke="jelentkezés"
-        />
-        <Mero ertek={String(sajat.length)} cimke="nyitott" alcimke="pozíció" />
-        <Mero
-          ertek={elso ? new Date(elso.mikor).toLocaleDateString("hu-HU") : "—"}
-          cimke="első rangsor"
-          alcimke="elkészülte"
-        />
-      </dl>
+      <Merosor
+        tetelek={[
+          {
+            ertek: String(elerheto.length),
+            cimke: "elérhető jelölt",
+            alcimke: "az adatbázisban",
+          },
+          {
+            ertek: String(jelentkezesSzam),
+            cimke: "beérkezett",
+            alcimke: "jelentkezés",
+          },
+          { ertek: String(sajat.length), cimke: "nyitott", alcimke: "pozíció" },
+          {
+            ertek: elso
+              ? new Date(elso.mikor).toLocaleDateString("hu-HU")
+              : "—",
+            cimke: "első rangsor",
+            alcimke: "elkészülte",
+          },
+        ]}
+      />
 
       {/* ---------- A három lépés ---------- */}
       <ol className="grid gap-px overflow-hidden rounded-lg border border-border-default bg-border-subtle md:grid-cols-3">
@@ -145,47 +136,6 @@ export default async function MunkaltatoAttekintes() {
           Jelöltek keresése
         </ButtonLink>
       </div>
-    </div>
-  );
-}
-
-/**
- * Egy mérőszám a fejléc alatti sorban.
- *
- * A címke két sorba tördelve érkezik, mert a mérősor akkor olvasható, ha a
- * számok egy vonalon állnak — ehhez a címkék magasságának is egyeznie kell.
- */
-function Mero({
-  ertek,
-  cimke,
-  alcimke,
-  elso = false,
-}: {
-  ertek: string;
-  cimke: string;
-  alcimke: string;
-  /**
-   * Az első cellának nincs bal oldali vonala és térköze — a lap széléhez igazodik.
-   *
-   * A vonal közvetlenül a cellán ül, nem `divide-x`-szel: az csak a színt adta
-   * meg, a vastagságot nem, és a vonalak láthatatlanok maradtak.
-   */
-  elso?: boolean;
-}) {
-  return (
-    <div
-      className={`flex flex-col gap-1 ${
-        elso ? "sm:pr-6" : "sm:border-l sm:border-border-default sm:px-6"
-      }`}
-    >
-      <dd className="text-[2rem] font-semibold leading-none tabular-nums text-text-primary">
-        {ertek}
-      </dd>
-      <dt className="text-body-sm leading-snug text-text-secondary">
-        {cimke}
-        <br />
-        {alcimke}
-      </dt>
     </div>
   );
 }

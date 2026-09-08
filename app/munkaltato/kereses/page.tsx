@@ -1,7 +1,8 @@
 import { and, eq, gte, lte, isNotNull, like, or, type SQL } from "drizzle-orm";
 import Link from "next/link";
 import { SearchX, MapPin, Wallet, Route, Clock, MoveRight } from "lucide-react";
-import { Badge, Card, EmptyState, SectionTitle } from "@/components/ui/surfaces";
+import { Badge, Card, EmptyState } from "@/components/ui/surfaces";
+import { MunkaltatoFej } from "@/components/ui/munkaltato-fej";
 import { db } from "@/lib/db";
 import { jeloltProfilok } from "@/lib/schema";
 import { Szurok } from "./szurok";
@@ -73,7 +74,8 @@ export default async function KeresesOldal({
 
   return (
     <div className="flex flex-col gap-8">
-      <SectionTitle
+      <MunkaltatoFej
+        hol="Keresés"
         cim="Jelöltek keresése"
         leiras="A jelentkezéseken túl magad is kereshetsz. Az elérhetőséget csak akkor látod, ha a jelölt megerősíti."
       />
