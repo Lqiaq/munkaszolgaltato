@@ -95,23 +95,89 @@ export function Merosor({
  *
  * A sáv **nem helyettesíti** a számot és az indoklást: a szín önmagában nem
  * hordoz jelentést (WCAG), ezért mindhárom ott van.
+ *
+ * A `keses` a betöltéskori kinövés sorbeli késleltetése — a mozgás
+ * indoklása az `app/globals.css`-ben, a `.illeszkedes-sav` szabálynál.
  */
-export function IlleszkedesJelzo({ pontszam }: { pontszam: number }) {
+export function IlleszkedesJelzo({
+  pontszam,
+  keses = 0,
+}: {
+  pontszam: number;
+  /** Hányadik sor a listában — ebből lesz a lépcsőzés. */
+  keses?: number;
+}) {
   return (
     <div className="flex w-full flex-col items-start gap-1.5 sm:w-28 sm:items-end">
       <span className="text-caption text-text-tertiary">Illeszkedés</span>
       <span className="text-h2 font-semibold leading-none tabular-nums text-accent-primary">
         {pontszam}%
       </span>
-      <span
-        aria-hidden
-        className="h-1 w-full overflow-hidden rounded-pill bg-surface-secondary"
-      >
-        <span
-          className="block h-full rounded-pill bg-accent-primary"
-          style={{ width: `${Math.max(2, pontszam)}%` }}
-        />
-      </span>
+      <Sav ertek={pontszam} keses={keses} />
     </div>
+  );
+}
+
+/**
+ * A sáv maga. Teljes szélességű pálya, benne a kitöltés `scaleX`-szel —
+ * így a mozgás a GPU-n fut, és nem tördeli újra az elrendezést.
+ */
+export function Sav({
+  ertek,
+  keses = 0,
+  szin = "bg-accent-primary",
+}: {
+  /** 0–100 */
+  ertek: number;
+  keses?: number;
+  szin?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className="block h-1 w-full overflow-hidden rounded-pill bg-surface-secondary"
+    >
+      <span
+        className={`illeszkedes-sav block h-full w-full rounded-pill ${szin}`}
+        style={
+          {
+            "--ertek": Math.max(0.02, ertek / 100),
+            "--keses": `${keses * 45}ms`,
+          } as React.CSSProperties
+        }
+      />
+    </span>
+  );
+}
+
+/**
+ * Illeszkedés-megoszlás — hány jelentkezés esik az egyes sávokba.
+ *
+ * **Ez teszi láthatóvá, hogy a rangsorolás dolgozik.** A puszta „16
+ * jelentkezés" nem mond semmit arról, hogy van-e köztük használható; a
+ * megoszlásból egy pillantás alatt látszik, hány emberrel érdemes kezdeni.
+ *
+ * A sávok mellett mindig ott a **szám és a szöveges címke** — a szín önmagában
+ * nem hordozhat jelentést.
+ */
+export function Megoszlas({
+  sorok,
+}: {
+  sorok: { cimke: string; darab: number; arany: number; szin: string }[];
+}) {
+  return (
+    <dl className="flex flex-col gap-4">
+      {sorok.map(({ cimke, darab, arany, szin }, i) => (
+        <div key={cimke} className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-body-sm text-text-secondary">{cimke}</dt>
+            <dd className="text-body-sm font-semibold tabular-nums text-text-primary">
+              {darab}
+            </dd>
+          </div>
+          <Sav ertek={arany} keses={i} szin={szin} />
+        </div>
+      ))}
+    </dl>
   );
 }

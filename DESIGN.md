@@ -269,6 +269,15 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - A sáv **nem helyettesíti** a számot és az indoklást: a szín önmagában nem
   hordozhat jelentést (WCAG), ezért mindhárom ott van
 
+### Illeszkedés-megoszlás
+- Három sáv: **70% fölött · 40–69% · 40% alatt**, mindegyik mellett a darabszám
+- **Ez teszi láthatóvá, hogy a rangsorolás dolgozik.** A puszta „16 jelentkezés"
+  nem mondja meg, van-e köztük használható
+- A sávok mellett **mindig ott a szám és a szöveges címke** — a szín önmagában
+  nem hordozhat jelentést (WCAG)
+- Az arány a **legnépesebb sávhoz** viszonyul, nem a 100%-hoz: így a legkisebb
+  érték is látszik
+
 ### Jelzőszámok *(a találati lista fölött)*
 - Vízszintes sorban álló kis dobozok: nagy szám + halkabb címke, egy sorban
 - **Nem nagy számlapok.** A DESIGN.md tiltja a számtömböt ott, ahol a szám nem
@@ -487,6 +496,12 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   `transform`-alapú megoldás, ami ne torzítaná a szöveget (a `scaleY` széthúzza
   a betűket). A kivétel szűk: kis elem, nem görgetés közben fut, és a szem
   amúgy is a tartalom `transform`-ját követi, nem a keretét.
+- **Az illeszkedés-sávok betöltéskor a saját értékükre nőnek ki** (520ms,
+  soronként 45ms lépcsővel). Ez megfelel a slop-tilalomnak, mert **információt
+  hordoz**: statikus sávsorban a szem leolvassa a számokat, kinövő sávoknál
+  viszont *látja*, mennyivel jobb az első a másodiknál — és pont ezért fizet a
+  munkáltató. `scaleX`, tehát nem tördel újra semmit.
+  **Lapkonként egyetlen elem mozoghat**, ez az.
 - `prefers-reduced-motion: reduce` → minden nem-esszenciális animáció kikapcsol.
 
 ---

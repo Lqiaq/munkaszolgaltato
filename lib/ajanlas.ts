@@ -234,6 +234,37 @@ export async function sajatJelentkezesek(jeloltId: string) {
     .all();
 }
 
+/**
+ * Egy munkáltató **összes** jelentkezése, pontozva, egyetlen lekérdezésből.
+ *
+ * A `jelentkezokRangsorolva` egy pozícióra dolgozik. Az áttekintőnek viszont a
+ * teljes kép kell — melyik a legjobb jelölt *bárhol*, és hogyan oszlanak meg a
+ * pontszámok. Pozíciónként külön lekérdezni ezt N+1 lenne.
+ */
+export async function munkaltatoJelentkezesei(munkaltatoId: string) {
+  const sorok = await db
+    .select({
+      jelentkezes: jelentkezesek,
+      pozicio: poziciok,
+      profil: jeloltProfilok,
+    })
+    .from(jelentkezesek)
+    .innerJoin(poziciok, eq(poziciok.id, jelentkezesek.pozicioId))
+    .leftJoin(jeloltProfilok, eq(jeloltProfilok.userId, jelentkezesek.jeloltId))
+    .where(eq(poziciok.munkaltatoId, munkaltatoId))
+    .all();
+
+  return sorok
+    .map(({ jelentkezes, pozicio, profil }) => {
+      if (!profil) {
+        return { jelentkezes, pozicio, profil: undefined, pontszam: 0 };
+      }
+      const { pontszam } = ertekel(profil, pozicio);
+      return { jelentkezes, pozicio, profil, pontszam };
+    })
+    .sort((a, b) => b.pontszam - a.pontszam);
+}
+
 /** Egy munkáltató pozíciói, jelentkezésszámmal. */
 export async function munkaltatoPoziciok(munkaltatoId: string) {
   const sajat = await db

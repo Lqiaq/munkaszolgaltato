@@ -864,3 +864,50 @@ body {
       rgba(9, 26, 43, 0.92) 100%
     );
 }
+
+/* ========================================================================== */
+/*  Illeszkedés-sáv — a rangsor egyetlen mozgása                              */
+/* ========================================================================== */
+
+/*
+ * A sáv a saját értékére nő ki, betöltéskor.
+ *
+ * ## Miért nem díszítés
+ *
+ * A `DESIGN.md` tiltja azt a mozgást, ami nem jelez semmit. Ez jelez: a
+ * rangsor **különbségeit** teszi érzékelhetővé. Egy statikus sávsorban a szem
+ * leolvassa a számokat; a kinövő sávokban viszont **látja**, hogy az első
+ * jelölt mennyivel jobb a másodiknál — és pont ez az, amiért a munkáltató
+ * fizet.
+ *
+ * Ez a rendszer **második dokumentált mozgáskivétele** a [[Lenyíló]] után.
+ * Egyetlen elem mozog a lapon, ahogy a szabály előírja.
+ *
+ * ## Miért `scaleX`, és nem `width`
+ *
+ * A szélesség animálása minden képkockán újratördelést kér. A `transform` a
+ * GPU-n fut, és nem érinti az elrendezést — a lap közben használható marad.
+ *
+ * A késleltetés a `--keses` egyéni tulajdonságból jön: soronként 45 ms, hogy a
+ * sorrend fentről lefelé olvasódjon ki.
+ */
+.illeszkedes-sav {
+  transform: scaleX(var(--ertek, 1));
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .illeszkedes-sav {
+    animation: sav-kinő 520ms var(--ease-emphasis) both;
+    animation-delay: var(--keses, 0ms);
+  }
+}
+
+@keyframes sav-kinő {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--ertek, 1));
+  }
+}
