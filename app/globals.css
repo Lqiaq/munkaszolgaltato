@@ -1010,3 +1010,42 @@ body {
       rgba(9, 26, 43, 0.9);
   }
 }
+
+/* ========================================================================== */
+/*  Munkáltatói lap háttere — a műhelyfotó kifakítva, az egész lap mögött     */
+/* ========================================================================== */
+
+/*
+ * Ugyanaz a műhelyfotó áll az **egész áttekintő mögött**, kifehérítve — a
+ * sötét hero és a fehér kártyák egy közös alapon ülnek.
+ *
+ * ## Miért közvetlenül az elemen, és nem `::before`-ban
+ *
+ * A negatív z-indexű pszeudoelem a `body` fehér háttere MÖGÉ kerül, és
+ * nyomtalanul eltűnik — ebbe már kétszer belefutottunk (lásd a HeroHatter
+ * megjegyzését). Itt nincs rá szükség: két háttérréteg az elemen, a fehér
+ * fátyol fölül, a fotó alul. A tartalom magától fölötte marad.
+ *
+ * ## A mérték
+ *
+ * A fátyol 88%-ról indul és 62%-ig teljesen fehérré válik. A fotó tehát a lap
+ * tetején sejlik át, lefelé elfogy. A legsötétebb pont is 0,85 fölötti
+ * fényességű marad, tehát a tintafekete törzsszöveg kontrasztja 12:1 fölött
+ * van — a 7:1-es szabály meg sem érzi.
+ *
+ * ⚠️ A `background` érték belsejébe **nem szabad megjegyzést tenni**: a build
+ * szétvágja tőle a rétegsort.
+ */
+.munkaltato-lap {
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.94) 34%,
+      rgba(255, 255, 255, 1) 62%
+    ),
+    url("/hero-muhely.webp");
+  background-repeat: no-repeat, no-repeat;
+  background-position: center top, 60% 18%;
+  background-size: cover, cover;
+}

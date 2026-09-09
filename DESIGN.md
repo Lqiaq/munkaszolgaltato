@@ -283,6 +283,16 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   a réteg a `body` fehér háttere MÖGÉ kerül, és a kép egyszerűen eltűnik —
   ugyanez a csapda a [[HeroHatter]]-nél is
 
+### Fakított laphátter *(`.munkaltato-lap`)*
+- Ugyanaz a műhelyfotó az **egész áttekintő mögött**, kifehérítve — a sötét
+  hero és a fehér kártyák egy közös alapon ülnek
+- **Két háttérréteg magán az elemen**, nem `::before`-ban: a negatív z-indexű
+  pszeudoelem a `body` fehér háttere mögé kerülne és eltűnne. Ebbe már kétszer
+  belefutottunk
+- A fátyol 88%-ról indul és 62%-ig teljesen fehérré válik: a fotó a lap tetején
+  sejlik át, lefelé elfogy. A legsötétebb pont is 0,85 fölötti fényességű,
+  tehát a törzsszöveg kontrasztja 12:1 fölött marad
+
 ### Munkáltatói hero *(⚠️ szabályszegés, tudatosan)*
 - Sötét kártya (`--accent-deep`) **duotónus műhelyfotóval**, benne a fejrész és
   a mérősor, fehéren

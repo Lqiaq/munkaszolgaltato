@@ -80,7 +80,10 @@ export default async function MunkaltatoAttekintes() {
   ];
 
   return (
-    <div className="flex flex-col gap-10">
+    /* A műhelyfotó kifakítva az EGÉSZ lap mögött — a sötét hero és a fehér
+       kártyák így egy közös alapon ülnek. Indoklás: app/globals.css,
+       `.munkaltato-lap`. */
+    <div className="munkaltato-lap flex flex-col gap-10">
       {/* ---------- Hero ---------- */}
       <section className="munkaltato-hero rounded-lg">
         <Image
@@ -162,7 +165,6 @@ export default async function MunkaltatoAttekintes() {
         </div>
       </section>
 
-      <div className="flex flex-col gap-10">
       {/* ---------- A termék maga: kik a legjobbak most ---------- */}
       {legjobbak.length > 0 && (
         <section className="grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
@@ -280,7 +282,6 @@ export default async function MunkaltatoAttekintes() {
         <ButtonLink href="/munkaltato/kereses" size="lg" variant="secondary">
           Jelöltek keresése
         </ButtonLink>
-      </div>
       </div>
     </div>
   );
