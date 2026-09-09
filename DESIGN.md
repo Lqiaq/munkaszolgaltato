@@ -291,31 +291,23 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   belépéskor lát, és **ő az, aki fizet**. Fehér lapon néhány szám és három
   szövegdoboz nem mondja meg, hogy ez komoly eszköz. A jelölti oldalnak van
   hero-fotója; a munkáltatóinak nem volt semmi
-- **A fátyol ablakot nyit** ott, ahol nincs szöveg (jobb oldali sáv, az
-  állapotjelvény alatt, a mérősor fölött): ott 35%, mindenhol máshol 93%. Így
-  a fotó látszik, a kontraszt mégis sértetlen
-- ⚠️ **`sm` alatt az ablak bezárul.** Keskeny képernyőn a hero minden pontján
-  szöveg van — ott egyenletes a fátyol, és a fotó halvány textúra marad
+- **A fotó a teljes heron látszik.** A fátyol balról jobbra vékonyodik
+  (93% → 74%): a cím és a mondat a bal oldali, erősebb sávban ül, a műhely
+  viszont végig ott van. Vágni szabad — a kép `object-cover`
+- **Alsó sötétítés a mérősor alá** (+68%): ha ott világos képrészlet esne a
+  számok mögé, a fehér szöveg 3,5:1-re esne. Így a legvilágosabb képpont
+  fölött is 7:1 fölött marad
+- ⚠️ **`sm` alatt egyenletes 90%.** Keskeny képernyőn a hero minden pontján
+  szöveg van, ott nincs hova vékonyítani
 
-### Illeszkedés-megoszlás *(waffle-rács)*
-- **Egy pont = egy jelentkezés**, sávok szerint színezve, mellette jelmagyarázat
-  a pontos darabszámokkal
-- **Miért nem tortadiagram:** a kördiagram szeletei kizárólag színnel
-  különböznek, ezért színtévesztőknek használhatatlanok. A waffle-rácsban
-  minden pont **megszámolható egység** — a mennyiség akkor is leolvasható, ha a
-  színeket nem lehet megkülönböztetni
-- `role="img"` egyetlen összefoglaló címkével: felolvasóval húsz pontot
-  végighallgatni értelmetlen lenne
-- A pontok betöltéskor egyenként érkeznek, 25 ms-onként
-
-### Régi: Illeszkedés-megoszlás sávokkal
-- Három sáv: **70% fölött · 40–69% · 40% alatt**, mindegyik mellett a darabszám
-- **Ez teszi láthatóvá, hogy a rangsorolás dolgozik.** A puszta „16 jelentkezés"
-  nem mondja meg, van-e köztük használható
-- A sávok mellett **mindig ott a szám és a szöveges címke** — a szín önmagában
-  nem hordozhat jelentést (WCAG)
-- Az arány a **legnépesebb sávhoz** viszonyul, nem a 100%-hoz: így a legkisebb
-  érték is látszik
+### Illeszkedés-megoszlás
+- Három sor: **70% fölött · 40–69% · 40% alatt**, mindegyiknél a darabszám és
+  egy vonal
+- **Egyetlen színnel.** Volt egy többszínű pontrács (waffle) változat — kikerült:
+  a színkód nem adott hozzá információt, csak zajt. A sorrend maga hordozza a
+  jelentést, felülről lefelé csökkenő illeszkedéssel
+- A vonal hossza a **legnépesebb sávhoz** viszonyul, nem a 100%-hoz: így a
+  legkisebb érték is látszik
 
 ### Jelzőszámok *(a találati lista fölött)*
 - Vízszintes sorban álló kis dobozok: nagy szám + halkabb címke, egy sorban
@@ -547,12 +539,9 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   hordoz**: statikus sávsorban a szem leolvassa a számokat, kinövő sávoknál
   viszont *látja*, mennyivel jobb az első a másodiknál — és pont ezért fizet a
   munkáltató. `scaleX`, tehát nem tördel újra semmit.
-  A waffle-rács pontjai ugyanígy: egyenként érkeznek, és a **mennyiséget**
-  teszik érzékelhetővé — a szem megszámolja őket, ahogy leesnek.
 - **A szabály nem „egy animáció laponként", hanem „minden animáció kódoljon
-  adatot".** A munkáltatói áttekintőn két animált elem van, mert két adatot
-  mutatnak: a sávok a különbséget, a pontok a mennyiséget. Díszítő mozgás
-  továbbra sem kerülhet a felületre.
+  adatot".** A munkáltatói áttekintőn a sávok a rangsor különbségeit és a
+  megoszlás arányait mutatják. Díszítő mozgás nem kerülhet a felületre.
 - `prefers-reduced-motion: reduce` → minden nem-esszenciális animáció kikapcsol.
 
 ---

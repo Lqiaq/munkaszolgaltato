@@ -151,64 +151,36 @@ export function Sav({
 }
 
 /**
- * Illeszkedés-megoszlás **waffle-rácsként**: egy pont = egy jelentkezés.
+ * Illeszkedés-megoszlás.
  *
- * ## Miért nem tortadiagram
+ * Három sáv, mindegyiknél a darabszám és egy vonal. **Egyetlen színnel** —
+ * a többszínű változat (kék/türkiz/szürke pontrács) kikerült: a színkód itt
+ * nem adott hozzá információt, csak zajt. A sorrend maga hordozza a
+ * jelentést, felülről lefelé csökkenő illeszkedéssel.
  *
- * A kördiagram szeletei kizárólag színnel különböznek, ezért színtévesztőknek
- * használhatatlanok — a `ui-ux-pro-max` adatvizualizációs szabálya kifejezetten
- * ellenjavallja akadálymentességi környezetben.
- *
- * A waffle-rácsban minden pont egy **megszámolható egység**. A mennyiség akkor
- * is leolvasható, ha a színeket nem lehet megkülönböztetni — és mellette ott a
- * jelmagyarázat a pontos darabszámokkal.
- *
- * A rács `role="img"` egyetlen összefoglaló címkével: felolvasóval
- * huszonhárom pontot végighallgatni értelmetlen lenne.
+ * A vonal hossza a **legnépesebb sávhoz** viszonyul, nem a 100%-hoz: így a
+ * legkisebb érték is látszik.
  */
 export function Megoszlas({
   sorok,
 }: {
-  sorok: { cimke: string; darab: number; szin: string }[];
+  sorok: { cimke: string; darab: number }[];
 }) {
-  const osszes = sorok.reduce((n, s) => n + s.darab, 0);
-  // Egy lapos tömb: minden jelentkezésnek egy pont, sávonként csoportosítva.
-  const pontok = sorok.flatMap((s) =>
-    Array.from({ length: s.darab }, () => s.szin)
-  );
+  const legtobb = Math.max(1, ...sorok.map((s) => s.darab));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div
-        role="img"
-        aria-label={`${osszes} jelentkezés megoszlása: ${sorok
-          .map((s) => `${s.cimke} ${s.darab}`)
-          .join(", ")}`}
-        className="grid grid-cols-8 gap-1.5"
-      >
-        {pontok.map((szin, i) => (
-          <span
-            key={i}
-            className={`waffle-pont aspect-square rounded-[3px] ${szin}`}
-            style={{ "--keses": `${i * 25}ms` } as React.CSSProperties}
-          />
-        ))}
-      </div>
-
-      <dl className="flex flex-col gap-2">
-        {sorok.map(({ cimke, darab, szin }) => (
-          <div key={cimke} className="flex items-center gap-2.5">
-            <span
-              aria-hidden
-              className={`size-2.5 shrink-0 rounded-[3px] ${szin}`}
-            />
-            <dt className="flex-1 text-caption text-text-secondary">{cimke}</dt>
-            <dd className="text-caption font-semibold tabular-nums text-text-primary">
+    <dl className="flex flex-col gap-5">
+      {sorok.map(({ cimke, darab }, i) => (
+        <div key={cimke} className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-body-sm text-text-secondary">{cimke}</dt>
+            <dd className="text-h3 font-semibold leading-none tabular-nums text-text-primary">
               {darab}
             </dd>
           </div>
-        ))}
-      </dl>
-    </div>
+          <Sav ertek={(darab / legtobb) * 100} keses={i} />
+        </div>
+      ))}
+    </dl>
   );
 }

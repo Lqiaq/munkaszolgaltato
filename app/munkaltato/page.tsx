@@ -71,18 +71,12 @@ export default async function MunkaltatoAttekintes() {
     {
       cimke: "70% fölött illeszkedik",
       darab: osszes.filter((j) => j.pontszam >= 70).length,
-      szin: "bg-accent-primary",
     },
     {
       cimke: "40–69% között",
       darab: osszes.filter((j) => j.pontszam >= 40 && j.pontszam < 70).length,
-      szin: "bg-accent-turquoise",
     },
-    {
-      cimke: "40% alatt",
-      darab: osszes.filter((j) => j.pontszam < 40).length,
-      szin: "bg-border-strong",
-    },
+    { cimke: "40% alatt", darab: osszes.filter((j) => j.pontszam < 40).length },
   ];
 
   return (
@@ -168,10 +162,7 @@ export default async function MunkaltatoAttekintes() {
         </div>
       </section>
 
-      {/* A hero alatti rész ugyanazt a fotót kapja háttérnek, kifakítva —
-          így a lap nem esik szét egy sötét fejre és egy fehér törzsre.
-          Az indoklás az app/globals.css-ben, a `.munkaltato-lap` szabálynál. */}
-      <div className="munkaltato-lap flex flex-col gap-10">
+      <div className="flex flex-col gap-10">
       {/* ---------- A termék maga: kik a legjobbak most ---------- */}
       {legjobbak.length > 0 && (
         <section className="grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
@@ -242,7 +233,7 @@ export default async function MunkaltatoAttekintes() {
                 Illeszkedés megoszlása
               </h2>
               <p className="text-caption text-text-secondary">
-                Egy pont egy jelentkezés
+                {osszes.length} jelentkezés, {sajat.length} pozícióra
               </p>
             </div>
 

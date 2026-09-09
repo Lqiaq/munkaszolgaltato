@@ -960,139 +960,56 @@ body {
 }
 
 /*
- * Sötétítés + egy türkiz fényfolt jobbra fent. A fényfolt nem dísz: a lap
- * jobb felső sarkában áll az állapotjelvény, és ez emeli ki a sarkot.
+ * Sötétítés — a fotó a **teljes hero felületén** látszik.
+ *
+ * Korábban a fátyol csak egy kis ablakot nyitott jobbra; a kép szinte eltűnt.
+ * Most egyenletesen 78%, és csak ott erősödik 92%-ra, ahol a szöveg fut: a
+ * bal oldali sávban. Így a műhely végig ott van, a cím és a mondat viszont
+ * ugyanúgy olvasható marad.
+ *
+ * A türkiz fényfolt jobbra fent megmarad — az állapotjelvény sarkát emeli ki.
  */
 .munkaltato-hero::after {
   z-index: 2;
   background:
-    /* Türkiz fényfolt jobbra fent — az állapotjelvény sarkát emeli ki. */
     radial-gradient(
       70% 90% at 92% 0%,
-      color-mix(in srgb, var(--color-accent-turquoise) 30%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent-turquoise) 26%, transparent) 0%,
       transparent 62%
     ),
     /*
-     * Sötétítő fátyol egyetlen radiális átmenetként, **ablakkal**.
-     *
-     * Ha egyenletes lenne, a fotóból semmi nem látszana. Ha végig halvány
-     * lenne, a fehér szöveg olvashatatlanná válna. Ezért a fátyol ott nyílik
-     * ki (35%-ra), ahol nincs szöveg: a jobb oldali sávban, az állapotjelvény
-     * alatt és a mérősor fölött. Mindenhol máshol 93% — ott marad a kontraszt.
+     * Alsó sötétítés a mérősor alá. A vízszintes fátyol jobbra 74%-ig
+     * vékonyodik; ha ott épp világos képrészlet esik a számok mögé, a fehér
+     * szöveg kontrasztja 3,5:1-re esne. Ezzel a réteggel a lap alsó
+     * harmadában a fedés 92% körül van — a legvilágosabb képpont fölött is
+     * 7:1 fölött marad.
      */
-    rgba(9, 26, 43, 0.93);
+    linear-gradient(
+      to bottom,
+      transparent 42%,
+      rgba(9, 26, 43, 0.68) 100%
+    ),
+    linear-gradient(
+      100deg,
+      rgba(9, 26, 43, 0.93) 0%,
+      rgba(9, 26, 43, 0.9) 34%,
+      rgba(9, 26, 43, 0.78) 62%,
+      rgba(9, 26, 43, 0.74) 100%
+    );
 }
 
 /*
- * Az ablak **csak `sm` fölött** nyílik ki.
- *
- * Keskeny képernyőn a hero minden pontján szöveg van — a mérősor kétszer
- * kettes rácsba tördelődik, és a jobb oldali cellák pont oda esnének, ahol az
- * ablak lenne. Ott tehát egyenletes marad a fátyol: a fotó halvány textúraként
- * látszik, a kontraszt viszont sértetlen.
+ * Keskeny képernyőn a hero minden pontján szöveg van (a mérősor két oszlopba
+ * tördelődik), ezért ott egyenletesen erősebb a fátyol.
  */
-@media (min-width: 640px) {
+@media (max-width: 639px) {
   .munkaltato-hero::after {
     background:
       radial-gradient(
         70% 90% at 92% 0%,
-        color-mix(in srgb, var(--color-accent-turquoise) 30%, transparent) 0%,
+        color-mix(in srgb, var(--color-accent-turquoise) 26%, transparent) 0%,
         transparent 62%
       ),
-      radial-gradient(
-        36% 34% at 88% 46%,
-        rgba(9, 26, 43, 0.35) 0%,
-        rgba(9, 26, 43, 0.93) 72%
-      );
+      rgba(9, 26, 43, 0.9);
   }
-}
-
-/* ========================================================================== */
-/*  Waffle-rács — egy pont, egy jelentkezés                                   */
-/* ========================================================================== */
-
-/*
- * Miért nem tortadiagram: a kördiagram szeletei **kizárólag színnel**
- * különböznek, ezért színtévesztőknek használhatatlan. A waffle-rácsban minden
- * pont egy megszámolható egység — a mennyiség akkor is leolvasható, ha a
- * színeket nem lehet megkülönböztetni.
- *
- * A pontok betöltéskor beugranak, egyenként 25 ms-mal eltolva. Ez ugyanaz a
- * gondolat, mint az illeszkedés-sávoknál: a **mennyiség** válik érzékelhetővé
- * — a szem megszámolja, ahogy leesnek.
- */
-.waffle-pont {
-  transform: scale(1);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .waffle-pont {
-    animation: pont-erkezik 260ms var(--ease-emphasis) both;
-    animation-delay: var(--keses, 0ms);
-  }
-}
-
-@keyframes pont-erkezik {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* ========================================================================== */
-/*  Munkáltatói lap háttere — a hero fotója, kifakítva                        */
-/* ========================================================================== */
-
-/*
- * A hero alatti tartalom mögé ugyanaz a műhelyfotó kerül, **nagyon halványan**.
- *
- * Miért: a hero után a lap újra nyers fehérbe váltott, és a kettő úgy hatott,
- * mintha két külön oldal lenne. Ez a réteg összeköti őket — ugyanaz a kép fut
- * tovább, csak kifakítva.
- *
- * **Mérték:** szürkeárnyalat, 13% fedés. Fehér alapon ez legfeljebb 0,87
- * fényességű pontokat ad, tehát a tintafekete törzsszöveg kontrasztja 12:1
- * fölött marad — a 7:1-es szabály meg sem érzi.
- *
- * A maszk lefelé elhalványítja: a lap alsó fele tiszta fehér, hogy a
- * hosszabb szövegblokkok teljesen nyugodt alapon üljenek.
- *
- * `-1` z-index és `isolation`, hogy a réteg a tartalom alatt maradjon, de ne
- * lógjon ki a lapból.
- */
-.munkaltato-lap {
-  position: relative;
-  isolation: isolate;
-}
-
-.munkaltato-lap::before {
-  content: "";
-  position: absolute;
-  top: -2rem;
-  right: 0;
-  left: 0;
-  z-index: -1;
-  height: 34rem;
-  pointer-events: none;
-  background-image: url("/hero-muhely.webp");
-  background-position: 60% 30%;
-  background-size: cover;
-  filter: grayscale(1);
-  opacity: 0.13;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    rgba(0, 0, 0, 0.55) 45%,
-    transparent 88%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    rgba(0, 0, 0, 0.55) 45%,
-    transparent 88%
-  );
 }
