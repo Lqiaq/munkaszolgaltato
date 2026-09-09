@@ -40,7 +40,10 @@ export async function PublicHeader() {
   }
 
   return (
-    <header className="melykek-sav">
+    /* `sticky`: a fejléc görgetés közben is a helyén marad. Belépve az AppNav
+       eddig is ilyen volt — kilépve viszont elgörgött, és a két állapot
+       máshogy viselkedett. */
+    <header className="melykek-sav sticky top-0 z-20 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-3 px-4 md:px-6">
         <Link
           href="/"

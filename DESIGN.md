@@ -493,6 +493,9 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - **Három helyen:** a **lábléc**, a **fejlécsáv** (`.melykek-sav`) és a
   **munkáltatói hero**. A fejléc és a lábléc közrefogja a fehér tartalmat,
   mint egy keret
+- **A fejléc görgetés közben a helyén marad** (`sticky top-0 z-20`), belépve és
+  kilépve egyaránt. Korábban csak az `AppNav` volt ragadós, a publikus fejléc
+  elgörgött — a két állapot máshogy viselkedett
 - ⚠️ **A fejléc kilépve is mélykék.** A publikus oldalak és a belépett felület
   ugyanazt a sávot kapják — a látogató nem vált „másik termékre" a belépéssel.
   A sötét sávon az elsődleges gomb **fehér alap + mélykék felirat**, mert az
