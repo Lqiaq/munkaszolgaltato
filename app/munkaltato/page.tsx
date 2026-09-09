@@ -80,10 +80,19 @@ export default async function MunkaltatoAttekintes() {
   ];
 
   return (
-    /* A műhelyfotó kifakítva az EGÉSZ lap mögött — a sötét hero és a fehér
-       kártyák így egy közös alapon ülnek. Indoklás: app/globals.css,
-       `.munkaltato-lap`. */
-    <div className="munkaltato-lap flex flex-col gap-10">
+    <>
+      {/*
+        A műhelyfotó kifakítva, a képernyő széléig — a sötét hero KÖRÜL is ott
+        van, a fehér margókban. `fixed`, mert a tartalomoszlop 1180 képpont
+        széles, és egy belül elhelyezett réteg sosem érne ki a lap széléig.
+        Indoklás: app/globals.css, `.munkaltato-hatter`.
+      */}
+      <div
+        aria-hidden
+        className="munkaltato-hatter pointer-events-none fixed inset-0 z-0"
+      />
+
+      <div className="relative z-10 flex flex-col gap-10">
       {/* ---------- Hero ---------- */}
       <section className="munkaltato-hero rounded-lg">
         <Image
@@ -283,7 +292,8 @@ export default async function MunkaltatoAttekintes() {
           Jelöltek keresése
         </ButtonLink>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

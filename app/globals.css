@@ -1012,40 +1012,66 @@ body {
 }
 
 /* ========================================================================== */
-/*  Munkáltatói lap háttere — a műhelyfotó kifakítva, az egész lap mögött     */
+/*  Munkáltatói lap háttere — a műhelyfotó kifakítva, a képernyő széléig      */
 /* ========================================================================== */
 
 /*
- * Ugyanaz a műhelyfotó áll az **egész áttekintő mögött**, kifehérítve — a
- * sötét hero és a fehér kártyák egy közös alapon ülnek.
+ * Ugyanaz a műhelyfotó áll az áttekintő mögött, kifehérítve — **a böngésző
+ * széléig**, nem csak a tartalomoszlopban. Így a sötét hero körül, a fehér
+ * margókban is ott van a kép; ez az, ami a lapot összefogja.
  *
- * ## Miért közvetlenül az elemen, és nem `::before`-ban
+ * ## Miért `fixed`, és miért nem negatív z-index
  *
- * A negatív z-indexű pszeudoelem a `body` fehér háttere MÖGÉ kerül, és
- * nyomtalanul eltűnik — ebbe már kétszer belefutottunk (lásd a HeroHatter
- * megjegyzését). Itt nincs rá szükség: két háttérréteg az elemen, a fehér
- * fátyol fölül, a fotó alul. A tartalom magától fölötte marad.
+ * A tartalomoszlop 1180 képpont széles, középre húzva — egy belül elhelyezett
+ * réteg soha nem érne ki a széléig. A `100vw`-s kitörés viszont a
+ * görgetősáv szélességével túllógna, és vízszintes görgetést csinálna.
+ *
+ * A `position: fixed; inset: 0` pontosan a látható területet fedi le,
+ * görgetősáv nélkül, túllógás nélkül. Cserébe nem gördül a tartalommal — egy
+ * halvány háttérnél ez nem zavaró, inkább nyugodtabb.
+ *
+ * **Nem negatív z-index:** a `body` fehér háttérrel rendelkezik, és a negatív
+ * rétegek mögé kerülnének — ebbe a projektben már háromszor belefutottunk.
+ * Itt a háttér `z-0`, a tartalom `z-10`; mindkettő a body fölött marad.
  *
  * ## A mérték
  *
- * A fátyol 88%-ról indul és 62%-ig teljesen fehérré válik. A fotó tehát a lap
- * tetején sejlik át, lefelé elfogy. A legsötétebb pont is 0,85 fölötti
- * fényességű marad, tehát a tintafekete törzsszöveg kontrasztja 12:1 fölött
- * van — a 7:1-es szabály meg sem érzi.
+ * A fátyol 86%-ról indul és 70%-ig teljesen fehérré válik: a fotó a képernyő
+ * felső harmadában sejlik át, lentebb elfogy. A legsötétebb pont is 0,85
+ * fölötti fényességű, tehát a törzsszöveg kontrasztja 12:1 fölött marad.
  *
  * ⚠️ A `background` érték belsejébe **nem szabad megjegyzést tenni**: a build
- * szétvágja tőle a rétegsort.
+ * szétvágja tőle a rétegsort, és a kép eltűnik.
  */
-.munkaltato-lap {
+.munkaltato-hatter {
   background-image:
     linear-gradient(
       to bottom,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(255, 255, 255, 0.94) 34%,
-      rgba(255, 255, 255, 1) 62%
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(255, 255, 255, 0.93) 38%,
+      rgba(255, 255, 255, 1) 70%
     ),
     url("/hero-muhely.webp");
   background-repeat: no-repeat, no-repeat;
-  background-position: center top, 60% 18%;
+  background-position: center top, 60% 12%;
   background-size: cover, cover;
+}
+
+/*
+ * Keskeny képernyőn a háttér halványabb és egyenletes.
+ *
+ * A réteg `fixed`, tehát görgetéskor a tartalom végigvonul a fátyol
+ * legvékonyabb, felső része fölött. Asztali gépen ez alig látszik — mobilon
+ * viszont, ahol sokat kell görgetni, a fotó minden szakasz mögé bejönne.
+ */
+@media (max-width: 639px) {
+  .munkaltato-hatter {
+    background-image:
+      linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.93) 0%,
+        rgba(255, 255, 255, 0.96) 100%
+      ),
+      url("/hero-muhely.webp");
+  }
 }

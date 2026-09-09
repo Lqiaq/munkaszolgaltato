@@ -283,15 +283,20 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   a réteg a `body` fehér háttere MÖGÉ kerül, és a kép egyszerűen eltűnik —
   ugyanez a csapda a [[HeroHatter]]-nél is
 
-### Fakított laphátter *(`.munkaltato-lap`)*
-- Ugyanaz a műhelyfotó az **egész áttekintő mögött**, kifehérítve — a sötét
-  hero és a fehér kártyák egy közös alapon ülnek
-- **Két háttérréteg magán az elemen**, nem `::before`-ban: a negatív z-indexű
-  pszeudoelem a `body` fehér háttere mögé kerülne és eltűnne. Ebbe már kétszer
-  belefutottunk
-- A fátyol 88%-ról indul és 62%-ig teljesen fehérré válik: a fotó a lap tetején
-  sejlik át, lefelé elfogy. A legsötétebb pont is 0,85 fölötti fényességű,
-  tehát a törzsszöveg kontrasztja 12:1 fölött marad
+### Fakított laphátter *(`.munkaltato-hatter`)*
+- Ugyanaz a műhelyfotó az áttekintő mögött, kifehérítve — **a böngésző
+  széléig**, tehát a sötét hero KÖRÜL is, a fehér margókban
+- **`position: fixed; inset: 0`.** A tartalomoszlop 1180px, középre húzva: egy
+  belül elhelyezett réteg sosem érne ki a lap széléig. A `100vw`-s kitörés
+  viszont a görgetősáv szélességével túllógna, és vízszintes görgetést csinálna
+- **Nem negatív z-index.** A háttér `z-0`, a tartalom `z-10`. A `body` fehér
+  háttérrel rendelkezik, és a negatív rétegek mögé kerülnének — ebbe a
+  projektben **háromszor** belefutottunk
+- Fátyol 86% → 100% a képernyő 70%-áig. A legsötétebb pont is 0,85 fölötti
+  fényességű, tehát a törzsszöveg kontrasztja 12:1 fölött marad
+- ⚠️ **`sm` alatt halványabb és egyenletes** (93–96%): a réteg rögzített, tehát
+  görgetéskor a tartalom a fátyol legvékonyabb része fölött vonul végig —
+  mobilon, ahol sokat kell görgetni, a fotó minden szakasz mögé bejönne
 
 ### Munkáltatói hero *(⚠️ szabályszegés, tudatosan)*
 - Sötét kártya (`--accent-deep`) **duotónus műhelyfotóval**, benne a fejrész és
