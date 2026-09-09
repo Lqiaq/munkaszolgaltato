@@ -19,7 +19,19 @@ import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
  * Kilépve: mobilon szándékosan kevesebb elem — a logó maga a főoldal-link,
  * ezért a „Főoldal" felirat csak asztalin jelenik meg. Az ügyfélszolgálat
  * viszont mindenhol ott van: aki elakad, annak a legrosszabb pillanatban kell.
+ *
+ * **A sáv mélykék, kilépve is.** Így a fejléc az egész oldalon ugyanaz — a
+ * látogató nem vált „másik termékre" a belépéssel.
  */
+
+/**
+ * Elsődleges gomb a sötét sávon.
+ *
+ * Az akcentuskék gomb mélykéken alig válik el a háttértől. Fordítva viszont
+ * erős: fehér alap, mélykék felirat — mért kontraszt 11,8:1.
+ */
+const FEHER_GOMB =
+  "!bg-white !text-accent-deep hover:!bg-white/90";
 export async function PublicHeader() {
   const felhasznalo = await belepettFelhasznalo();
 
@@ -28,11 +40,11 @@ export async function PublicHeader() {
   }
 
   return (
-    <header className="border-b border-border-subtle">
+    <header className="melykek-sav">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-3 px-4 md:px-6">
         <Link
           href="/"
-          className="text-body font-semibold tracking-tight text-text-primary"
+          className="text-body font-semibold tracking-tight text-white"
         >
           Munkaerőpiac
         </Link>
@@ -41,18 +53,17 @@ export async function PublicHeader() {
           <Link
             href="/"
             className="hidden h-11 items-center rounded-md px-3 text-body-sm
-                       font-medium text-text-secondary transition-colors
-                       duration-150 ease-out hover:bg-surface-secondary
-                       hover:text-text-primary md:inline-flex"
+                       font-medium text-white/75 transition-colors
+                       duration-150 ease-out hover:bg-white/10
+                       hover:text-white md:inline-flex"
           >
             Főoldal
           </Link>
           <Link
             href="/munkalehetosegek"
             className="inline-flex h-11 items-center rounded-md px-3 text-body-sm
-                       font-medium text-text-secondary transition-colors
-                       duration-150 ease-out hover:bg-surface-secondary
-                       hover:text-text-primary"
+                       font-medium text-white/75 transition-colors
+                       duration-150 ease-out hover:bg-white/10 hover:text-white"
           >
             {/* 375px-es telefonon a teljes felirattal a fejléc kilógna —
                 a rövid alakot az ügyfél maga is felvetette névként. */}
@@ -62,14 +73,19 @@ export async function PublicHeader() {
           <Link
             href="/ugyfelszolgalat"
             className="hidden h-11 items-center rounded-md px-3 text-body-sm
-                       font-medium text-text-secondary transition-colors
-                       duration-150 ease-out hover:bg-surface-secondary
-                       hover:text-text-primary md:inline-flex"
+                       font-medium text-white/75 transition-colors
+                       duration-150 ease-out hover:bg-white/10
+                       hover:text-white md:inline-flex"
           >
             Ügyfélszolgálat
           </Link>
           {felhasznalo ? (
-            <ButtonLink href={kezdolap(felhasznalo.role)} size="sm" pill>
+            <ButtonLink
+              href={kezdolap(felhasznalo.role)}
+              size="sm"
+              pill
+              className={FEHER_GOMB}
+            >
               <LayoutDashboard className="size-4" aria-hidden />
               {/* Nem a nevet írjuk ki: egy „Teszt oldala" alakú felirat
                   félreolvasható, és hosszú névnél szétfeszíti a fejlécet.
@@ -82,13 +98,13 @@ export async function PublicHeader() {
               <Link
                 href="/belepes"
                 className="hidden h-11 items-center rounded-md px-3 text-body-sm
-                           font-medium text-text-secondary transition-colors
-                           duration-150 ease-out hover:bg-surface-secondary
-                           hover:text-text-primary sm:inline-flex"
+                           font-medium text-white/75 transition-colors
+                           duration-150 ease-out hover:bg-white/10
+                           hover:text-white sm:inline-flex"
               >
                 Belépés
               </Link>
-              <ButtonLink href="/regisztracio" size="sm" pill>
+              <ButtonLink href="/regisztracio" size="sm" pill className={FEHER_GOMB}>
                 Regisztráció
               </ButtonLink>
             </>

@@ -272,6 +272,17 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - A sáv **nem helyettesíti** a számot és az indoklást: a szín önmagában nem
   hordozhat jelentést (WCAG), ezért mindhárom ott van
 
+### Fakított laphátter *(`.munkaltato-lap`)*
+- A hero alatti tartalom mögött **ugyanaz a műhelyfotó**, szürkeárnyalatban,
+  **13% fedéssel**, lefelé elhalványítva
+- **Miért:** a hero után a lap nyers fehérbe váltott, és a kettő két külön
+  oldalnak hatott. Ez a réteg összeköti őket
+- **Kontraszt:** fehér alapon 13% fedés legfeljebb 0,87 fényességű pontokat ad,
+  tehát a tintafekete törzsszöveg 12:1 fölött marad
+- ⚠️ **Negatív `z-index` + `isolation: isolate` kötelező** a befoglalón. Enélkül
+  a réteg a `body` fehér háttere MÖGÉ kerül, és a kép egyszerűen eltűnik —
+  ugyanez a csapda a [[HeroHatter]]-nél is
+
 ### Munkáltatói hero *(⚠️ szabályszegés, tudatosan)*
 - Sötét kártya (`--accent-deep`) **duotónus műhelyfotóval**, benne a fejrész és
   a mérősor, fehéren
@@ -405,8 +416,11 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   cím mögött szinte fehér, a mockup körül viszont látszik a műhely · végül egy
   `multiply` égkék tónus, ami a fotót a rendszer színeibe köti
 - **Fotóátlátszóság:** 45% mobilon, 70% `md` fölött
-- **Befoglaló:** `relative overflow-hidden`; ha a szekció le van kerekítve, kell
-  az `isolate` is, különben a rétegek kilógnak a saroklekerekítésen
+- **Befoglaló:** `relative isolate overflow-hidden`. Az `isolate` **nem
+  opcionális**: a `body` fehér háttérrel rendelkezik, és nélküle a negatív
+  z-indexű rétegek MÖGÉ kerülnek — a fotó nyomtalanul eltűnik. (A nyitóoldalon
+  ez sokáig véletlenül működött, majd egy nem kapcsolódó változtatásnál
+  elszállt.)
 - **Hol:** nyitóoldal hero · `/jelolt` áttekintő fejrésze. A belépett fejrész
   ezért **nem** `.oldalfej` — a kettő egymásra rakva zavaros lenne
 - **Miért egy komponens:** két helyre bemásolva előbb-utóbb elcsúsznának, és a
@@ -469,9 +483,13 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 
 ### Mélykék felületek
 - `--accent-deep` alap, fehér szöveg (mért kontraszt: **11,8:1**)
-- **Két helyen:** a **lábléc** (mindenhol) és — a `design/munkaltato-attekintes`
-  ágon — a **belépett fejlécsáv** (`.melykek-sav`). A kettő közrefogja a fehér
-  tartalmat, mint egy keret
+- **Három helyen:** a **lábléc**, a **fejlécsáv** (`.melykek-sav`) és a
+  **munkáltatói hero**. A fejléc és a lábléc közrefogja a fehér tartalmat,
+  mint egy keret
+- ⚠️ **A fejléc kilépve is mélykék.** A publikus oldalak és a belépett felület
+  ugyanazt a sávot kapják — a látogató nem vált „másik termékre" a belépéssel.
+  A sötét sávon az elsődleges gomb **fehér alap + mélykék felirat**, mert az
+  akcentuskék gomb mélykéken alig válik el
 - ⚠️ Korábban itt az állt, hogy a lábléc a rendszer egyetlen sötét felülete.
   Ha a fenti ág bekerül a `main`-be, ez a mondat véglegesen érvényét veszti
 - Bal oldalt névjegy + jelzővonal (itt fehérből türkizbe, mert sötéten a

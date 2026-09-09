@@ -168,6 +168,10 @@ export default async function MunkaltatoAttekintes() {
         </div>
       </section>
 
+      {/* A hero alatti rész ugyanazt a fotót kapja háttérnek, kifakítva —
+          így a lap nem esik szét egy sötét fejre és egy fehér törzsre.
+          Az indoklás az app/globals.css-ben, a `.munkaltato-lap` szabálynál. */}
+      <div className="munkaltato-lap flex flex-col gap-10">
       {/* ---------- A termék maga: kik a legjobbak most ---------- */}
       {legjobbak.length > 0 && (
         <section className="grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
@@ -285,6 +289,7 @@ export default async function MunkaltatoAttekintes() {
         <ButtonLink href="/munkaltato/kereses" size="lg" variant="secondary">
           Jelöltek keresése
         </ButtonLink>
+      </div>
       </div>
     </div>
   );

@@ -48,7 +48,10 @@ export default async function Landing() {
 
       {/* Hero. A háttér (fotó + fátylak) a HeroHatter-ben ül, mert ugyanez
           áll a belépett jelölt áttekintője mögött is. */}
-      <section className="relative overflow-hidden">
+      {/* `isolate` nélkül a HeroHatter negatív z-indexű rétegei a body fehér
+          háttere MÖGÉ kerülnek, és a fotó egyszerűen eltűnik. A szakasznak
+          saját rétegkontextus kell — ugyanez a helyzet a /jelolt heronál. */}
+      <section className="relative isolate overflow-hidden">
         <HeroHatter priority />
 
         <div className="mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">

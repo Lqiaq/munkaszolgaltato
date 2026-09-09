@@ -1042,3 +1042,57 @@ body {
     transform: scale(1);
   }
 }
+
+/* ========================================================================== */
+/*  Munkáltatói lap háttere — a hero fotója, kifakítva                        */
+/* ========================================================================== */
+
+/*
+ * A hero alatti tartalom mögé ugyanaz a műhelyfotó kerül, **nagyon halványan**.
+ *
+ * Miért: a hero után a lap újra nyers fehérbe váltott, és a kettő úgy hatott,
+ * mintha két külön oldal lenne. Ez a réteg összeköti őket — ugyanaz a kép fut
+ * tovább, csak kifakítva.
+ *
+ * **Mérték:** szürkeárnyalat, 13% fedés. Fehér alapon ez legfeljebb 0,87
+ * fényességű pontokat ad, tehát a tintafekete törzsszöveg kontrasztja 12:1
+ * fölött marad — a 7:1-es szabály meg sem érzi.
+ *
+ * A maszk lefelé elhalványítja: a lap alsó fele tiszta fehér, hogy a
+ * hosszabb szövegblokkok teljesen nyugodt alapon üljenek.
+ *
+ * `-1` z-index és `isolation`, hogy a réteg a tartalom alatt maradjon, de ne
+ * lógjon ki a lapból.
+ */
+.munkaltato-lap {
+  position: relative;
+  isolation: isolate;
+}
+
+.munkaltato-lap::before {
+  content: "";
+  position: absolute;
+  top: -2rem;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 34rem;
+  pointer-events: none;
+  background-image: url("/hero-muhely.webp");
+  background-position: 60% 30%;
+  background-size: cover;
+  filter: grayscale(1);
+  opacity: 0.13;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 88%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 88%
+  );
+}
