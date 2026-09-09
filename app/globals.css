@@ -911,3 +911,134 @@ body {
     transform: scaleX(var(--ertek, 1));
   }
 }
+
+/* ========================================================================== */
+/*  Munkáltatói hero — sötét kártya duotónus fotóval                          */
+/* ========================================================================== */
+
+/*
+ * A munkáltatói áttekintő fejrésze.
+ *
+ * ## Miért tér el a rendszer többi részétől
+ *
+ * A `DESIGN.md` addig azt mondta, hogy a tartalom mögött nincs színes háttér,
+ * és a lábléc az egyetlen sötét felület. **Ez a lap kivétel**, tudatosan:
+ *
+ * - Ez az első, amit a munkáltató belépéskor lát. Fehér lapon néhány szám és
+ *   három szövegdoboz nem mondja meg, hogy ez egy komoly eszköz.
+ * - A jelölti oldalnak van hero-fotója, a munkáltatóinak nem volt semmi —
+ *   pedig ő az, aki fizet.
+ *
+ * A fotó ugyanaz a műhelykép, ami a nyitóoldalon, csak **erősebb duotónusban**:
+ * a mélykék itt nem derengés, hanem alap. A szöveg fehér, a fedés 88% fölött,
+ * tehát a kontraszt a 7:1 fölött marad.
+ */
+.munkaltato-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--color-accent-deep);
+}
+
+.munkaltato-hero img {
+  filter: grayscale(1) contrast(1.1);
+}
+
+.munkaltato-hero::before,
+.munkaltato-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Színréteg: a fotó fényességét megtartja, a színt a mélykék adja. */
+.munkaltato-hero::before {
+  z-index: 1;
+  background-color: var(--color-accent-deep);
+  mix-blend-mode: color;
+}
+
+/*
+ * Sötétítés + egy türkiz fényfolt jobbra fent. A fényfolt nem dísz: a lap
+ * jobb felső sarkában áll az állapotjelvény, és ez emeli ki a sarkot.
+ */
+.munkaltato-hero::after {
+  z-index: 2;
+  background:
+    /* Türkiz fényfolt jobbra fent — az állapotjelvény sarkát emeli ki. */
+    radial-gradient(
+      70% 90% at 92% 0%,
+      color-mix(in srgb, var(--color-accent-turquoise) 30%, transparent) 0%,
+      transparent 62%
+    ),
+    /*
+     * Sötétítő fátyol egyetlen radiális átmenetként, **ablakkal**.
+     *
+     * Ha egyenletes lenne, a fotóból semmi nem látszana. Ha végig halvány
+     * lenne, a fehér szöveg olvashatatlanná válna. Ezért a fátyol ott nyílik
+     * ki (35%-ra), ahol nincs szöveg: a jobb oldali sávban, az állapotjelvény
+     * alatt és a mérősor fölött. Mindenhol máshol 93% — ott marad a kontraszt.
+     */
+    rgba(9, 26, 43, 0.93);
+}
+
+/*
+ * Az ablak **csak `sm` fölött** nyílik ki.
+ *
+ * Keskeny képernyőn a hero minden pontján szöveg van — a mérősor kétszer
+ * kettes rácsba tördelődik, és a jobb oldali cellák pont oda esnének, ahol az
+ * ablak lenne. Ott tehát egyenletes marad a fátyol: a fotó halvány textúraként
+ * látszik, a kontraszt viszont sértetlen.
+ */
+@media (min-width: 640px) {
+  .munkaltato-hero::after {
+    background:
+      radial-gradient(
+        70% 90% at 92% 0%,
+        color-mix(in srgb, var(--color-accent-turquoise) 30%, transparent) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        36% 34% at 88% 46%,
+        rgba(9, 26, 43, 0.35) 0%,
+        rgba(9, 26, 43, 0.93) 72%
+      );
+  }
+}
+
+/* ========================================================================== */
+/*  Waffle-rács — egy pont, egy jelentkezés                                   */
+/* ========================================================================== */
+
+/*
+ * Miért nem tortadiagram: a kördiagram szeletei **kizárólag színnel**
+ * különböznek, ezért színtévesztőknek használhatatlan. A waffle-rácsban minden
+ * pont egy megszámolható egység — a mennyiség akkor is leolvasható, ha a
+ * színeket nem lehet megkülönböztetni.
+ *
+ * A pontok betöltéskor beugranak, egyenként 25 ms-mal eltolva. Ez ugyanaz a
+ * gondolat, mint az illeszkedés-sávoknál: a **mennyiség** válik érzékelhetővé
+ * — a szem megszámolja, ahogy leesnek.
+ */
+.waffle-pont {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waffle-pont {
+    animation: pont-erkezik 260ms var(--ease-emphasis) both;
+    animation-delay: var(--keses, 0ms);
+  }
+}
+
+@keyframes pont-erkezik {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

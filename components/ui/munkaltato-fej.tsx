@@ -151,33 +151,64 @@ export function Sav({
 }
 
 /**
- * Illeszkedés-megoszlás — hány jelentkezés esik az egyes sávokba.
+ * Illeszkedés-megoszlás **waffle-rácsként**: egy pont = egy jelentkezés.
  *
- * **Ez teszi láthatóvá, hogy a rangsorolás dolgozik.** A puszta „16
- * jelentkezés" nem mond semmit arról, hogy van-e köztük használható; a
- * megoszlásból egy pillantás alatt látszik, hány emberrel érdemes kezdeni.
+ * ## Miért nem tortadiagram
  *
- * A sávok mellett mindig ott a **szám és a szöveges címke** — a szín önmagában
- * nem hordozhat jelentést.
+ * A kördiagram szeletei kizárólag színnel különböznek, ezért színtévesztőknek
+ * használhatatlanok — a `ui-ux-pro-max` adatvizualizációs szabálya kifejezetten
+ * ellenjavallja akadálymentességi környezetben.
+ *
+ * A waffle-rácsban minden pont egy **megszámolható egység**. A mennyiség akkor
+ * is leolvasható, ha a színeket nem lehet megkülönböztetni — és mellette ott a
+ * jelmagyarázat a pontos darabszámokkal.
+ *
+ * A rács `role="img"` egyetlen összefoglaló címkével: felolvasóval
+ * huszonhárom pontot végighallgatni értelmetlen lenne.
  */
 export function Megoszlas({
   sorok,
 }: {
-  sorok: { cimke: string; darab: number; arany: number; szin: string }[];
+  sorok: { cimke: string; darab: number; szin: string }[];
 }) {
+  const osszes = sorok.reduce((n, s) => n + s.darab, 0);
+  // Egy lapos tömb: minden jelentkezésnek egy pont, sávonként csoportosítva.
+  const pontok = sorok.flatMap((s) =>
+    Array.from({ length: s.darab }, () => s.szin)
+  );
+
   return (
-    <dl className="flex flex-col gap-4">
-      {sorok.map(({ cimke, darab, arany, szin }, i) => (
-        <div key={cimke} className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-body-sm text-text-secondary">{cimke}</dt>
-            <dd className="text-body-sm font-semibold tabular-nums text-text-primary">
+    <div className="flex flex-col gap-4">
+      <div
+        role="img"
+        aria-label={`${osszes} jelentkezés megoszlása: ${sorok
+          .map((s) => `${s.cimke} ${s.darab}`)
+          .join(", ")}`}
+        className="grid grid-cols-8 gap-1.5"
+      >
+        {pontok.map((szin, i) => (
+          <span
+            key={i}
+            className={`waffle-pont aspect-square rounded-[3px] ${szin}`}
+            style={{ "--keses": `${i * 25}ms` } as React.CSSProperties}
+          />
+        ))}
+      </div>
+
+      <dl className="flex flex-col gap-2">
+        {sorok.map(({ cimke, darab, szin }) => (
+          <div key={cimke} className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className={`size-2.5 shrink-0 rounded-[3px] ${szin}`}
+            />
+            <dt className="flex-1 text-caption text-text-secondary">{cimke}</dt>
+            <dd className="text-caption font-semibold tabular-nums text-text-primary">
               {darab}
             </dd>
           </div>
-          <Sav ertek={arany} keses={i} szin={szin} />
-        </div>
-      ))}
-    </dl>
+        ))}
+      </dl>
+    </div>
   );
 }

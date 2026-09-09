@@ -385,6 +385,7 @@ if (cegId) {
   // Minden céges pozícióra jelentkezik néhány jelölt — köztük olyanok is,
   // akik nem illenek rá. Ez szándékos: a rangsor akkor mond valamit, ha van
   // mit sorba rakni, és a gyengébb illeszkedés indoklása is látszik.
+  let jel_i = 0;
   for (const [i, poz] of cegesPoziciok.rows.entries()) {
     const kivalasztott = jeloltek.rows.filter((_, j) => (j + i) % 2 === 0);
     for (const j of kivalasztott) {
@@ -395,9 +396,12 @@ if (cegId) {
       if (van.rows.length > 0) continue;
       await db.execute({
         sql: "INSERT INTO jelentkezesek (id, pozicio_id, jelolt_id, uzenet, allapot, created_at) VALUES (?,?,?,?,?,?)",
-        args: [randomUUID(), poz.id, j.id, null, "uj", most],
+        // Szétterítve az elmúlt tíz napra: ha mind egyszerre érkezne, a
+        // „legutóbbi jelentkezés" és a dátumoszlop értelmét vesztené.
+        args: [randomUUID(), poz.id, j.id, null, "uj", most - jel_i * 17 * ORA],
       });
       jelentkezes_uj++;
+      jel_i++;
     }
   }
 }

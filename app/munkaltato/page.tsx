@@ -1,21 +1,15 @@
 import Link from "next/link";
-import { asc, eq } from "drizzle-orm";
+import Image from "next/image";
+import { eq } from "drizzle-orm";
 import { MoveRight, MapPin, Briefcase } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import {
   IlleszkedesJelzo,
   Megoszlas,
-  MunkaltatoFej,
-  Merosor,
 } from "@/components/ui/munkaltato-fej";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
-import {
-  jelentkezesek,
-  jeloltProfilok,
-  munkaltatoProfilok,
-  poziciok,
-} from "@/lib/schema";
+import { jeloltProfilok, munkaltatoProfilok } from "@/lib/schema";
 import {
   munkaltatoJelentkezesei,
   munkaltatoPoziciok,
@@ -26,23 +20,28 @@ import {
  *
  * ## A lap tézise
  *
- * Az áttekintő korábban **beszélt** a rangsorolásról, de nem mutatta meg. Egy
- * menü volt: számok, három lépés, két gomb. A munkáltató viszont nem menüért
- * lép be, hanem azért, hogy megtudja: **van-e most valaki, akivel érdemes
- * foglalkozni.**
+ * Ez az első, amit a munkáltató belépéskor lát — és ő az, aki fizet. Korábban
+ * fehér lapon állt néhány szám és három szövegdoboz: nem mondta meg, hogy ez
+ * komoly eszköz, és nem mutatta meg azt sem, amiért idejött.
  *
- * Ezért a lap közepén a termék maga áll: a **legjobb jelentkezők**, bármelyik
- * pozícióról, illeszkedéssel — és mellette a **megoszlás**, amiből egy
- * pillantás alatt látszik, hány emberrel érdemes kezdeni.
+ * Három dolgot csinál most:
  *
- * ## A lap egyetlen mozgása
+ * 1. **Sötét hero duotónus fotóval** — súlya van, és folytatja a fejlécsávot
+ * 2. **A legjobb jelentkezők**, bármelyik pozícióról, illeszkedéssel
+ * 3. **Waffle-rács**: egy pont egy jelentkezés, sávok szerint színezve
  *
- * Az illeszkedés-sávok betöltéskor a saját értékükre nőnek ki, soronként 45 ms
- * lépcsővel. Ez nem dísz: a **különbségeket** teszi érzékelhetővé — statikus
- * sávsorban a szem leolvassa a számokat, kinövő sávoknál viszont *látja*,
- * mennyivel jobb az első a másodiknál.
+ * ## Ahol tudatosan megszegjük a saját szabályunkat
  *
- * Rajta kívül semmi nem mozog. `prefers-reduced-motion` esetén ez sem.
+ * A `DESIGN.md` addig azt mondta, hogy a tartalom mögött nincs színes háttér,
+ * és a lábléc az egyetlen sötét felület. Itt mindkettő megdől — a `DESIGN.md`
+ * ezt már kivételként rögzíti, indoklással.
+ *
+ * ## A mozgás
+ *
+ * Két animált elem van, és **mindkettő adatot kódol**: az illeszkedés-sávok a
+ * saját értékükre nőnek ki, a waffle-pontok egyenként érkeznek. Egyik sem
+ * dekoráció — a különbséget, illetve a mennyiséget teszik érzékelhetővé.
+ * `prefers-reduced-motion` esetén egyik sem indul el.
  */
 export default async function MunkaltatoAttekintes() {
   const felhasznalo = (await belepettFelhasznalo())!;
@@ -61,74 +60,113 @@ export default async function MunkaltatoAttekintes() {
 
   const sajat = await munkaltatoPoziciok(felhasznalo.id);
   const osszes = await munkaltatoJelentkezesei(felhasznalo.id);
-  const jelentkezesSzam = osszes.length;
-
-  /**
-   * Az első beérkezett jelentkezés ideje — ekkor állt össze az első rangsor.
-   * Valódi adat: ha még nincs jelentkezés, gondolatjel áll a helyén.
-   */
-  const elso = await db
-    .select({ mikor: jelentkezesek.createdAt })
-    .from(jelentkezesek)
-    .innerJoin(poziciok, eq(poziciok.id, jelentkezesek.pozicioId))
-    .where(eq(poziciok.munkaltatoId, felhasznalo.id))
-    .orderBy(asc(jelentkezesek.createdAt))
-    .limit(1)
-    .get();
 
   const legjobbak = osszes.slice(0, 4);
+  const legfrissebb = osszes.reduce(
+    (max, j) => Math.max(max, j.jelentkezes.createdAt),
+    0
+  );
 
-  /** Megoszlás sávonként. Az arány a legnépesebb sávhoz képest értendő. */
   const savok = [
-    { cimke: "70% fölött", darab: osszes.filter((j) => j.pontszam >= 70).length },
+    {
+      cimke: "70% fölött illeszkedik",
+      darab: osszes.filter((j) => j.pontszam >= 70).length,
+      szin: "bg-accent-primary",
+    },
     {
       cimke: "40–69% között",
       darab: osszes.filter((j) => j.pontszam >= 40 && j.pontszam < 70).length,
+      szin: "bg-accent-turquoise",
     },
-    { cimke: "40% alatt", darab: osszes.filter((j) => j.pontszam < 40).length },
+    {
+      cimke: "40% alatt",
+      darab: osszes.filter((j) => j.pontszam < 40).length,
+      szin: "bg-border-strong",
+    },
   ];
-  const legtobb = Math.max(1, ...savok.map((s) => s.darab));
-  const szinek = ["bg-accent-primary", "bg-accent-turquoise", "bg-border-strong"];
 
   return (
     <div className="flex flex-col gap-10">
-      <MunkaltatoFej
-        hol="Áttekintés"
-        cim={ceg?.cegnev ?? "Munkáltatói fiók"}
-        leiras="Nem önéletrajzokat nézel át, hanem sorrendet: a jelentkezéseket rangsorolva és indoklással kapod meg."
-        jobbra={
-          <span
-            className="inline-flex items-center rounded-md border border-border-default
-                       px-3 py-1.5 text-caption font-medium uppercase
-                       tracking-[0.08em] text-text-secondary"
-          >
-            Aktív fiók
-          </span>
-        }
-      />
+      {/* ---------- Hero ---------- */}
+      <section className="munkaltato-hero rounded-lg">
+        <Image
+          src="/hero-muhely.webp"
+          alt=""
+          aria-hidden
+          fill
+          priority
+          sizes="(max-width: 1180px) 100vw, 1180px"
+          className="object-cover object-[60%_center]"
+        />
 
-      <Merosor
-        tetelek={[
-          {
-            ertek: String(elerheto.length),
-            cimke: "elérhető jelölt",
-            alcimke: "az adatbázisban",
-          },
-          {
-            ertek: String(jelentkezesSzam),
-            cimke: "beérkezett",
-            alcimke: "jelentkezés",
-          },
-          { ertek: String(sajat.length), cimke: "nyitott", alcimke: "pozíció" },
-          {
-            ertek: elso
-              ? new Date(elso.mikor).toLocaleDateString("hu-HU")
-              : "—",
-            cimke: "első rangsor",
-            alcimke: "elkészülte",
-          },
-        ]}
-      />
+        <div className="relative z-[3] flex flex-col gap-8 p-6 md:p-10">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-col gap-2">
+              <p className="text-caption font-semibold uppercase tracking-[0.14em] text-white/60">
+                Áttekintés
+              </p>
+              <h1 className="text-h1 font-semibold tracking-tight text-white">
+                {ceg?.cegnev ?? "Munkáltatói fiók"}
+              </h1>
+              <p className="max-w-[54ch] text-body-sm text-white/75">
+                Nem önéletrajzokat nézel át, hanem sorrendet: a jelentkezéseket
+                rangsorolva és indoklással kapod meg.
+              </p>
+            </div>
+
+            <span className="inline-flex items-center gap-2 rounded-pill border border-white/25 px-3 py-1.5 text-caption font-medium uppercase tracking-[0.08em] text-white">
+              <span
+                aria-hidden
+                className="size-1.5 rounded-pill bg-accent-turquoise"
+              />
+              Aktív fiók
+            </span>
+          </div>
+
+          {/* Mérősor a hero alján, fehéren. Ugyanaz a szerkezet, mint a többi
+              munkáltatói lapon — csak sötét alapon. */}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-6 border-t border-white/15 pt-6 sm:grid-cols-4">
+            {[
+              {
+                ertek: String(elerheto.length),
+                cimke: "elérhető jelölt",
+                alcimke: "az adatbázisban",
+              },
+              {
+                ertek: String(osszes.length),
+                cimke: "beérkezett",
+                alcimke: "jelentkezés",
+              },
+              {
+                ertek: String(sajat.length),
+                cimke: "nyitott",
+                alcimke: "pozíció",
+              },
+              {
+                ertek: legfrissebb ? mikor(legfrissebb) : "—",
+                cimke: "legutóbbi",
+                alcimke: "jelentkezés",
+              },
+            ].map(({ ertek, cimke, alcimke }, i) => (
+              <div
+                key={cimke + alcimke}
+                className={`flex flex-col gap-1 ${
+                  i === 0 ? "sm:pr-6" : "sm:border-l sm:border-white/15 sm:px-6"
+                }`}
+              >
+                <dd className="text-[1.5rem] font-semibold leading-none tabular-nums text-white sm:text-[2rem]">
+                  {ertek}
+                </dd>
+                <dt className="text-body-sm leading-snug text-white/70">
+                  {cimke}
+                  <br />
+                  {alcimke}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
       {/* ---------- A termék maga: kik a legjobbak most ---------- */}
       {legjobbak.length > 0 && (
@@ -173,8 +211,6 @@ export default async function MunkaltatoAttekintes() {
                         {profil?.szakma ?? "Nincs megadott szakma"}
                       </p>
                       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-text-secondary">
-                        {/* Briefcase, nem Wallet: itt a pozíció neve áll,
-                            nem pénzösszeg. */}
                         <span className="inline-flex items-center gap-1.5">
                           <Briefcase className="size-3.5 shrink-0" aria-hidden />
                           {pozicio.pozicio}
@@ -196,23 +232,17 @@ export default async function MunkaltatoAttekintes() {
           </div>
 
           {/* ---------- Megoszlás ---------- */}
-          <aside className="flex flex-col gap-4 rounded-lg border border-border-default bg-surface-primary p-5">
+          <aside className="flex flex-col gap-5 rounded-lg border border-border-default bg-surface-primary p-5">
             <div className="flex flex-col gap-1">
               <h2 className="text-h3 font-semibold tracking-tight">
                 Illeszkedés megoszlása
               </h2>
               <p className="text-caption text-text-secondary">
-                {jelentkezesSzam} jelentkezés, {sajat.length} pozícióra
+                Egy pont egy jelentkezés
               </p>
             </div>
 
-            <Megoszlas
-              sorok={savok.map((s, i) => ({
-                ...s,
-                arany: (s.darab / legtobb) * 100,
-                szin: szinek[i],
-              }))}
-            />
+            <Megoszlas sorok={savok} />
 
             <p className="border-t border-border-subtle pt-4 text-caption text-text-tertiary">
               A rendszer rangsorol és indokol, de nem utasít el senkit — a 40%
@@ -258,6 +288,20 @@ export default async function MunkaltatoAttekintes() {
       </div>
     </div>
   );
+}
+
+/**
+ * „Mikor volt" emberi nyelven.
+ *
+ * A dátum („2026. 09. 05.") pontos, de a műszerfalon nem arra kíváncsi a
+ * munkáltató, hanem arra, hogy **történik-e még valami.** A „3 napja" erre
+ * válaszol, olvasás nélkül.
+ */
+function mikor(idopont: number): string {
+  const nap = Math.floor((Date.now() - idopont) / (24 * 60 * 60 * 1000));
+  if (nap <= 0) return "ma";
+  if (nap === 1) return "tegnap";
+  return `${nap} napja`;
 }
 
 /**

@@ -45,7 +45,10 @@ kontraszt és nagy érintőfelületek fontosabbak, mint bármilyen effekt.
    űrlap mellett két halvány fényfolt és egy műszaki rajz négyzetrácsa.
 4. **Sávos ritmus** — a szekciók felváltva ülnek fehér és `--accent-wash` alapon.
 5. **Lapszéli rács** — a tartalomoszlop két oldalán, 5% fedéssel, `lg` fölött.
-6. **Mélykék lábléc** — a rendszer egyetlen sötét felülete.
+6. **Mélykék lábléc** — a lapot lezáró sötét tömb.
+6b. **Munkáltatói hero** — sötét kártya duotónus fotóval, a belépett
+   áttekintő fejrészében. ⚠️ Ez **kivétel**: itt színes/sötét háttér áll a
+   tartalom mögött. Az indoklás a komponensnél.
 7. **Szűrőpanel** — ugyanaz a halványkék→fehér átmenet, mint az oldalfejen.
    A panel a lap bal oldalán végigfut, tehát ez a leghosszabb összefüggő
    felület; ha ez fehér, az egész lap fehérnek hat. A **találati oldal marad
@@ -269,7 +272,32 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - A sáv **nem helyettesíti** a számot és az indoklást: a szín önmagában nem
   hordozhat jelentést (WCAG), ezért mindhárom ott van
 
-### Illeszkedés-megoszlás
+### Munkáltatói hero *(⚠️ szabályszegés, tudatosan)*
+- Sötét kártya (`--accent-deep`) **duotónus műhelyfotóval**, benne a fejrész és
+  a mérősor, fehéren
+- **Miért szegjük meg a saját szabályunkat** („nincs színes háttér a tartalom
+  mögött", „a lábléc az egyetlen sötét felület"): ez az első, amit a munkáltató
+  belépéskor lát, és **ő az, aki fizet**. Fehér lapon néhány szám és három
+  szövegdoboz nem mondja meg, hogy ez komoly eszköz. A jelölti oldalnak van
+  hero-fotója; a munkáltatóinak nem volt semmi
+- **A fátyol ablakot nyit** ott, ahol nincs szöveg (jobb oldali sáv, az
+  állapotjelvény alatt, a mérősor fölött): ott 35%, mindenhol máshol 93%. Így
+  a fotó látszik, a kontraszt mégis sértetlen
+- ⚠️ **`sm` alatt az ablak bezárul.** Keskeny képernyőn a hero minden pontján
+  szöveg van — ott egyenletes a fátyol, és a fotó halvány textúra marad
+
+### Illeszkedés-megoszlás *(waffle-rács)*
+- **Egy pont = egy jelentkezés**, sávok szerint színezve, mellette jelmagyarázat
+  a pontos darabszámokkal
+- **Miért nem tortadiagram:** a kördiagram szeletei kizárólag színnel
+  különböznek, ezért színtévesztőknek használhatatlanok. A waffle-rácsban
+  minden pont **megszámolható egység** — a mennyiség akkor is leolvasható, ha a
+  színeket nem lehet megkülönböztetni
+- `role="img"` egyetlen összefoglaló címkével: felolvasóval húsz pontot
+  végighallgatni értelmetlen lenne
+- A pontok betöltéskor egyenként érkeznek, 25 ms-onként
+
+### Régi: Illeszkedés-megoszlás sávokkal
 - Három sáv: **70% fölött · 40–69% · 40% alatt**, mindegyik mellett a darabszám
 - **Ez teszi láthatóvá, hogy a rangsorolás dolgozik.** A puszta „16 jelentkezés"
   nem mondja meg, van-e köztük használható
@@ -501,7 +529,12 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   hordoz**: statikus sávsorban a szem leolvassa a számokat, kinövő sávoknál
   viszont *látja*, mennyivel jobb az első a másodiknál — és pont ezért fizet a
   munkáltató. `scaleX`, tehát nem tördel újra semmit.
-  **Lapkonként egyetlen elem mozoghat**, ez az.
+  A waffle-rács pontjai ugyanígy: egyenként érkeznek, és a **mennyiséget**
+  teszik érzékelhetővé — a szem megszámolja őket, ahogy leesnek.
+- **A szabály nem „egy animáció laponként", hanem „minden animáció kódoljon
+  adatot".** A munkáltatói áttekintőn két animált elem van, mert két adatot
+  mutatnak: a sávok a különbséget, a pontok a mennyiséget. Díszítő mozgás
+  továbbra sem kerülhet a felületre.
 - `prefers-reduced-motion: reduce` → minden nem-esszenciális animáció kikapcsol.
 
 ---
