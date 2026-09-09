@@ -962,12 +962,20 @@ body {
 /*
  * Sötétítés — a fotó a **teljes hero felületén** látszik.
  *
- * Korábban a fátyol csak egy kis ablakot nyitott jobbra; a kép szinte eltűnt.
- * Most egyenletesen 78%, és csak ott erősödik 92%-ra, ahol a szöveg fut: a
- * bal oldali sávban. Így a műhely végig ott van, a cím és a mondat viszont
- * ugyanúgy olvasható marad.
+ * Három réteg, felülről lefelé:
  *
- * A türkiz fényfolt jobbra fent megmarad — az állapotjelvény sarkát emeli ki.
+ * 1. **Türkiz fényfolt** jobbra fent — az állapotjelvény sarkát emeli ki.
+ * 2. **Alsó sötétítés** a mérősor alá. A vízszintes fátyol jobbra 74%-ig
+ *    vékonyodik; ha ott világos képrészlet esne a számok mögé, a fehér szöveg
+ *    kontrasztja 3,5:1-re esne. Ezzel a réteggel az alsó harmadban a fedés
+ *    92% körül van — a legvilágosabb képpont fölött is 7:1 fölött marad.
+ * 3. **Vízszintes fátyol**, balról jobbra vékonyodva: a cím és a mondat a
+ *    bal oldali, erősebb sávban ül, a műhely viszont végig látszik.
+ *
+ * ⚠️ **A `background` érték BELSEJÉBE nem szabad megjegyzést tenni.** Egyszer
+ * ott volt, és a build szétvágta a rétegeket — háromból tíz lett, az egyik
+ * letakarta a fotót, és a hero egyszerű sötét téglalap maradt. A magyarázat
+ * ezért van kívül.
  */
 .munkaltato-hero::after {
   z-index: 2;
@@ -977,18 +985,7 @@ body {
       color-mix(in srgb, var(--color-accent-turquoise) 26%, transparent) 0%,
       transparent 62%
     ),
-    /*
-     * Alsó sötétítés a mérősor alá. A vízszintes fátyol jobbra 74%-ig
-     * vékonyodik; ha ott épp világos képrészlet esik a számok mögé, a fehér
-     * szöveg kontrasztja 3,5:1-re esne. Ezzel a réteggel a lap alsó
-     * harmadában a fedés 92% körül van — a legvilágosabb képpont fölött is
-     * 7:1 fölött marad.
-     */
-    linear-gradient(
-      to bottom,
-      transparent 42%,
-      rgba(9, 26, 43, 0.68) 100%
-    ),
+    linear-gradient(to bottom, transparent 42%, rgba(9, 26, 43, 0.68) 100%),
     linear-gradient(
       100deg,
       rgba(9, 26, 43, 0.93) 0%,
