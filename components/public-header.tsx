@@ -144,12 +144,25 @@ export async function PublicFooter() {
       : { href: "/belepes", cimke: "Belépés" },
   ];
 
+  /**
+   * A `relative z-10` nem dekoráció, hanem javítás.
+   *
+   * A munkáltatói áttekintőn egy `fixed inset-0 z-0` réteg viszi a kifakított
+   * műhelyfotót, és annak a fátyla lent **átlátszatlan fehér**. A lábléc
+   * pozicionálatlan elem volt, tehát a háttere a festési sorrendben a z-0
+   * réteg ALÁ került: ott volt a DOM-ban, csak eltakarta a fátyol.
+   *
+   * A `z-10` ugyanabba a sávba emeli, ahol a tartalom van — a z-20-as
+   * fejléc és az alsó mobilsáv így továbbra is fölötte marad.
+   */
   return (
-    <footer className={`melykek-lablec ${alsoSav ? "pb-14 md:pb-0" : ""}`}>
+    <footer
+      className={`melykek-lablec relative z-10 ${alsoSav ? "pb-14 md:pb-0" : ""}`}
+    >
       <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-6 md:py-14">
         <div className="flex flex-col gap-3">
           <p className="text-h3 font-semibold tracking-tight text-accent-turquoise">
-            Munkaerőpiaac
+            Munkaerőpiac
           </p>
           {/* Ugyanaz a jelzővonal, ami az oldalfejeken — itt fehérből
               türkizbe, mert sötét alapon a mélykék vége nem látszana. */}
