@@ -5,3 +5,6 @@ data/*.db
 data/*.db-*
 tsconfig.tsbuildinfo
 .DS_Store
+
+# Helyben generált projektdokumentáció — nem a repóé
+projekt-terkep.html
