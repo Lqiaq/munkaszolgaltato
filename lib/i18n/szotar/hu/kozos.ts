@@ -92,6 +92,18 @@ export const kozos = {
     napja: tobb({ one: "{n} napja", other: "{n} napja" }),
   },
 
+  /** Az értesítés-nézet (`components/ertesitesek-nezet.tsx`) — jelöltnek és munkáltatónak közös. */
+  ertesitesek: {
+    cim: "Értesítések",
+    uresCim: "Nincs új értesítésed",
+    uresLeiras:
+      "Amint történik valami, itt jelenik meg — és szólunk a telefonodra is, ha engedélyezed.",
+    mirolCim: "Miről fogunk szólni",
+    hogyanCim: "Hogyan kapod majd meg",
+    telefon: "Értesítés a telefonodra — ingyenes, app telepítése nélkül",
+    email: "E-mail, ha azt szeretnéd",
+  },
+
   nemTalalhato: {
     cim: "Ez az oldal nem létezik",
     leiras:
