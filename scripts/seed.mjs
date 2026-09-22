@@ -24,7 +24,7 @@ async function vanMar(sql, args) {
   return eredmeny.rows.length > 0;
 }
 const most = Date.now();
-const jelszo = bcrypt.hashSync("tesztjelszo123", 10);
+const jelszo = bcrypt.hashSync("tesztjelszo123", 11);
 
 const JELOLTEK = [
   ["Targoncavezető", 8, "Komárom-Esztergom", "Tatabánya", 420000, 50, 1, 1, "B kategória, targoncavezetői engedély", "Raktárban dolgozom, targoncás engedéllyel. Több műszakot is vállalok."],

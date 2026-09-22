@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@libsql/client/web";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 /**
  * Állapotellenőrzés — `/api/allapot`.
@@ -13,8 +14,14 @@ import { createClient } from "@libsql/client/web";
  * értékét: a meghajtó ugyanis beleírja a kapott — esetleg elgépelt — értéket,
  * és így egy rossz helyre másolt token a válaszban kötne ki.
  *
- * ⚠️ Ez fejlesztést segítő végpont. Az éles indulás előtt vagy vedd ki, vagy
- * tedd belépéshez kötötté.
+ * ## Ki érheti el
+ *
+ * **Csak az, aki ismeri az `ALLAPOT_KULCS` környezeti változó értékét.**
+ * Hívás: `/api/allapot?kulcs=<érték>`. Ha a változó nincs beállítva, a
+ * végpont **nem létezik** (404) — tehát alapból zárva van.
+ *
+ * Miért nem belépéshez kötött: ez a végpont épp akkor kell, amikor az
+ * adatbázis nem működik — és akkor belépni sem lehet.
  */
 
 export const dynamic = "force-dynamic";
@@ -48,9 +55,28 @@ const VART_TABLAK = [
   "mentett_keresesek",
   "jelszo_tokenek",
   "poziciok",
+  "jelentkezesek",
+  "probalkozasok",
 ];
 
-export async function GET() {
+/**
+ * Állandó idejű összehasonlítás. Mindkét oldalt hash-eljük, hogy azonos
+ * hosszúak legyenek — a `timingSafeEqual` különben eldobná a különböző hosszt,
+ * és ez maga árulná el a kulcs hosszát.
+ */
+function kulcsEgyezik(kapott: string, vart: string) {
+  const a = createHash("sha256").update(kapott).digest();
+  const b = createHash("sha256").update(vart).digest();
+  return timingSafeEqual(a, b);
+}
+
+export async function GET(keres: NextRequest) {
+  const vartKulcs = process.env.ALLAPOT_KULCS;
+  const kapottKulcs = keres.nextUrl.searchParams.get("kulcs") ?? "";
+  if (!vartKulcs || !kulcsEgyezik(kapottKulcs, vartKulcs)) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const url = process.env.TURSO_DATABASE_URL;
   const token = process.env.TURSO_AUTH_TOKEN;
 

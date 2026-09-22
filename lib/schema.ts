@@ -226,6 +226,18 @@ export const jelentkezesek = sqliteTable("jelentkezesek", {
   createdAt: integer("created_at").notNull(),
 });
 
+/**
+ * Próbálkozás-korlátozás. Lásd `lib/korlatozas.ts`.
+ *
+ * A `kulcs` a szabály nevének és az azonosítónak a SHA-256 hash-e — az
+ * e-mail- és IP-cím nyíltan nem kerül ide. Nincs elsődleges kulcs: egy
+ * kulcshoz sok sor tartozik, a számolás a (kulcs, időpont) indexen fut.
+ */
+export const probalkozasok = sqliteTable("probalkozasok", {
+  kulcs: text("kulcs").notNull(),
+  idopont: integer("idopont").notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type Pozicio = typeof poziciok.$inferSelect;
 export type JeloltProfil = typeof jeloltProfilok.$inferSelect;

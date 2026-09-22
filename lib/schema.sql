@@ -123,3 +123,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS jelentkezes_egyedi_idx
   ON jelentkezesek(pozicio_id, jelolt_id);
 CREATE INDEX IF NOT EXISTS jelentkezes_pozicio_idx ON jelentkezesek(pozicio_id);
 CREATE INDEX IF NOT EXISTS jelentkezes_jelolt_idx ON jelentkezesek(jelolt_id);
+
+-- Próbálkozás-korlátozás (rate limiting).
+--
+-- Minden sor egy próbálkozás: belépés, regisztráció, jelszókérés. A kulcs a
+-- szabály nevének és az azonosítónak (e-mail- vagy IP-cím) a SHA-256 hash-e —
+-- személyes adat nyíltan nem kerül ide. A sorok 24 óra után törlődnek.
+CREATE TABLE IF NOT EXISTS probalkozasok (
+  kulcs TEXT NOT NULL,
+  idopont INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS probalkozas_kulcs_idx ON probalkozasok(kulcs, idopont);
