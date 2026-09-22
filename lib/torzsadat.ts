@@ -82,5 +82,13 @@ export const VEGZETTSEGEK = [
   "Főiskola, egyetem",
 ] as const;
 
+/**
+ * Műszakrend.
+ *
+ * Az érték az adatbázisban és az URL-ben is ez a magyar szöveg — a
+ * megjelenített címke nyelvenként más (`lib/i18n/cimkek.ts` → `muszakCimke`).
+ */
+export const MUSZAKOK = ["Egy műszak", "Két műszak", "Három műszak", "Rugalmas"] as const;
+
 export type Szakma = (typeof SZAKMAK)[number];
 export type Megye = (typeof MEGYEK)[number];

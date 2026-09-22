@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition, type CSSProperties } from "react";
 import { SlidersHorizontal, X, Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
-import { MEGYEK, MINIMALBER } from "@/lib/torzsadat";
+import { MEGYEK, MINIMALBER, MUSZAKOK } from "@/lib/torzsadat";
 
 /**
  * A publikus munkalehetőség-oldal szűrőpanelje.
@@ -21,7 +21,7 @@ import { MEGYEK, MINIMALBER } from "@/lib/torzsadat";
  * ugyanez a szűrőállapot lesz a jelölti profil kiindulópontja.
  */
 
-const MUSZAKOK = ["Egy műszak", "Két műszak", "Három műszak", "Rugalmas"];
+
 
 const UTVONAL = "/munkalehetosegek";
 
