@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { NextResponse, type NextRequest } from "next/server";
 import { munkamenetZar } from "@/lib/auth";
+import { nyelvVagyAlap, utvonal } from "@/lib/i18n/beallitas";
 
 /**
  * Kilépés.
@@ -27,6 +28,11 @@ export async function POST(keres: NextRequest) {
     }
   }
 
+  // A nyelv rejtett mezőben jön: az /api útvonalon nem fut middleware, tehát
+  // nincs `x-nyelv` fejléc. Ismeretlen értékre a magyar főoldal.
+  const adat = await keres.formData().catch(() => null);
+  const nyelv = nyelvVagyAlap(adat?.get("nyelv"));
+
   await munkamenetZar();
-  redirect("/");
+  redirect(utvonal(nyelv, "/"));
 }

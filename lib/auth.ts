@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
@@ -121,8 +122,13 @@ export async function munkamenetZar() {
   sutik.delete(MUNKAMENET_SUTI);
 }
 
-/** A belépett felhasználó, vagy null. Lejárt munkamenetet automatikusan takarít. */
-export async function belepettFelhasznalo(): Promise<User | null> {
+/**
+ * A belépett felhasználó, vagy null. Lejárt munkamenetet automatikusan takarít.
+ *
+ * `cache`: egy kérésen belül a layout, a fejléc és a lábléc is megkérdezi —
+ * így csak egyszer megy le az adatbázisba.
+ */
+export const belepettFelhasznalo = cache(async (): Promise<User | null> => {
   const sutik = await cookies();
   const token = sutik.get(MUNKAMENET_SUTI)?.value;
   if (!token) return null;
@@ -143,7 +149,7 @@ export async function belepettFelhasznalo(): Promise<User | null> {
   }
 
   return sor.user;
-}
+});
 
 export async function felhasznaloEmailAlapjan(email: string) {
   return db

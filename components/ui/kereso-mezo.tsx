@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useNyelviRouter } from "@/lib/i18n/kliens";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export function KeresoMezo({
   cimke: string;
   placeholder: string;
 }) {
-  const router = useRouter();
+  const router = useNyelviRouter();
   const params = useSearchParams();
   const urlErtek = params.get("q") ?? "";
   const [ertek, setErtek] = useState(urlErtek);

@@ -1,12 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MUNKAMENET_SUTI } from "@/lib/suti";
+import { ALAPNYELV, nyelvNelkul, utvonal } from "@/lib/i18n/beallitas";
 
 /**
- * Minden oldalkérés első állomása. Két dolga van:
+ * Minden oldalkérés első állomása. Három dolga van:
  *
- * 1. **Content Security Policy** — kérésenként új nonce-szal.
- * 2. **Belépés-védelem** a védett útvonalakon, ami megjegyzi, hova tartott a
- *    felhasználó.
+ * 1. **Nyelv** — az URL előtagjából (`/en`, `/uk`), vagy magyar, ha nincs.
+ * 2. **Belépés-védelem** a védett útvonalakon.
+ * 3. **Content Security Policy** — kérésenként új nonce-szal.
+ *
+ * ## A nyelv
+ *
+ * A magyar oldalak előtag nélkül élnek (`/munkalehetosegek`), belül viszont a
+ * `[lang]` szegmens alatt futnak. Ezért az előtag nélküli kérést
+ * **átírjuk** (rewrite) `/hu/...`-ra — a látogató ebből semmit nem lát, az URL
+ * nem változik. A kifejezetten `/hu/...` alakú címet viszont **átirányítjuk**
+ * az előtag nélkülire, hogy egy oldalnak ne legyen két címe.
+ *
+ * A nyelvet az `x-nyelv` kérésfejlécbe is beírjuk: a szerveroldali műveletek
+ * és a mélyen beágyazott komponensek innen tudják, milyen nyelven
+ * válaszoljanak (`lib/i18n/index.ts` → `aktualisNyelv`).
  *
  * ## A CSP és a nonce
  *
@@ -19,8 +32,7 @@ import { MUNKAMENET_SUTI } from "@/lib/suti";
  * A Next a kérés fejlécéből olvassa ki a nonce-ot, és maga teszi rá a saját
  * szkriptjeire. ⚠️ Ehhez **minden oldalnak dinamikusan kell renderelődnie**:
  * egy építéskor előre legyártott oldalban nincs nonce, és a szkriptjei nem
- * futnának. Ezt a gyökérlayout biztosítja, amelyik kiolvassa az `x-nonce`
- * fejlécet.
+ * futnának. Ezt a gyökérlayout biztosítja, amelyik kiolvassa a fejléceket.
  *
  * `style-src 'unsafe-inline'`: a felület néhány helyen `style` attribútumot
  * használ (dinamikus szélességek, színátmenetek). Stílus-injektálással nem
@@ -57,28 +69,46 @@ function cspFejlec(nonce: string): string {
 }
 
 export function middleware(keres: NextRequest) {
-  const utvonal = keres.nextUrl.pathname;
+  const { pathname, search } = keres.nextUrl;
+  const { nyelv: elotag, ut } = nyelvNelkul(pathname);
+
+  // ---- /hu/... → előtag nélküli cím --------------------------------------
+  if (elotag === ALAPNYELV) {
+    const cel = keres.nextUrl.clone();
+    cel.pathname = ut;
+    return NextResponse.redirect(cel, 308);
+  }
+
+  const nyelv = elotag ?? ALAPNYELV;
 
   // ---- Belépés-védelem ---------------------------------------------------
-  const vedettE = VEDETT.some(
-    (p) => utvonal === p || utvonal.startsWith(`${p}/`)
-  );
+  const vedettE = VEDETT.some((p) => ut === p || ut.startsWith(`${p}/`));
   if (vedettE && !keres.cookies.has(MUNKAMENET_SUTI)) {
-    const cel = new URL("/belepes", keres.url);
+    const cel = new URL(utvonal(nyelv, "/belepes"), keres.url);
     // A keresési paramétereket is visszük — egy megkezdett keresés ne vesszen el.
-    cel.searchParams.set("tovabb", utvonal + keres.nextUrl.search);
+    cel.searchParams.set("tovabb", pathname + search);
     return NextResponse.redirect(cel);
   }
 
-  // ---- CSP ---------------------------------------------------------------
+  // ---- Fejlécek ------------------------------------------------------------
   const nonce = btoa(crypto.randomUUID());
   const csp = cspFejlec(nonce);
 
   const keresFejlecek = new Headers(keres.headers);
   keresFejlecek.set("x-nonce", nonce);
+  keresFejlecek.set("x-nyelv", nyelv);
   keresFejlecek.set("Content-Security-Policy", csp);
 
-  const valasz = NextResponse.next({ request: { headers: keresFejlecek } });
+  let valasz: NextResponse;
+  if (elotag === null) {
+    // Magyar oldal: belül a /hu alatt fut, kívül előtag nélkül látszik.
+    const cel = keres.nextUrl.clone();
+    cel.pathname = ut === "/" ? `/${ALAPNYELV}` : `/${ALAPNYELV}${ut}`;
+    valasz = NextResponse.rewrite(cel, { request: { headers: keresFejlecek } });
+  } else {
+    valasz = NextResponse.next({ request: { headers: keresFejlecek } });
+  }
+
   valasz.headers.set("Content-Security-Policy", csp);
   return valasz;
 }
@@ -86,17 +116,13 @@ export function middleware(keres: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Minden oldal, kivéve a statikus erőforrásokat és a képoptimalizálót —
-     * azokhoz nem kell CSP, és a middleware csak lassítaná őket. Az előre
-     * betöltő (prefetch) kéréseket is kihagyjuk, ahogy a Next ajánlja.
+     * Minden oldal, kivéve az API-t, a statikus erőforrásokat, a
+     * képoptimalizálót és a keresőrobotoknak szóló fájlokat.
+     *
+     * ⚠️ Az előre betöltő (prefetch) kéréseket NEM hagyjuk ki, pedig a Next ezt
+     * ajánlja a CSP-hez: a magyar oldalak csak az átíráson keresztül érhetők
+     * el, és egy átírás nélküli prefetch 404-et kapna.
      */
-    {
-      source:
-        "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|webp|svg|ico)$).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
+    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|webp|svg|ico|txt|xml)$).*)",
   ],
 };

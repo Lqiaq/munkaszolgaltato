@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { atiranyit } from "@/lib/i18n/atiranyit";
 import { z } from "zod";
 import {
   felhasznaloEmailAlapjan,
@@ -89,7 +89,7 @@ export async function belepes(
 
   // Ha védett oldalról irányítottuk ide, oda visszük vissza.
   const tovabb = biztonsagosUtvonal(adat.get("tovabb"));
-  redirect(tovabb ?? kezdolap(felhasznalo.role));
+  await atiranyit(tovabb ?? kezdolap(felhasznalo.role));
 }
 
 const regisztracioSema = z.object({
@@ -171,5 +171,5 @@ export async function regisztracio(
   await munkamenetIndit(userId);
 
   const tovabb = biztonsagosUtvonal(adat.get("tovabb"));
-  redirect(tovabb ?? kezdolap(szerep));
+  await atiranyit(tovabb ?? kezdolap(szerep));
 }
