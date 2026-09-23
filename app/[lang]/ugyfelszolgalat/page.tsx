@@ -142,6 +142,9 @@ export default async function UgyfelszolgalatOldal({ params }: Props) {
       <script
         type="application/ld+json"
         nonce={nonce}
+        // A böngésző biztonsági okból elrejti a nonce értékét a DOM-ban (üres
+        // szöveget ad vissza), ezért a React eltérést látna. Ismert, ártalmatlan.
+        suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLd(gyikAdat) }}
       />
     </>

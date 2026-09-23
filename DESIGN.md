@@ -459,6 +459,42 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   Az arckép a jelölt saját profilját teszi teljessé; a rangsor arc nélkül marad,
   hogy a sorrendbe ne szólhasson bele az, ami nem tartozik a munkára
 
+### Felületi nyelvválasztó *(`components/nyelvvalaszto.tsx`)*
+- **Nem azonos** a fenti Nyelvválasztóval — az a profil nyelvtudás-mezője, ez a
+  felület nyelvét váltja (magyar · angol · ukrán)
+- Gomb: földgömb ikon + kétbetűs jel (`HU`/`EN`/`UA`) + nyíl; lenyíló menü
+- A menüben **minden nyelv a saját nyelvén** áll („Українська", nem „Ukrán") —
+  aki az oldal mostani nyelvét nem érti, a sajátját akkor is felismeri
+- Ugyanarra az oldalra visz a másik nyelven, a keresési paraméterekkel együtt
+- **Két helyen:** a fejlécben, és a láblécben — belépve mobilon nincs felső
+  sáv, az alsó menübe pedig már nem fér
+- Kattintás kívülre vagy Escape bezárja; `aria-expanded`, `hreflang`, `lang`
+- A menü linkjei a nyers `next/link`-et használják, nem a nyelvtudatos
+  `Link`-et — az a magyar (előtag nélküli) célt az aktuális nyelvre fordítaná
+
+### JelszóMező *(`components/jelszo-mezo.tsx`)*
+- Jelszómező **élő erősségjelzővel** — regisztráció és új jelszó
+- Négyrészes sáv (piros → sárga → zöld) **és** szöveges szint mellette: a
+  szín nem hordoz egyedül jelentést
+- Alatta egyetlen mondat: üresen a tipp, gépelés közben a legelső hiba
+- Megjelenítés-kapcsoló (szem ikon): telefonon a legtöbb elgépelés abból jön,
+  hogy a látogató nem látja, mit ír
+- **Nincs `aria-live`** — minden leütésnél felolvasná az állapotot. A leírás
+  `aria-describedby`-jal kötött; a végső ítéletet a szerver hibaüzenete adja
+- ⚠️ Csak kényelem: a szerver ugyanazzal a függvénnyel utasít el
+
+### Megkeresés-mockup *(`components/hero-mockup.tsx`, csak a nyitóoldalon)*
+- Telefonkeretben egy **megkeresés**: „{cég} szeretne beszélni veled", a
+  pozíció, a bér, és alatta **a jelölt feltételei, egyenként kipipálva**
+- Ez a fordított keresés pillanata: a látogató *látja*, miért talált rá a
+  munkáltató. A pipák lépcsőzetes érkezése (`.feltetel-pipa`) adatot kódol,
+  nem dísz
+- A kártyák 4,2 másodpercenként váltanak; a korábbi lüktető csengő kikerült —
+  nem hordozott információt
+- ⚠️ **Belépve nem jelenik meg.** A jelölti áttekintőn úgy nézne ki, mintha
+  valódi megkeresés érkezett volna. Ott a saját adataiból épülő állapotkártya
+  áll: „Ez alapján találnak meg"
+
 ### Lenyíló *(gyakori kérdések)*
 - **Struktúra:** `<button aria-expanded aria-controls>` + `role="region"` panel
 - **Nyitás:** a keret magassága **mért értékre** animál (260ms), a szöveg
@@ -490,9 +526,15 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 
 ### Mélykék felületek
 - `--accent-deep` alap, fehér szöveg (mért kontraszt: **11,8:1**)
-- **Három helyen:** a **lábléc**, a **fejlécsáv** (`.melykek-sav`) és a
-  **munkáltatói hero**. A fejléc és a lábléc közrefogja a fehér tartalmat,
-  mint egy keret
+- **Négy helyen:** a **lábléc**, a **fejlécsáv** (`.melykek-sav`), a
+  **munkáltatói hero**, és a nyitóoldal meg a Hogyan működik oldal
+  **munkáltatói sávja** (`.melykek-lablec` szakaszként). A fejléc és a lábléc
+  közrefogja a fehér tartalmat, mint egy keret
+- **A munkáltatói sáv miért mélykék:** a nyitóoldal két közönségnek szól. A
+  jelölt útja világos kártyákon, a munkáltatóé ugyanabban a mélykékben, mint
+  a munkáltatói felület — így a két közönség vizuálisan is elválik, és a
+  munkáltató már a nyitóoldalon látja, milyen színű világba lép be. A sávban
+  a gomb fehér alap + mélykék felirat, a felirat-címke türkiz
 - **A fejléc görgetés közben a helyén marad** (`sticky top-0 z-20`), belépve és
   kilépve egyaránt. Korábban csak az `AppNav` volt ragadós, a publikus fejléc
   elgörgött — a két állapot máshogy viselkedett
@@ -500,8 +542,6 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   ugyanazt a sávot kapják — a látogató nem vált „másik termékre" a belépéssel.
   A sötét sávon az elsődleges gomb **fehér alap + mélykék felirat**, mert az
   akcentuskék gomb mélykéken alig válik el
-- ⚠️ Korábban itt az állt, hogy a lábléc a rendszer egyetlen sötét felülete.
-  Ha a fenti ág bekerül a `main`-be, ez a mondat véglegesen érvényét veszti
 - Bal oldalt névjegy + jelzővonal (itt fehérből türkizbe, mert sötéten a
   mélykék vége nem látszana), jobb oldalt a linkrács
 - Alul elválasztott sávban a fejlesztési figyelmeztetés
@@ -513,8 +553,15 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   pedig a fejlécben van
 
 ### AppNav
-- Mobil: alsó fix sáv, 3–4 elem, ikon + 12px címke, 56px magas
-- Asztali: felső sáv, bal logó, középen szekciók, jobbra fiók
+- Mobil: alsó fix sáv, 4–5 elem, ikon + 12px címke, 56px magas
+- Asztali: felső sáv, bal logó, középen szekciók, jobbra ügyfélszolgálat,
+  nyelvválasztó és kilépés
+- **A sorrend a termékmodellt követi (fordított keresés):**
+  - jelölt: Áttekintés · **Profilom** · Értesítések · Munkák · Jelentkezéseim —
+    a profil a második, mert az hozza el a munkáltatót; a böngészés hátul
+  - munkáltató: Áttekintés · **Jelöltkeresés** · Pozícióim · Értesítések —
+    a keresés a második, mert azért fizet
+- Az aktív pontot **nyelvi előtag nélkül** nézzük (`/en/jelolt` = `/jelolt`)
 - Aktív elem: akcentus ikon + címke, nem háttérszín
 - **Belépve ez a fejléc mindenhol.** A munkalehetőségek, az ügyfélszolgálat és
   az adatkezelés publikus útvonalon él, de a belépett felhasználónak ezek is a
@@ -557,6 +604,9 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   hordoz**: statikus sávsorban a szem leolvassa a számokat, kinövő sávoknál
   viszont *látja*, mennyivel jobb az első a másodiknál — és pont ezért fizet a
   munkáltató. `scaleX`, tehát nem tördel újra semmit.
+- **A nyitóoldalon két mozgás van, és ez a felső határ:** a megkeresés-mockup
+  (kártyaváltás + lépcsőzetes pipák — a párosítás pillanata) és a
+  szakmaszalag (a kínálat szélessége). Minden más álló.
 - **A szabály nem „egy animáció laponként", hanem „minden animáció kódoljon
   adatot".** A munkáltatói áttekintőn a sávok a rangsor különbségeit és a
   megoszlás arányait mutatják. Díszítő mozgás nem kerülhet a felületre.
@@ -630,3 +680,21 @@ csak ne ez legyen az első, amit a látogató a termékről megtud.
 
 > A modell a fejlesztés során **háromszor** változott. Új szöveg írásakor ezt
 > a szakaszt kell átfutni.
+
+### Többnyelvűség *(magyar · angol · ukrán)*
+
+- **A magyar a forrás.** Új szöveg előbb a `lib/i18n/szotar/hu/` névtereibe
+  kerül; az angol és az ukrán típusa ebből származik, tehát fordítás nélkül nem
+  fordul le.
+- **Beégetett szöveg nincs a komponensekben.** A közös UI-komponensek
+  (`VisszaLink`, `ProgressMeter`, `Elvalaszto`, `IlleszkedesJelzo`,
+  `KeresoMezo`) a feliratukat **kötelező** propként kapják — magyar alapérték
+  nem szivároghat át egy angol oldalra.
+- **A szórend nyelvenként más.** Szótárdarabokat soha nem fűzünk össze;
+  helyőrző van (`{n}`, `{ceg}`) és `kitolt()`. Szám utáni főnévhez `tobb()` —
+  az ukrán háromféleképpen ragoz.
+- **Törzsadat:** az érték (szakma, műszak) magyar marad az adatbázisban, csak a
+  címke fordul. A megyék és a települések tulajdonnevek — nem fordulnak.
+- **Megszólítás:** magyarul tegeződve, angolul közvetlen „you", ukránul „ти".
+- **Hosszabb szövegre kell tervezni.** Az ukrán és az angol felirat gyakran
+  hosszabb a magyarnál — gomb, címke, menüpont ne legyen fix szélességű.
