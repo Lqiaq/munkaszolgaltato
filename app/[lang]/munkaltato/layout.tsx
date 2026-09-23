@@ -27,7 +27,7 @@ export default async function MunkaltatoLayout({
     <>
       <PublicHeader />
       {/* pb-14 mobilon: az alsó fix navigáció (56px) alá ne csússzon a lábléc */}
-      <div className="pb-14 md:pb-0">
+      <div className="pb-14 lg:pb-0">
         <main className="mx-auto max-w-[1180px] px-4 pb-16 pt-8 md:px-6 md:pb-20">
           {children}
         </main>

@@ -82,14 +82,16 @@ export function Nyelvvalaszto({
         aria-expanded={nyitva}
         aria-controls={listaId}
         onClick={() => setNyitva((v) => !v)}
-        className={`inline-flex h-11 items-center gap-1.5 rounded-md px-2.5
+        className={`inline-flex h-11 items-center gap-1.5 rounded-md px-2 sm:px-2.5
                     text-body-sm font-medium transition-colors duration-150
                     ease-out ${gombStilus}`}
       >
         <Globe className="size-4" aria-hidden />
         <span>{NYELV_ROVID[nyelv]}</span>
+        {/* A legkeskenyebb telefonokon (360px alatt) a nyíl nélkül fér ki a
+            fejléc sora — a földgömb és a nyelvkód magában is gombnak látszik. */}
         <ChevronDown
-          className={`size-3.5 transition-transform duration-150 ${nyitva ? "rotate-180" : ""}`}
+          className={`size-3.5 transition-transform duration-150 max-[359px]:hidden ${nyitva ? "rotate-180" : ""}`}
           aria-hidden
         />
       </button>

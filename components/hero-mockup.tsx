@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { BellRing, Check, Wallet } from "lucide-react";
+import { Check, Megaphone, MoveRight, Wallet } from "lucide-react";
+import Link from "@/components/hivatkozas";
 import type { Szotar } from "@/lib/i18n/szotar/hu";
 import { forint, kitolt } from "@/lib/i18n/sablon";
 import { useNyelv } from "@/lib/i18n/kliens";
@@ -26,6 +27,14 @@ import { useNyelv } from "@/lib/i18n/kliens";
  *
  * A korábbi változat csengője minden váltásnál lüktetett — az nem hordozott
  * információt, ezért kikerült.
+ *
+ * ## A fejléc hirdetési felület
+ *
+ * A telefon teteje nem „Új megkeresés", hanem egy felhívás a cégeknek:
+ * „Szeretnél itt szerepelni?" — az ügyfélszolgálatra visz. Ez az egyetlen
+ * valódi, kattintható elem; a telefon többi része illusztráció, ezért az
+ * `aria-hidden` csak azt takarja, a linket nem (rejtett részben lévő link
+ * fókuszálható lenne, de a felolvasó nem mondaná be).
  *
  * Csökkentett mozgás mellett nincs váltás és nincs pipálás: az első
  * megkeresés áll kint, minden pipával.
@@ -89,9 +98,10 @@ export function HeroMockup({
   const p = peldak[index];
 
   return (
-    <div className="relative mx-auto w-full max-w-[348px]" aria-hidden>
+    <div className="relative mx-auto w-full max-w-[348px]">
       {/* Halvány másodlagos kártya — jelzi, hogy több megkeresés is jöhet */}
       <div
+        aria-hidden
         className="absolute inset-x-6 top-6 h-44 rounded-lg border border-border-default
                    bg-surface-secondary opacity-60"
       />
@@ -102,19 +112,33 @@ export function HeroMockup({
         style={{ boxShadow: "0 12px 32px rgba(9,11,12,0.16)" }}
       >
         <div className="rounded-[1.5rem] bg-surface-sunken p-5">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="inline-flex size-8 items-center justify-center rounded-pill bg-accent-soft">
-              <BellRing className="size-4 text-accent-primary" />
+          <Link
+            href="/ugyfelszolgalat"
+            className="group -mx-2 -mt-2 mb-2 flex min-h-11 items-center gap-3 rounded-md
+                       px-2 py-2 transition-colors duration-150 ease-out
+                       hover:bg-surface-secondary"
+          >
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-pill bg-accent-soft">
+              <Megaphone className="size-4 text-accent-primary" aria-hidden />
             </span>
-            <span className="text-body-sm font-medium text-text-secondary">
-              {szovegek.fejlec}
+            <span className="flex min-w-0 flex-col leading-snug">
+              <span className="text-body-sm font-semibold text-text-primary">
+                {szovegek.hirdetes.kerdes}
+              </span>
+              <span className="inline-flex items-center gap-1 text-caption font-medium text-accent-primary group-hover:underline">
+                {szovegek.hirdetes.link}
+                <MoveRight
+                  className="size-3.5 shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </span>
             </span>
-          </div>
+          </Link>
 
           {/* Fix magasság, hogy váltáskor ne ugráljon a keret — a ráhagyás egy
               két sorba törő cégnévre és pozíciónévre is elég. overflow-hidden:
               a felülről érkező kártya ne lógjon ki. */}
-          <div className="min-h-[318px] overflow-hidden">
+          <div className="min-h-[318px] overflow-hidden" aria-hidden>
             <div
               key={index}
               className={`rounded-lg border border-border-default bg-surface-primary p-5
@@ -179,7 +203,7 @@ export function HeroMockup({
           {/* Pöttyök — enélkül a cserélődő kártya hibának tűnhet.
               Mindegyik FIX szélességű sávban ül: így az aktív pötty
               nyúlása nem tolja el a sor közepét. */}
-          <div className="mt-4 flex justify-center gap-1.5">
+          <div className="mt-4 flex justify-center gap-1.5" aria-hidden>
             {peldak.map((_, i) => (
               <span key={i} className="flex w-6 justify-center">
                 <span
@@ -194,7 +218,7 @@ export function HeroMockup({
             ))}
           </div>
 
-          <p className="mt-4 text-balance text-center text-body-sm text-text-tertiary">
+          <p className="mt-4 text-balance text-center text-body-sm text-text-tertiary" aria-hidden>
             {szovegek.lablec}
           </p>
         </div>

@@ -83,10 +83,6 @@ export async function PublicHeader() {
             {f.ugyfelszolgalat}
           </Link>
 
-          <Suspense fallback={null}>
-            <Nyelvvalaszto cimke={t.kozos.nyelvvalaszto.cimke} />
-          </Suspense>
-
           {felhasznalo ? (
             <ButtonLink
               href={u(kezdolap(felhasznalo.role))}
@@ -108,6 +104,13 @@ export async function PublicHeader() {
               </ButtonLink>
             </>
           )}
+
+          {/* A nyelvválasztó a sor legvégén, elválasztva: nem menüpont, hanem
+              beállítás — a linkek és a gombok között elveszett. */}
+          <span aria-hidden className="mx-1 h-6 w-px bg-white/20 sm:mx-1.5 md:mx-2" />
+          <Suspense fallback={null}>
+            <Nyelvvalaszto cimke={t.kozos.nyelvvalaszto.cimke} />
+          </Suspense>
         </nav>
       </div>
     </header>
@@ -153,7 +156,7 @@ export async function PublicFooter() {
    */
   return (
     <footer
-      className={`melykek-lablec relative z-10 ${alsoSav ? "pb-14 md:pb-0" : ""}`}
+      className={`melykek-lablec relative z-10 ${alsoSav ? "pb-14 lg:pb-0" : ""}`}
     >
       <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-6 md:py-14">
         <div className="flex flex-col gap-3">
@@ -196,11 +199,11 @@ export async function PublicFooter() {
           </Suspense>
 
           {/*
-            Kilépés — csak mobilon és csak belépve. Asztali gépen a fejlécben
+            Kilépés — csak 1024px alatt és csak belépve. Szélesebben a fejlécben
             ott van, az alsó fix navigációba viszont nem fér ki.
           */}
           {felhasznalo && (
-            <form action="/api/kilepes" method="post" className="md:hidden">
+            <form action="/api/kilepes" method="post" className="lg:hidden">
               <input type="hidden" name="nyelv" value={nyelv} />
               <button
                 type="submit"

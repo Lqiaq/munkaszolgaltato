@@ -40,7 +40,7 @@ export default async function JeloltLayout({
     <>
       <PublicHeader />
       {/* pb-14 mobilon: az alsó fix navigáció (56px) alá ne csússzon a lábléc */}
-      <div className="pb-14 md:pb-0">
+      <div className="pb-14 lg:pb-0">
         <main>{children}</main>
         <PublicFooter />
       </div>

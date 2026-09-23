@@ -99,10 +99,16 @@ export function AppNav({
   return (
     <>
       {/* Asztali — felső sáv, tengerkéken. A fehér szöveg mért kontrasztja a
-          mélykéken 11,8:1 — ugyanaz a szín és arány, mint a láblécnél. */}
+          mélykéken 11,8:1 — ugyanaz a szín és arány, mint a láblécnél.
+
+          1024px-től, nem 768-tól: ukránul a sor természetes szélessége
+          ~1070px, tableten a lap oldalra görgethetővé vált tőle. Tableten
+          ezért az alsó fix sáv fut, mint telefonon. 1280px alatt a szerepkör
+          felirata és a menüpontok ikonja elmarad, az ügyfélszolgálatnak csak
+          az ikonja marad — így ukránul is egy sorba fér. */}
       <nav
         aria-label={szovegek.nav.fo}
-        className="melykek-sav sticky top-0 z-20 hidden backdrop-blur md:block"
+        className="melykek-sav sticky top-0 z-20 hidden backdrop-blur lg:block"
       >
         <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-6 px-6">
           <Link
@@ -110,7 +116,7 @@ export function AppNav({
             className="text-body font-semibold tracking-tight text-white"
           >
             {szovegek.marka}
-            <span className="ml-2 text-caption font-normal text-white/60">
+            <span className="ml-2 hidden text-caption font-normal text-white/60 xl:inline">
               {szerep}
             </span>
           </Link>
@@ -130,7 +136,7 @@ export function AppNav({
                                     : "text-white/75"
                                 }`}
                   >
-                    <Icon className="size-4" aria-hidden />
+                    <Icon className="hidden size-4 xl:block" aria-hidden />
                     {cimke}
                   </Link>
                 </li>
@@ -141,17 +147,16 @@ export function AppNav({
           <div className="ml-auto flex items-center gap-1">
             <Link
               href={u("/ugyfelszolgalat")}
+              aria-label={szovegek.ugyfelszolgalat}
+              title={szovegek.ugyfelszolgalat}
               className="inline-flex h-10 items-center gap-2 rounded-md px-3
                          text-body-sm font-medium text-white/75
                          transition-colors duration-150 ease-out
                          hover:bg-white/10 hover:text-white"
             >
               <LifeBuoy className="size-4" aria-hidden />
-              {szovegek.ugyfelszolgalat}
+              <span className="hidden xl:inline">{szovegek.ugyfelszolgalat}</span>
             </Link>
-            <Suspense fallback={null}>
-              <Nyelvvalaszto cimke={szovegek.nyelv} />
-            </Suspense>
             <form action="/api/kilepes" method="post">
               <input type="hidden" name="nyelv" value={nyelv} />
               <button
@@ -163,6 +168,11 @@ export function AppNav({
                 {szovegek.kilepes}
               </button>
             </form>
+            {/* Mint a publikus fejlécben: a nyelv a sor végén, elválasztva. */}
+            <span aria-hidden className="mx-2 h-6 w-px bg-white/20" />
+            <Suspense fallback={null}>
+              <Nyelvvalaszto cimke={szovegek.nyelv} />
+            </Suspense>
           </div>
         </div>
       </nav>
@@ -171,7 +181,7 @@ export function AppNav({
       <nav
         aria-label={szovegek.nav.fo}
         className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle
-                   bg-surface-elevated md:hidden"
+                   bg-surface-elevated lg:hidden"
         style={{ boxShadow: "0 -8px 24px rgba(9,11,12,0.06)" }}
       >
         <ul className="flex">

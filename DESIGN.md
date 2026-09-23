@@ -468,6 +468,9 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 - Ugyanarra az oldalra visz a másik nyelven, a keresési paraméterekkel együtt
 - **Két helyen:** a fejlécben, és a láblécben — belépve mobilon nincs felső
   sáv, az alsó menübe pedig már nem fér
+- **A fejlécben a sor legvégén áll**, a regisztráció (belépve: a kilépés)
+  után, egy halvány függőleges vonallal elválasztva. Nem menüpont, hanem
+  beállítás — a linkek és a gombok között elveszett
 - Kattintás kívülre vagy Escape bezárja; `aria-expanded`, `hreflang`, `lang`
 - A menü linkjei a nyers `next/link`-et használják, nem a nyelvtudatos
   `Link`-et — az a magyar (előtag nélküli) célt az aktuális nyelvre fordítaná
@@ -486,6 +489,10 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 ### Megkeresés-mockup *(`components/hero-mockup.tsx`, csak a nyitóoldalon)*
 - Telefonkeretben egy **megkeresés**: „{cég} szeretne beszélni veled", a
   pozíció, a bér, és alatta **a jelölt feltételei, egyenként kipipálva**
+- **A fejléce hirdetési felület:** „Szeretnél itt szerepelni? Vedd fel velünk
+  a kapcsolatot →" (megafon ikon, az ügyfélszolgálatra visz). Ez a mockup
+  egyetlen kattintható része — az `aria-hidden` csak az illusztrációt
+  takarja, a linket nem
 - Ez a fordított keresés pillanata: a látogató *látja*, miért talált rá a
   munkáltató. A pipák lépcsőzetes érkezése (`.feltetel-pipa`) adatot kódol,
   nem dísz
@@ -526,9 +533,11 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
 
 ### Mélykék felületek
 - `--accent-deep` alap, fehér szöveg (mért kontraszt: **11,8:1**)
-- **Négy helyen:** a **lábléc**, a **fejlécsáv** (`.melykek-sav`), a
-  **munkáltatói hero**, és a nyitóoldal meg a Hogyan működik oldal
-  **munkáltatói sávja** (`.melykek-lablec` szakaszként). A fejléc és a lábléc
+- **Öt helyen:** a **lábléc**, a **fejlécsáv** (`.melykek-sav`), a
+  **munkáltatói hero**, a nyitóoldal meg a Hogyan működik oldal
+  **munkáltatói sávja** (`.melykek-lablec` szakaszként), és a nyitóoldal
+  **záró kártyája** (`.zaro-kartya`: türkiz derengés a jobb felső sarokban,
+  halvány rács a jobb szélen, a szöveg a sötét bal oldalon). A fejléc és a lábléc
   közrefogja a fehér tartalmat, mint egy keret
 - **A munkáltatói sáv miért mélykék:** a nyitóoldal két közönségnek szól. A
   jelölt útja világos kártyákon, a munkáltatóé ugyanabban a mélykékben, mint
@@ -553,9 +562,14 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   pedig a fejlécben van
 
 ### AppNav
-- Mobil: alsó fix sáv, 4–5 elem, ikon + 12px címke, 56px magas
-- Asztali: felső sáv, bal logó, középen szekciók, jobbra ügyfélszolgálat,
-  nyelvválasztó és kilépés
+- Mobil és tablet (**1024px alatt**): alsó fix sáv, 4–5 elem, ikon + 12px
+  címke, 56px magas. A felső sáv csak 1024px-től jön: ukránul a sora ~1070px
+  széles, 768-on a lap oldalra görgethető lett tőle
+- 1024–1279px között a szerepkör-felirat és a menüpontok ikonja elmarad, az ügyfélszolgálatnak csak
+  az ikonja látszik (`aria-label`-lel)
+- Asztali: felső sáv, bal logó, középen szekciók, jobbra ügyfélszolgálat és
+  kilépés, majd **függőleges elválasztó után a nyelvválasztó** — a sor
+  legvégén, ugyanúgy, mint a publikus fejlécben
 - **A sorrend a termékmodellt követi (fordított keresés):**
   - jelölt: Áttekintés · **Profilom** · Értesítések · Munkák · Jelentkezéseim —
     a profil a második, mert az hozza el a munkáltatót; a böngészés hátul
@@ -604,9 +618,14 @@ Sugár-rendszer (squircle-érzet, nem blob): `--radius-sm 8px` ·
   hordoz**: statikus sávsorban a szem leolvassa a számokat, kinövő sávoknál
   viszont *látja*, mennyivel jobb az első a másodiknál — és pont ezért fizet a
   munkáltató. `scaleX`, tehát nem tördel újra semmit.
-- **A nyitóoldalon két mozgás van, és ez a felső határ:** a megkeresés-mockup
-  (kártyaváltás + lépcsőzetes pipák — a párosítás pillanata) és a
-  szakmaszalag (a kínálat szélessége). Minden más álló.
+- **A nyitóoldalon három mozgás van, és ez a felső határ:** a
+  megkeresés-mockup (kártyaváltás + lépcsőzetes pipák — a párosítás
+  pillanata), a szakmaszalag (a kínálat szélessége), és a **görgetési
+  feltűnés** (`.gorgetve-feltunik`): a hero alatti szakaszok belépéskor 24px-ről
+  előúsznak, átlátszóból teljesre. Ez utóbbi tisztán CSS
+  (`animation-timeline: view()`), a görgetés hajtja; ahol a böngésző nem
+  ismeri, vagy csökkentett mozgás van beállítva, a szakasz egyszerűen ott van.
+  Minden más álló.
 - **A szabály nem „egy animáció laponként", hanem „minden animáció kódoljon
   adatot".** A munkáltatói áttekintőn a sávok a rangsor különbségeit és a
   megoszlás arányait mutatják. Díszítő mozgás nem kerülhet a felületre.

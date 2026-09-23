@@ -3,6 +3,7 @@ import Image from "next/image";
 import {
   BellRing,
   Brain,
+  Check,
   CircleCheck,
   Clock,
   Eye,
@@ -60,7 +61,13 @@ const MIERT_IKONOK = [Clock, CircleCheck, ShieldCheck];
  *    munkáltató már itt látja, milyen színű világba lép be.
  * 5. **Miért más** — és ott a személyiség-alapú párosítás, „Hamarosan"
  *    jelvénnyel, mert a tesztek még nem készültek el.
- * 6. **Záró felhívás.**
+ * 6. **Záró felhívás** — mélykék kártya, rajta a mockup pipáinak visszhangja.
+ *
+ * ## Görgetés
+ *
+ * A hero alatti szakaszok görgetéskor finoman előúsznak (`.gorgetve-feltunik`,
+ * tisztán CSS). A hero és a szakmaszalag nem — azok már betöltéskor látszanak,
+ * és van saját mozgásuk.
  *
  * A böngészés (Munkalehetőségek) mellékút: a fejlécben és a láblécben elérhető,
  * de a nyitóoldalon nem ez a cselekvésre hívás.
@@ -136,7 +143,7 @@ export default async function Nyitooldal({ params }: Props) {
         </section>
 
         {/* Jelöltnek — három lépés. Ez valódi sorrend, ezért számozott. */}
-        <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
+        <section className="gorgetve-feltunik mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
           <p className="text-overline font-semibold uppercase tracking-wider text-accent-primary">
             {f.jeloltLepesek.felirat}
           </p>
@@ -170,7 +177,7 @@ export default async function Nyitooldal({ params }: Props) {
             áttekintő heroja és a lábléc: a munkáltató itt már a saját világát
             látja. A fehér szöveg kontrasztja mélykéken 11,8:1. */}
         <section className="melykek-lablec">
-          <div className="mx-auto grid max-w-[1180px] gap-10 px-4 py-16 md:grid-cols-[1fr_1fr] md:gap-16 md:px-6 md:py-20">
+          <div className="gorgetve-feltunik mx-auto grid max-w-[1180px] gap-10 px-4 py-16 md:grid-cols-[1fr_1fr] md:gap-16 md:px-6 md:py-20">
             <div className="flex flex-col items-start gap-5">
               <p className="text-overline font-semibold uppercase tracking-wider text-accent-turquoise">
                 {f.munkaltato.felirat}
@@ -254,7 +261,7 @@ export default async function Nyitooldal({ params }: Props) {
             }}
           />
 
-          <div className="relative mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
+          <div className="gorgetve-feltunik relative mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
             <h2 className="text-h2 font-semibold tracking-tight">{f.miertMas.cim}</h2>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {f.miertMas.kartyak.map(({ cim, leiras }, i) => {
@@ -286,16 +293,45 @@ export default async function Nyitooldal({ params }: Props) {
           </div>
         </section>
 
-        {/* Záró felhívás */}
+        {/* Záró felhívás — mélykék kártya. Jobbra a mockup feltételei, kipipálva:
+            ugyanaz a gondolat, mint a hero telefonján, most állóképként. */}
         <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-6">
-          <div className="flex flex-col items-start gap-5 rounded-lg border border-border-default bg-surface-primary p-8 md:p-10">
-            <h2 className="max-w-[28ch] text-balance text-h2 font-semibold tracking-tight">
-              {f.zaro.cim}
-            </h2>
-            <ButtonLink href="/regisztracio?szerep=jelolt" size="lg" pill>
-              {f.zaro.gomb}
-              <MoveRight className="size-4" aria-hidden />
-            </ButtonLink>
+          <div className="zaro-kartya gorgetve-feltunik grid gap-8 rounded-lg p-8 md:grid-cols-[1fr_auto] md:items-center md:gap-12 md:p-12">
+            <div className="flex flex-col items-start gap-5">
+              <h2 className="max-w-[24ch] text-balance text-[clamp(1.625rem,3.4vw,2.25rem)] font-semibold leading-tight tracking-tight text-white">
+                {f.zaro.cim}
+              </h2>
+              <ButtonLink
+                href="/regisztracio?szerep=jelolt"
+                size="lg"
+                pill
+                className="!bg-white !text-accent-deep hover:!bg-white/90"
+              >
+                {f.zaro.gomb}
+                <MoveRight className="size-4" aria-hidden />
+              </ButtonLink>
+              <p className="text-caption text-white/70">{f.hero.apro}</p>
+            </div>
+
+            {/* Illusztráció: a felolvasónak nem hordoz új információt. */}
+            <div aria-hidden className="hidden flex-col gap-2.5 md:flex">
+              <p className="text-overline font-semibold uppercase tracking-wider text-accent-turquoise">
+                {f.mockup.feltetelekCim}
+              </p>
+              {f.mockup.peldak[0].feltetelek.map((feltetel, i) => (
+                <span
+                  key={feltetel}
+                  className="inline-flex items-center gap-2.5 rounded-pill border border-white/15
+                             bg-white/10 py-2 pl-2 pr-4 text-body-sm font-medium text-white"
+                  style={{ marginLeft: `${i * 20}px` }}
+                >
+                  <span className="inline-flex size-6 items-center justify-center rounded-pill bg-status-success">
+                    <Check className="size-3.5" strokeWidth={3} />
+                  </span>
+                  {feltetel}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
       </main>

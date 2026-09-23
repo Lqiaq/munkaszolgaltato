@@ -23,11 +23,17 @@ export const fooldal = {
    * A hero jobb oldalán a telefon. Egy megkeresést mutat: a munkáltató talált
    * rá a jelöltre, és a jelölt feltételei egyenként kipipálódnak.
    *
+   * A fejléce hirdetési felület: a cégeknek szól, hogy itt ők is
+   * szerepelhetnek — ezért ez az egyetlen kattintható része (ügyfélszolgálat).
+   *
    * A példák kitaláltak — a cégnév tulajdonnév, nem fordul. A bér szám, a
    * nyelv szerint formázódik.
    */
   mockup: {
-    fejlec: "New contact request",
+    hirdetes: {
+      kerdes: "Want to be featured here?",
+      link: "Get in touch with us",
+    },
     talalt: "{ceg} wants to talk to you",
     feltetelekCim: "Your conditions",
     ber: "{ber} / month",
