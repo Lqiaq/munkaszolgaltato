@@ -73,6 +73,12 @@ export function middleware(keres: NextRequest) {
   const { nyelv: elotag, ut } = nyelvNelkul(pathname);
 
   // ---- /hu/... → előtag nélküli cím --------------------------------------
+  // Kivétel a megosztási kép: a Next a belső (`/hu/...`) útvonalra hivatkozik
+  // vele az `og:image`-ben, és a megosztó robotok egy része nem követi az
+  // átirányítást — a kép ott üres maradna.
+  if (elotag === ALAPNYELV && ut.endsWith("/opengraph-image")) {
+    return NextResponse.next();
+  }
   if (elotag === ALAPNYELV) {
     const cel = keres.nextUrl.clone();
     cel.pathname = ut;
