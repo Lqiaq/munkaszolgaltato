@@ -1,4 +1,4 @@
-# Munkaerőpiac Design System
+# ReadyMatch Design System
 
 Forrás-referenciák: **Layer B — `aside.md`** (bright product-app kánon: fehér vászon,
 tintafekete szöveg, lágy szürke squircle-felületek, hajszálvékony elválasztók,
@@ -586,31 +586,47 @@ tényleg a tartalom *fölött* van.
 
 A célközönség miatt a szöveg is designdöntés:
 
-- **Magyarul, tegeződve, egyszerűen.** „Add meg", nem „Kérjük, adja meg".
+- **Tegeződve, egyszerűen.** „Add meg", nem „Kérjük, adja meg".
 - **Nincs HR-zsargon.** Nem „kompetencia-portfólió", hanem „mit tudsz".
-- **Nincs angol szó**, ha van magyar: *jelentkezés*, nem *apply*; *ajánlat*, nem *offer*.
+- **Magyarul nincs angol szó**, ha van magyar: *jelentkezés*, nem *apply*.
+  Kivétel a márkanév: **ReadyMatch** minden nyelven így marad. Ragozásnál
+  kötőjellel („ReadyMatch-en"), vagy úgy fogalmazunk, hogy ne kelljen ragozni.
 - Hibaüzenet mindig megmondja, **mit kell tenni**, nem azt, mi történt.
 - Ikon soha nem áll önmagában címke nélkül a fő navigációban.
 
-### ⚠️ A modell szövegszabálya
+### ⚠️ A modell szövegszabálya — 2026-09-22 óta
 
-**Soha ne írjuk, hogy „a munkáltató megkeres téged".** Ez a termék állásportál:
-a jelölt böngész, szűr és **jelentkezik**, a profiljától függetlenül bárhova.
-Az újdonság a másik oldalon van — a munkáltató a jelentkezéseket **rangsorolva
-és indokolva** kapja meg.
+**A ReadyMatch fordított keresés.** A jelölt azért regisztrál, hogy
+**megtalálják**: megadja, mennyit szeretne keresni és mivel foglalkozna, és
+utána a profilja dolgozik helyette. A munkáltató pontos szűrés után **fizet
+azért, hogy megkapja a legalkalmasabbakat** — a feltételek és a személyiség
+alapján.
 
-Ami tiltott megfogalmazás:
+⚠️ **Ez a táblázat 2026-09-22-én megfordult.** Előtte a termék állásportál
+volt, és épp az ellenkezője volt tilos. Ha régi szöveget látsz, ami a
+böngészést és a jelentkezést teszi a fő útnak, az az előző modell nyelve.
 
-| Ne | Helyette |
+| Ne *(az állásportál nyelve)* | Helyette |
 |---|---|
-| „Beállítod, és jönnek az ajánlatok" | „Böngészel, szűrsz, jelentkezel" |
-| „Téged keresnek meg" | „Egy kattintás a jelentkezés" |
-| „A munkáltatók rád találnak" | „A jelentkezésed előrébb kerül a sorban" |
-| „Elutasítod az ajánlatot" | „Csak oda jelentkezel, ahova akarsz" |
+| „Böngéssz a munkák között" — mint fő cselekvés | „Add meg, mit szeretnél — és megtalálnak" |
+| „Jelentkezz egy kattintással" — mint fő ígéret | „Egyszer kitöltöd, és a profilod dolgozik helyetted" |
+| „Te keresel állást" | „A munkáltató keres, és rád talál" |
+| „Hirdess, és várd a jelentkezőket" *(munkáltatónak)* | „Szűrj, és kapd meg a legalkalmasabbakat" |
 
-Van egy **mellékút**, ahol a munkáltató keres és megszólít (jelöltkeresés,
-`ajanlatok` tábla, láthatóság-kapcsoló). Ez létezik, de nem ez a fő ígéret —
-csak ott szabad említeni, ahol tényleg erről van szó.
+**A böngészés és a jelentkezés megmaradt** — mellékút, ahogy az ügyfél
+fogalmazott: *„a sima keresés csak mellékfunkció"*. Ott, ahol tényleg erről
+van szó (a Munkalehetőségek oldalon), természetesen lehet róla beszélni —
+csak ne ez legyen az első, amit a látogató a termékről megtud.
 
-> Ez a szabály azért van itt, mert a modell **kétszer** csúszott vissza a
-> fejlesztés során. Új szöveg írásakor ezt a táblázatot kell átfutni.
+### Amit soha nem ígérünk
+
+- **Eredményt.** Nem „biztos munka", nem „garantáltan megtalálnak". A
+  termék azt ígéri, hogy *láthatóvá tesz* a jó munkáltatónak — nem azt,
+  hogy felvesznek.
+- **Olyan funkciót, ami még nincs kész.** A személyiség alapú párosítás a
+  termék része, de a tesztek még nem készültek el. Ahol erről szó esik, ott
+  **„Hamarosan"** jelvény áll mellette — ugyanaz, amit a többi, még nem kész
+  funkciónál is használunk.
+
+> A modell a fejlesztés során **háromszor** változott. Új szöveg írásakor ezt
+> a szakaszt kell átfutni.

@@ -1,31 +1,32 @@
+import type { Metadata } from "next";
 import Link from "@/components/hivatkozas";
 import { MapPin, Wallet, Clock, SearchX, MoveRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Card, EmptyState, SectionTitle } from "@/components/ui/surfaces";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { sajatJelentkezesek } from "@/lib/ajanlas";
+import { aktualisSzotar, szotar } from "@/lib/i18n";
+import { nyelvVagyAlap, TERULET } from "@/lib/i18n/beallitas";
+import { szam } from "@/lib/i18n/sablon";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
+
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
+  return { title: t.jelolt.jelentkezeseim.meta.cim };
+}
 
 /** Az állapotok emberi nevei. A jelölt ne kódokat lásson. */
-const ALLAPOT: Record<string, { cimke: string; magyarazat: string }> = {
-  uj: {
-    cimke: "Elküldve",
-    magyarazat: "A munkáltató még nem nézte meg.",
-  },
-  megnezve: {
-    cimke: "Megnézték",
-    magyarazat: "A munkáltató megnyitotta a jelentkezésed.",
-  },
-  meghivva: {
-    cimke: "Meghívtak",
-    magyarazat: "A munkáltató fel akarja venni veled a kapcsolatot.",
-  },
-  elutasitva: {
-    cimke: "Nem folytatják",
-    magyarazat: "Ezúttal mást választottak. Ez nem rólad szól.",
-  },
-};
+function allapotok(t: Szotar): Record<string, { cimke: string; magyarazat: string }> {
+  return t.jelolt.jelentkezeseim.allapotok;
+}
 
 export default async function JelentkezeseimOldal() {
+  const { nyelv, t } = await aktualisSzotar();
+  const j = t.jelolt.jelentkezeseim;
+  const ALLAPOT = allapotok(t);
   const felhasznalo = (await belepettFelhasznalo())!;
   const sorok = await sajatJelentkezesek(felhasznalo.id);
   sorok.sort((a, b) => b.jelentkezes.createdAt - a.jelentkezes.createdAt);
@@ -34,19 +35,12 @@ export default async function JelentkezeseimOldal() {
     <div
       className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 pb-16 pt-8 md:px-6 md:pb-20"
     >
-      <SectionTitle
-        cim="Jelentkezéseim"
-        leiras="Ide gyűlnek a munkák, amikre jelentkeztél. Itt látod, hol tart mindegyik."
-      />
+      <SectionTitle cim={j.cim} leiras={j.leiras} />
 
       {sorok.length === 0 ? (
-        <EmptyState
-          icon={SearchX}
-          cim="Még nem jelentkeztél sehova"
-          leiras="Nézz körül a munkák között, szűrj a feltételeidre, és jelentkezz egy kattintással. Önéletrajz nem kell hozzá."
-        >
+        <EmptyState icon={SearchX} cim={j.ures.cim} leiras={j.ures.leiras}>
           <ButtonLink href="/munkalehetosegek" size="lg">
-            Munkák böngészése
+            {j.ures.gomb}
             <MoveRight className="size-4" aria-hidden />
           </ButtonLink>
         </EmptyState>
@@ -70,7 +64,7 @@ export default async function JelentkezeseimOldal() {
                         <dl className="flex flex-wrap gap-x-5 gap-y-2 text-body-sm text-text-secondary">
                           <div className="inline-flex items-center gap-1.5">
                             <MapPin className="size-4 shrink-0" aria-hidden />
-                            <dt className="sr-only">Helyszín</dt>
+                            <dt className="sr-only">{j.helyszinSrOnly}</dt>
                             <dd>
                               {z.telepules ? `${z.telepules}, ` : ""}
                               {z.megye}
@@ -79,23 +73,23 @@ export default async function JelentkezeseimOldal() {
                           {z.berMin !== null && (
                             <div className="inline-flex items-center gap-1.5">
                               <Wallet className="size-4 shrink-0" aria-hidden />
-                              <dt className="sr-only">Bér</dt>
+                              <dt className="sr-only">{j.berSrOnly}</dt>
                               <dd className="font-medium text-text-primary tabular-nums">
-                                {z.berMin.toLocaleString("hu-HU")}
+                                {szam(nyelv, z.berMin)}
                                 {z.berMax
-                                  ? ` – ${z.berMax.toLocaleString("hu-HU")}`
+                                  ? ` – ${szam(nyelv, z.berMax)}`
                                   : ""}{" "}
-                                Ft
+                                {j.penznemRovidites}
                               </dd>
                             </div>
                           )}
                           <div className="inline-flex items-center gap-1.5">
                             <Clock className="size-4 shrink-0" aria-hidden />
-                            <dt className="sr-only">Jelentkezés ideje</dt>
+                            <dt className="sr-only">{j.jelentkezesIdejeSrOnly}</dt>
                             <dd>
                               {new Date(
                                 jelentkezes.createdAt
-                              ).toLocaleDateString("hu-HU")}
+                              ).toLocaleDateString(TERULET[nyelv])}
                             </dd>
                           </div>
                         </dl>
@@ -126,10 +120,7 @@ export default async function JelentkezeseimOldal() {
         </ul>
       )}
 
-      <p className="text-caption text-text-tertiary">
-        A munkáltató a jelentkezéseket rangsorolva látja, indoklással — nem
-        önéletrajzokat néz át. Minél pontosabb a profilod, annál előrébb kerülsz.
-      </p>
+      <p className="text-caption text-text-tertiary">{j.lablec}</p>
     </div>
   );
 }

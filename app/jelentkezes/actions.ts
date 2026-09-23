@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jelentkezesek, poziciok } from "@/lib/schema";
+import { aktualisSzotar } from "@/lib/i18n";
 
 export type JelentkezesAllapot =
   | { ok?: boolean; hiba?: string; mar?: boolean }
@@ -22,14 +23,16 @@ export async function jelentkezem(
   _elozo: JelentkezesAllapot,
   adat: FormData
 ): Promise<JelentkezesAllapot> {
+  const { t } = await aktualisSzotar();
+
   const felhasznalo = await belepettFelhasznalo();
   if (!felhasznalo || felhasznalo.role !== "jelolt") {
-    return { hiba: "Ehhez álláskeresőként kell belépned." };
+    return { hiba: t.allasok.jelentkezesGomb.hibak.nemJelolt };
   }
 
   const pozicioId = adat.get("pozicioId");
   if (typeof pozicioId !== "string" || !pozicioId) {
-    return { hiba: "Hiányzik, hogy melyik munkára jelentkezel." };
+    return { hiba: t.allasok.jelentkezesGomb.hibak.hianyzikPozicio };
   }
 
   const z = await db
@@ -37,7 +40,7 @@ export async function jelentkezem(
     .from(poziciok)
     .where(and(eq(poziciok.id, pozicioId), eq(poziciok.publikus, true)))
     .get();
-  if (!z) return { hiba: "Ez a munka már nem elérhető." };
+  if (!z) return { hiba: t.allasok.jelentkezesGomb.hibak.nemElerheto };
 
   const mar = await db
     .select({ id: jelentkezesek.id })

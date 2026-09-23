@@ -1,15 +1,14 @@
+import type { Metadata } from "next";
 import { ErtesitesekNezet } from "@/components/ertesitesek-nezet";
+import { aktualisSzotar } from "@/lib/i18n";
 
-export default function MunkaltatoErtesitesek() {
-  return (
-    <ErtesitesekNezet
-      leiras="Itt jelezzük, ha valami történik: jelentkezés érkezett, vagy új jelölt illeszkedik a keresésedre."
-      peldak={[
-        "Ha jelentkezés érkezik valamelyik pozíciódra",
-        "Ha a rangsor élére új jelölt került",
-        "Ha új jelölt regisztrál, aki illeszkedik egy mentett keresésedre",
-        "Ha lejár az előfizetésed",
-      ]}
-    />
-  );
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await aktualisSzotar();
+  return { title: t.munkaltato.ertesitesek.meta.cim };
+}
+
+export default async function MunkaltatoErtesitesek() {
+  const { t } = await aktualisSzotar();
+  const e = t.munkaltato.ertesitesek;
+  return <ErtesitesekNezet leiras={e.leiras} peldak={e.peldak} />;
 }

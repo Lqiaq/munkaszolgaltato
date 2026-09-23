@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
+import type { Metadata } from "next";
 import {
   MapPin,
   Wallet,
@@ -15,8 +16,16 @@ import { VisszaLink } from "@/components/ui/vissza-link";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { db } from "@/lib/db";
 import { jeloltProfilok } from "@/lib/schema";
+import { aktualisSzotar } from "@/lib/i18n";
+import { kitolt, szam, tobbes } from "@/lib/i18n/sablon";
+import { szakmaCimke } from "@/lib/i18n/cimkek";
 
 type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await aktualisSzotar();
+  return { title: t.munkaltato.jeloltAdatlap.meta.cim };
+}
 
 /**
  * Jelölt részletes adatlapja a munkáltatónak.
@@ -28,6 +37,8 @@ type Props = { params: Promise<{ id: string }> };
  */
 export default async function JeloltAdatlap({ params }: Props) {
   const { id } = await params;
+  const { nyelv, t } = await aktualisSzotar();
+  const ja = t.munkaltato.jeloltAdatlap;
 
   const j = await db
     .select()
@@ -38,62 +49,62 @@ export default async function JeloltAdatlap({ params }: Props) {
   if (!j) notFound();
 
   const tulajdonsagok = [
-    j.vallalSzallast && { icon: Home, cimke: "Vállal szállásos munkát" },
-    j.vallalMuszakot && { icon: Moon, cimke: "Vállal több műszakot" },
+    j.vallalSzallast && { icon: Home, cimke: ja.vallalSzallasosMunkat },
+    j.vallalMuszakot && { icon: Moon, cimke: ja.vallalTobbMuszakot },
   ].filter(Boolean) as { icon: typeof Home; cimke: string }[];
 
   return (
     <div className="flex flex-col gap-8">
-      <VisszaLink href="/munkaltato/kereses" cimke="Vissza a találatokhoz" />
+      <VisszaLink href="/munkaltato/kereses" cimke={ja.visszaCimke} />
 
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-h1 font-semibold tracking-tight">
-            {j.szakma ?? "Szakma nincs megadva"}
+            {j.szakma ? szakmaCimke(t.torzsadat, j.szakma) : ja.szakmaHianyzik}
           </h1>
           {j.tapasztalatEv !== null && (
-            <Badge variant="accent">{j.tapasztalatEv} év tapasztalat</Badge>
+            <Badge variant="accent">{tobbes(nyelv, j.tapasztalatEv, ja.tapasztalat)}</Badge>
           )}
         </div>
         <p className="text-body-sm text-text-secondary">
-          Jelölt azonosító:{" "}
+          {ja.azonositoCimke}{" "}
           <span className="font-mono text-caption">{j.userId.slice(0, 8)}</span>
         </p>
       </header>
 
       {/* Feltételek — ez az, ami alapján dönteni lehet */}
       <Card>
-        <h2 className="text-h3 font-semibold">Feltételei</h2>
+        <h2 className="text-h3 font-semibold">{ja.feltetelei}</h2>
         <dl className="mt-5 grid gap-5 sm:grid-cols-2">
           <Adat
             icon={Wallet}
-            cimke="Bérigény"
+            cimke={ja.adat.berigeny}
             ertek={
               j.berigenyMin
-                ? `${j.berigenyMin.toLocaleString("hu-HU")} Ft-tól`
-                : "Nincs megadva"
+                ? kitolt(ja.berigenySablon, { osszeg: szam(nyelv, j.berigenyMin) })
+                : ja.nincsMegadva
             }
             kiemelt
           />
           <Adat
             icon={MapPin}
-            cimke="Hol lakik"
+            cimke={ja.adat.holLakik}
             ertek={
               j.megye
                 ? `${j.telepules ? `${j.telepules}, ` : ""}${j.megye}`
-                : "Nincs megadva"
+                : ja.nincsMegadva
             }
           />
           <Adat
             icon={Route}
-            cimke="Vállalt bejárás"
-            ertek={j.bejarasKm !== null ? `${j.bejarasKm} km` : "Nincs megadva"}
+            cimke={ja.adat.vallaltBejaras}
+            ertek={
+              j.bejarasKm !== null
+                ? kitolt(ja.bejarasSablon, { n: j.bejarasKm })
+                : ja.nincsMegadva
+            }
           />
-          <Adat
-            icon={Clock}
-            cimke="Mikortól"
-            ertek={j.mikortol ?? "Azonnal"}
-          />
+          <Adat icon={Clock} cimke={ja.adat.mikortol} ertek={j.mikortol ?? ja.azonnal} />
         </dl>
 
         {tulajdonsagok.length > 0 && (
@@ -114,7 +125,7 @@ export default async function JeloltAdatlap({ params }: Props) {
         <Card>
           <h2 className="inline-flex items-center gap-2 text-h3 font-semibold">
             <BadgeCheck className="size-5 text-accent-primary" aria-hidden />
-            Jogosítványok, engedélyek
+            {ja.jogositvanyokCim}
           </h2>
           <p className="mt-3 text-body text-text-secondary">{j.jogositvanyok}</p>
         </Card>
@@ -122,7 +133,7 @@ export default async function JeloltAdatlap({ params }: Props) {
 
       {j.bemutatkozas && (
         <Card>
-          <h2 className="text-h3 font-semibold">Amit magáról írt</h2>
+          <h2 className="text-h3 font-semibold">{ja.bemutatkozasCim}</h2>
           <p className="mt-3 max-w-[68ch] text-body text-text-secondary">
             {j.bemutatkozas}
           </p>
@@ -138,21 +149,19 @@ export default async function JeloltAdatlap({ params }: Props) {
               aria-hidden
             />
             <div>
-              <h2 className="text-h3 font-semibold">Kapcsolatfelvétel</h2>
+              <h2 className="text-h3 font-semibold">{ja.kapcsolatfelvetel.cim}</h2>
               <p className="mt-1 max-w-[68ch] text-body-sm text-text-secondary">
-                A jelölt neve és elérhetősége rejtve marad. Szólítsd meg — ha
-                a jelölt érdeklődik, onnantól látod az adatait, és fel tudod
-                venni vele a kapcsolatot.
+                {ja.kapcsolatfelvetel.leiras}
               </p>
             </div>
           </div>
           <div>
             <Button size="lg" disabled>
-              Megkeresés küldése
+              {ja.kapcsolatfelvetel.gomb}
             </Button>
           </div>
           <p className="text-caption text-text-tertiary">
-            A megkeresés az Ü4 ütemben készül el.
+            {ja.kapcsolatfelvetel.labjegyzet}
           </p>
         </div>
       </Card>

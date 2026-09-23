@@ -131,6 +131,38 @@
   animation: ajanlat-erkezik 520ms var(--ease-out-back);
 }
 
+/*
+ * A megkeresés-mockup feltételei egyenként pipálódnak ki.
+ *
+ * Nem díszítés: ez a párosítás pillanata. A látogató *látja*, hogy a
+ * munkáltató azért talált rá, mert a feltételei — bér, hely, műszak —
+ * egyenként egyeznek. (DESIGN.md 6.: minden mozgás kódoljon adatot.)
+ *
+ * `backwards`, nem `both`: a késleltetés alatt a pipa a kiinduló, rejtett
+ * állapotban vár, utána viszont a természetes, látható állapotába tér vissza.
+ * Ha az animáció nem fut le, a pipa akkor is ott van.
+ */
+@keyframes feltetel-pipa {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.feltetel-pipa {
+  animation: feltetel-pipa 380ms var(--ease-out-back) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feltetel-pipa {
+    animation: none;
+  }
+}
+
 /* ========================================================================== */
 /*  Szűrőpanel — a fejléc kékjének folytatása                                 */
 /* ========================================================================== */

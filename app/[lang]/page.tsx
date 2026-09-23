@@ -1,241 +1,306 @@
+import type { Metadata } from "next";
 import Image from "next/image";
-import { atiranyit } from "@/lib/i18n/atiranyit";
 import {
-  Search,
-  ShieldCheck,
+  BellRing,
+  Brain,
+  CircleCheck,
   Clock,
+  Eye,
+  ListOrdered,
   MoveRight,
-  UserRoundPlus,
-  Filter,
-  Send,
+  ShieldCheck,
+  SlidersHorizontal,
+  UserRoundPen,
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/surfaces";
+import { Badge, Card } from "@/components/ui/surfaces";
 import { HeroMockup } from "@/components/hero-mockup";
 import { HeroHatter } from "@/components/hero-hatter";
 import { SzakmaSzalag } from "@/components/szakma-szalag";
 import { PublicHeader, PublicFooter } from "@/components/public-header";
 import { belepettFelhasznalo, kezdolap } from "@/lib/auth";
+import { szotar } from "@/lib/i18n";
+import { atiranyit } from "@/lib/i18n/atiranyit";
+import { nyelvVagyAlap } from "@/lib/i18n/beallitas";
+import { oldalMeta } from "@/lib/seo";
 
-const LEPESEK = [
-  {
-    icon: UserRoundPlus,
-    cim: "Elkészíted a profilod",
-    leiras:
-      "Megadod, mit tudsz, hol laksz, mennyiért mennél el. Pár perc, és nem kell hozzá önéletrajz.",
-  },
-  {
-    icon: Filter,
-    cim: "Böngészel és jelentkezel",
-    leiras:
-      "Szűrsz szakmára, megyére, bérre — és egy kattintással jelentkezel bárhova. Ahányszor akarsz.",
-  },
-  {
-    icon: Send,
-    cim: "Előrébb kerülsz a sorban",
-    leiras:
-      "A munkáltató a jelentkezéseket rangsorolva látja. Minél pontosabb a profilod, annál előrébb kerülsz.",
-  },
-];
+type Props = { params: Promise<{ lang: string }> };
 
-export default async function Landing() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
+  return {
+    // A nyitóoldal címe teljes, nem kap „ | ReadyMatch" utótagot.
+    title: { absolute: t.fooldal.meta.cim },
+    ...oldalMeta(nyelv, "/", {
+      cim: t.fooldal.meta.cim,
+      leiras: t.fooldal.meta.leiras,
+    }),
+  };
+}
+
+/** Az ikonok sorrendje a szótár lépéseinek sorrendjét követi. */
+const JELOLT_IKONOK = [UserRoundPen, Clock, BellRing];
+const MUNKALTATO_IKONOK = [SlidersHorizontal, Eye, ListOrdered];
+const MIERT_IKONOK = [Clock, CircleCheck, ShieldCheck];
+
+/**
+ * A nyitóoldal.
+ *
+ * ## A felépítés a termékmodellt követi
+ *
+ * A ReadyMatch **fordított keresés** (DESIGN.md 8.). A lap ezért így halad:
+ *
+ * 1. **Hero** — az ígéret egy mondatban: nem neked kell keresni. A fő gomb a
+ *    regisztráció, nem a böngészés.
+ * 2. **Szakmák** — konkréttá teszi, kinek szól.
+ * 3. **Jelöltnek** három lépés.
+ * 4. **Munkáltatónak** egy külön, mélykék sáv. Ugyanaz a mélykék, mint a
+ *    munkáltatói felületen — a két közönség vizuálisan is elválik, és a
+ *    munkáltató már itt látja, milyen színű világba lép be.
+ * 5. **Miért más** — és ott a személyiség-alapú párosítás, „Hamarosan"
+ *    jelvénnyel, mert a tesztek még nem készültek el.
+ * 6. **Záró felhívás.**
+ *
+ * A böngészés (Munkalehetőségek) mellékút: a fejlécben és a láblécben elérhető,
+ * de a nyitóoldalon nem ez a cselekvésre hívás.
+ */
+export default async function Nyitooldal({ params }: Props) {
   const felhasznalo = await belepettFelhasznalo();
   if (felhasznalo) await atiranyit(kezdolap(felhasznalo.role));
 
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
+  const f = t.fooldal;
+
   return (
-    <main>
+    <>
       <PublicHeader />
 
-      {/* Hero. A háttér (fotó + fátylak) a HeroHatter-ben ül, mert ugyanez
-          áll a belépett jelölt áttekintője mögött is. */}
-      {/* `isolate` nélkül a HeroHatter negatív z-indexű rétegei a body fehér
-          háttere MÖGÉ kerülnek, és a fotó egyszerűen eltűnik. A szakasznak
-          saját rétegkontextus kell — ugyanez a helyzet a /jelolt heronál. */}
-      <section className="relative isolate overflow-hidden">
-        <HeroHatter priority />
+      <main>
+        {/* Hero. A háttér (fotó + fátylak) a HeroHatter-ben ül, mert ugyanez
+            áll a belépett jelölt áttekintője mögött is.
+            `isolate` nélkül a HeroHatter negatív z-indexű rétegei a body fehér
+            háttere MÖGÉ kerülnek, és a fotó egyszerűen eltűnik. */}
+        <section className="relative isolate overflow-hidden">
+          <HeroHatter priority />
 
-        <div className="mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
-          {/* A mockup oszlopa FIX szélességű. `auto` esetén a tartalomhoz
-              igazodna, és minden ajánlatváltásnál — mert más hosszú a pozíció
-              neve — arrébb ugrana az egész elrendezés. */}
-          <div className="grid items-center gap-12 lg:grid-cols-[1fr_348px] lg:gap-16">
-            <div className="max-w-[56ch]">
-              <p className="text-overline font-semibold uppercase tracking-wider text-accent-primary">
-                Szakmunkásoknak
-              </p>
-              <h1 className="mt-4 text-[clamp(2rem,6vw,3rem)] font-semibold leading-[1.08] tracking-tight">
-                Szakmunkás állások.{" "}
-                <span className="text-accent-primary">
-                  Jelentkezés egy kattintással.
-                </span>
-              </h1>
-              <p className="mt-5 max-w-[54ch] text-body-lg text-text-secondary">
-                Böngéssz a munkák között, szűrj szakmára, megyére és bérre, és
-                jelentkezz, ahányszor akarsz. Önéletrajz nem kell — egyszer
-                kitöltöd a profilod, és onnantól egy kattintás az egész.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/munkalehetosegek" size="lg" pill>
-                  Munkák böngészése
-                  <MoveRight className="size-4" aria-hidden />
-                </ButtonLink>
-                <ButtonLink
-                  href="/regisztracio?szerep=munkaltato"
-                  size="lg"
-                  variant="secondary"
-                  pill
-                >
-                  Munkaerőt keresek
-                </ButtonLink>
+          <div className="mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
+            {/* A mockup oszlopa FIX szélességű. `auto` esetén a tartalomhoz
+                igazodna, és minden kártyaváltásnál arrébb ugrana a lap. */}
+            <div className="grid items-center gap-12 lg:grid-cols-[1fr_348px] lg:gap-16">
+              <div className="max-w-[56ch]">
+                <p className="text-overline font-semibold uppercase tracking-wider text-accent-primary">
+                  {f.hero.felirat}
+                </p>
+                <h1 className="mt-4 text-balance text-[clamp(2rem,6vw,3.25rem)] font-semibold leading-[1.06] tracking-tight">
+                  {f.hero.cimEleje}{" "}
+                  <span className="text-accent-primary">{f.hero.cimKiemelt}</span>
+                </h1>
+                <p className="mt-5 max-w-[54ch] text-body-lg text-text-secondary">
+                  {f.hero.bevezeto}
+                </p>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <ButtonLink href="/regisztracio?szerep=jelolt" size="lg" pill>
+                    {f.hero.fogomb}
+                    <MoveRight className="size-4" aria-hidden />
+                  </ButtonLink>
+                  <ButtonLink
+                    href="/regisztracio?szerep=munkaltato"
+                    size="lg"
+                    variant="secondary"
+                    pill
+                  >
+                    {f.hero.masodgomb}
+                  </ButtonLink>
+                </div>
+                <p className="mt-4 text-caption text-text-tertiary">{f.hero.apro}</p>
               </div>
-              <p className="mt-4 text-caption text-text-tertiary">
-                A regisztráció ingyenes, és bármikor törölheted a profilod.
+
+              <HeroMockup szovegek={f.mockup} />
+            </div>
+          </div>
+        </section>
+
+        {/* Szakmák — konkréttá teszi, kinek szól. Aki itt meglátja a sajátját,
+            tudja, hogy jó helyen jár. A szalag teljes szélességben fut. */}
+        <section className="overflow-hidden border-y border-border-subtle bg-surface-sunken py-10">
+          <div className="mx-auto max-w-[1180px] px-4 md:px-6">
+            <h2 className="text-caption font-semibold uppercase tracking-wider text-text-tertiary">
+              {f.szakmak.cim}
+            </h2>
+          </div>
+          <div className="mt-4">
+            <SzakmaSzalag cimkek={t.torzsadat.szakmak} />
+          </div>
+        </section>
+
+        {/* Jelöltnek — három lépés. Ez valódi sorrend, ezért számozott. */}
+        <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
+          <p className="text-overline font-semibold uppercase tracking-wider text-accent-primary">
+            {f.jeloltLepesek.felirat}
+          </p>
+          <h2 className="mt-3 max-w-[30ch] text-balance text-h2 font-semibold tracking-tight">
+            {f.jeloltLepesek.cim}
+          </h2>
+          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+            {f.jeloltLepesek.lepesek.map(({ cim, leiras }, i) => {
+              const Ikon = JELOLT_IKONOK[i] ?? CircleCheck;
+              return (
+                <li key={cim} className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="inline-flex size-10 shrink-0 items-center justify-center
+                                 rounded-pill bg-accent-soft text-body-sm font-semibold
+                                 tabular-nums text-accent-primary"
+                    >
+                      {i + 1}
+                    </span>
+                    <Ikon className="size-5 text-text-tertiary" aria-hidden />
+                  </div>
+                  <h3 className="text-h3 font-semibold">{cim}</h3>
+                  <p className="max-w-[42ch] text-body-sm text-text-secondary">{leiras}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* Munkáltatónak — mélykék sáv. Ugyanaz a felület, mint a munkáltatói
+            áttekintő heroja és a lábléc: a munkáltató itt már a saját világát
+            látja. A fehér szöveg kontrasztja mélykéken 11,8:1. */}
+        <section className="melykek-lablec">
+          <div className="mx-auto grid max-w-[1180px] gap-10 px-4 py-16 md:grid-cols-[1fr_1fr] md:gap-16 md:px-6 md:py-20">
+            <div className="flex flex-col items-start gap-5">
+              <p className="text-overline font-semibold uppercase tracking-wider text-accent-turquoise">
+                {f.munkaltato.felirat}
               </p>
+              <h2 className="text-balance text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-tight tracking-tight text-white">
+                {f.munkaltato.cim}
+              </h2>
+              <p className="max-w-[48ch] text-body text-white/75">{f.munkaltato.bevezeto}</p>
+              <ButtonLink
+                href="/regisztracio?szerep=munkaltato"
+                size="lg"
+                pill
+                className="!bg-white !text-accent-deep hover:!bg-white/90"
+              >
+                {f.munkaltato.gomb}
+                <MoveRight className="size-4" aria-hidden />
+              </ButtonLink>
             </div>
 
-            <HeroMockup />
+            <ul className="flex flex-col gap-6 md:pt-10">
+              {f.munkaltato.pontok.map(({ cim, leiras }, i) => {
+                const Ikon = MUNKALTATO_IKONOK[i] ?? CircleCheck;
+                return (
+                  <li key={cim} className="flex gap-4">
+                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-white/10">
+                      <Ikon className="size-5 text-accent-turquoise" aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className="text-h3 font-semibold text-white">{cim}</h3>
+                      <p className="mt-1 text-body-sm text-white/70">{leiras}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Szakmák — konkréttá teszi, kinek szól. Nem díszítés: aki itt
-          meglátja a sajátját, tudja, hogy jó helyen jár. A szalag teljes
-          szélességben fut, a cím viszont a tartalomsávban marad. */}
-      <section className="overflow-hidden border-y border-border-subtle bg-surface-sunken py-10">
-        <div className="mx-auto max-w-[1180px] px-4 md:px-6">
-          <h2 className="text-caption font-semibold uppercase tracking-wider text-text-tertiary">
-            Szakmák, amikre most keresnek embert
-          </h2>
-        </div>
-        <div className="mt-4">
-          <SzakmaSzalag />
-        </div>
-      </section>
+        {/* Miért más — ugyanaz a fátyolozás, mint a heroé: a fotó a jobb
+            oldalon üt át, a bal oldalon, ahol a cím ül, szinte fehér.
+            `isolate`: a negatív z-indexű kép különben a body mögé kerülne. */}
+        <section className="relative isolate overflow-hidden">
+          <Image
+            src="/miert-mas.jpg"
+            alt=""
+            aria-hidden
+            fill
+            sizes="100vw"
+            className="pointer-events-none -z-30 object-cover object-[60%_center]
+                       opacity-45 md:opacity-70"
+          />
 
-      {/* Hogyan működik */}
-      <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-6">
-        <h2 className="text-h2 font-semibold tracking-tight">
-          Hogyan működik
-        </h2>
-        <ol className="mt-8 grid gap-8 md:grid-cols-3">
-          {LEPESEK.map(({ icon: Icon, cim, leiras }, i) => (
-            <li key={cim} className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  className="inline-flex size-10 shrink-0 items-center justify-center
-                             rounded-pill bg-accent-soft text-body-sm font-semibold
-                             text-accent-primary tabular-nums"
-                >
-                  {i + 1}
-                </span>
-                <Icon className="size-5 text-text-tertiary" aria-hidden />
+          {/* Mobil: egyenletes, erős fátyol */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-20 md:hidden"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(255,255,255,0.90) 0%, rgba(255,255,255,0.94) 55%, var(--color-surface-primary) 100%)",
+            }}
+          />
+
+          {/* Asztali: balról erős, jobbra oldódik */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-20 hidden md:block"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(255,255,255,0) 60%, var(--color-surface-primary) 100%)," +
+                "linear-gradient(100deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.94) 34%, rgba(255,255,255,0.74) 58%, rgba(255,255,255,0.58) 100%)",
+            }}
+          />
+
+          {/* Égkék tónus — összeköti a fotót a rendszer színeivel */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 mix-blend-multiply"
+            style={{
+              background:
+                "linear-gradient(180deg, var(--color-accent-wash) 0%, rgba(255,255,255,0) 70%)",
+            }}
+          />
+
+          <div className="relative mx-auto max-w-[1180px] px-4 py-16 md:px-6 md:py-20">
+            <h2 className="text-h2 font-semibold tracking-tight">{f.miertMas.cim}</h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {f.miertMas.kartyak.map(({ cim, leiras }, i) => {
+                const Ikon = MIERT_IKONOK[i] ?? CircleCheck;
+                return (
+                  <Card key={cim}>
+                    <Ikon className="size-5 text-accent-primary" aria-hidden />
+                    <h3 className="mt-4 text-h3 font-semibold">{cim}</h3>
+                    <p className="mt-2 text-body-sm text-text-secondary">{leiras}</p>
+                  </Card>
+                );
+              })}
+            </div>
+
+            {/* A személyiség-alapú párosítás a termék része, de a tesztek még
+                nincsenek kész — ezért „Hamarosan", nem ígéret. (DESIGN.md 8.) */}
+            <div className="mt-4 flex flex-col gap-3 rounded-lg border border-dashed border-border-strong bg-surface-primary/80 p-6 sm:flex-row sm:items-center sm:gap-5">
+              <Brain className="size-6 shrink-0 text-accent-primary" aria-hidden />
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-h3 font-semibold">{f.miertMas.szemelyiseg.cim}</h3>
+                  <Badge variant="warning">{t.kozos.gombok.hamarosan}</Badge>
+                </div>
+                <p className="mt-1 text-body-sm text-text-secondary">
+                  {f.miertMas.szemelyiseg.leiras}
+                </p>
               </div>
-              <h3 className="text-h3 font-semibold">{cim}</h3>
-              <p className="max-w-[42ch] text-body-sm text-text-secondary">
-                {leiras}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Miért más — ugyanaz a fátyolozás, mint a heroé: a fotó a jobb
-          oldalon üt át, a bal oldalon, ahol a cím ül, szinte fehér. */}
-      {/* Nincs saját háttérszín: a negatív z-indexű kép a szülő háttere MÖGÉ
-          kerülne, és eltakarná. A hero szekció is emiatt színtelen. */}
-      <section className="relative overflow-hidden border-t border-border-subtle">
-        <Image
-          src="/miert-mas.jpg"
-          alt=""
-          aria-hidden
-          fill
-          sizes="100vw"
-          className="pointer-events-none -z-30 object-cover object-[60%_center]
-                     opacity-45 md:opacity-70"
-        />
-
-        {/* Mobil: egyenletes, erős fátyol */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-20 md:hidden"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,0.90) 0%, rgba(255,255,255,0.94) 55%, var(--color-surface-primary) 100%)",
-          }}
-        />
-
-        {/* Asztali: balról erős, jobbra oldódik */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-20 hidden md:block"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,0) 60%, var(--color-surface-primary) 100%)," +
-              "linear-gradient(100deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.94) 34%, rgba(255,255,255,0.74) 58%, rgba(255,255,255,0.58) 100%)",
-          }}
-        />
-
-        {/* Égkék tónus — összeköti a fotót a rendszer színeivel */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 mix-blend-multiply"
-          style={{
-            background:
-              "linear-gradient(180deg, var(--color-accent-wash) 0%, rgba(255,255,255,0) 70%)",
-          }}
-        />
-
-        <div className="relative mx-auto max-w-[1180px] px-4 py-16 md:px-6">
-          <h2 className="text-h2 font-semibold tracking-tight">
-            Miért más, mint egy állásportál
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <Card>
-              <Clock className="size-5 text-accent-primary" aria-hidden />
-              <h3 className="mt-4 text-h3 font-semibold">Egyszer töltöd ki</h3>
-              <p className="mt-2 text-body-sm text-text-secondary">
-                Nincs önéletrajz-küldözgetés és nincs napi böngészés. Egyszer
-                megadod a feltételeidet, és onnantól az dolgozik helyetted.
-              </p>
-            </Card>
-            <Card>
-              <Search className="size-5 text-accent-primary" aria-hidden />
-              <h3 className="mt-4 text-h3 font-semibold">
-                Nem tűnsz el a kupacban
-              </h3>
-              <p className="mt-2 text-body-sm text-text-secondary">
-                A munkáltató nem száz önéletrajzot néz át: rangsorolt listát
-                kap, amiben ott áll, ki miért illik a munkához.
-              </p>
-            </Card>
-            <Card>
-              <ShieldCheck className="size-5 text-accent-primary" aria-hidden />
-              <h3 className="mt-4 text-h3 font-semibold">
-                Te döntöd el, ki lát
-              </h3>
-              <p className="mt-2 text-body-sm text-text-secondary">
-                Az elérhetőséged akkor sem látszik, ha jelentkeztél. Csak akkor
-                kapja meg a munkáltató, ha te is akarod.
-              </p>
-            </Card>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Záró CTA */}
-      <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-6">
-        <div className="flex flex-col items-start gap-5 rounded-lg border border-border-default bg-surface-primary p-8 md:p-10">
-          <h2 className="max-w-[26ch] text-h2 font-semibold tracking-tight">
-            Húsz perc most — és utána magától jön a munka.
-          </h2>
-          <ButtonLink href="/regisztracio?szerep=jelolt" size="lg" pill>
-            Profilt készítek
-            <MoveRight className="size-4" aria-hidden />
-          </ButtonLink>
-        </div>
-      </section>
+        {/* Záró felhívás */}
+        <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-6">
+          <div className="flex flex-col items-start gap-5 rounded-lg border border-border-default bg-surface-primary p-8 md:p-10">
+            <h2 className="max-w-[28ch] text-balance text-h2 font-semibold tracking-tight">
+              {f.zaro.cim}
+            </h2>
+            <ButtonLink href="/regisztracio?szerep=jelolt" size="lg" pill>
+              {f.zaro.gomb}
+              <MoveRight className="size-4" aria-hidden />
+            </ButtonLink>
+          </div>
+        </section>
+      </main>
 
       <PublicFooter />
-    </main>
+    </>
   );
 }

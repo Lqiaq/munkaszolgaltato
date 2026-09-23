@@ -9,6 +9,10 @@ import {
   type Nyelvtudas,
   type NyelvszintKod,
 } from "@/lib/nyelvtudas";
+import { nyelvCimke } from "@/lib/i18n/cimkek";
+import { kitolt, tobbes } from "@/lib/i18n/sablon";
+import { useNyelv } from "@/lib/i18n/kliens";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * Nyelvtudás-választó.
@@ -27,8 +31,17 @@ import {
  * váltani. A rádió maga `sr-only`, a látható elem a `<span>` — de a fókusz és
  * a kijelölés az igazi vezérlőn van.
  */
-export function NyelvValaszto({ kezdo }: { kezdo: Nyelvtudas[] }) {
+export function NyelvValaszto({
+  kezdo,
+  szovegek,
+  torzsadat,
+}: {
+  kezdo: Nyelvtudas[];
+  szovegek: Szotar["jelolt"]["profil"]["nyelvValaszto"];
+  torzsadat: Szotar["torzsadat"];
+}) {
   const [tudas, setTudas] = useState<Nyelvtudas[]>(kezdo);
+  const nyelvUi = useNyelv();
 
   const szabadNyelvek = NYELVEK.filter(
     (n) => !tudas.some((t) => t.nyelv === n)
@@ -64,7 +77,9 @@ export function NyelvValaszto({ kezdo }: { kezdo: Nyelvtudas[] }) {
               className="rounded-lg border border-border-default bg-surface-primary p-4"
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="text-body font-semibold">{nyelv}</p>
+                <p className="text-body font-semibold">
+                  {nyelvCimke(torzsadat, nyelv)}
+                </p>
                 <button
                   type="button"
                   onClick={() => torol(nyelv)}
@@ -74,12 +89,20 @@ export function NyelvValaszto({ kezdo }: { kezdo: Nyelvtudas[] }) {
                              hover:text-text-primary"
                 >
                   <X className="size-4" aria-hidden />
-                  <span className="sr-only">{nyelv} eltávolítása</span>
+                  <span className="sr-only">
+                    {kitolt(szovegek.eltavolitasSrOnly, {
+                      nyelv: nyelvCimke(torzsadat, nyelv),
+                    })}
+                  </span>
                 </button>
               </div>
 
               <fieldset className="mt-3">
-                <legend className="sr-only">{nyelv} — a tudásod szintje</legend>
+                <legend className="sr-only">
+                  {kitolt(szovegek.szintLegend, {
+                    nyelv: nyelvCimke(torzsadat, nyelv),
+                  })}
+                </legend>
                 <div className="flex flex-wrap gap-2">
                   {NYELVSZINTEK.map((sz) => {
                     const ez = sz.kod === szint;
@@ -105,13 +128,13 @@ export function NyelvValaszto({ kezdo }: { kezdo: Nyelvtudas[] }) {
                           onChange={() => szintet(nyelv, sz.kod)}
                           className="sr-only"
                         />
-                        {sz.cimke}
+                        {torzsadat.nyelvszintek[sz.kod]?.cimke ?? sz.kod}
                       </label>
                     );
                   })}
                 </div>
                 <p className="mt-2 text-caption text-text-tertiary">
-                  {NYELVSZINTEK.find((sz) => sz.kod === szint)?.leiras}
+                  {torzsadat.nyelvszintek[szint]?.leiras}
                 </p>
               </fieldset>
             </li>
@@ -126,7 +149,7 @@ export function NyelvValaszto({ kezdo }: { kezdo: Nyelvtudas[] }) {
             className="inline-flex items-center gap-2 text-caption font-medium text-text-primary"
           >
             <Plus className="size-4 text-accent-primary" aria-hidden />
-            Nyelv hozzáadása
+            {szovegek.hozzaadasCimke}
           </label>
           {/* Vezérelt, üresre visszaálló select: kiválasztás után újra
               „Válassz nyelvet…" áll benne, hogy a következőt is fel lehessen
@@ -141,10 +164,10 @@ export function NyelvValaszto({ kezdo }: { kezdo: Nyelvtudas[] }) {
                        hover:border-border-strong focus:border-accent-primary
                        focus:outline-none"
           >
-            <option value="">Válassz nyelvet…</option>
+            <option value="">{szovegek.valasztasPlaceholder}</option>
             {szabadNyelvek.map((n) => (
               <option key={n} value={n}>
-                {n}
+                {nyelvCimke(torzsadat, n)}
               </option>
             ))}
           </select>
@@ -157,8 +180,8 @@ export function NyelvValaszto({ kezdo }: { kezdo: Nyelvtudas[] }) {
         aria-live="polite"
       >
         {tudas.length === 0
-          ? "Nem kötelező. Ha beszélsz nyelvet, itt add meg — sok külföldi munkánál ez dönt."
-          : `${tudas.length} nyelvet adtál meg.`}
+          ? szovegek.uresAllapot
+          : tobbes(nyelvUi, tudas.length, szovegek.darabszam)}
       </p>
     </div>
   );

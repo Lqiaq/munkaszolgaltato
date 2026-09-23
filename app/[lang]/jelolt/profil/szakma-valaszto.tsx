@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { SZAKMAK } from "@/lib/torzsadat";
+import { szakmaCimke } from "@/lib/i18n/cimkek";
+import { tobbes } from "@/lib/i18n/sablon";
+import { useNyelv } from "@/lib/i18n/kliens";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * „Milyen munka érdekel?" — a jelölti oldali szűrő magja.
@@ -14,8 +18,17 @@ import { SZAKMAK } from "@/lib/torzsadat";
  * Chip-ek és nem legördülő lista: mobilon egy 20 elemű többszörös select
  * használhatatlan, a chipek viszont hüvelykujjal is kezelhetők.
  */
-export function SzakmaValaszto({ kezdo }: { kezdo: string[] }) {
+export function SzakmaValaszto({
+  kezdo,
+  szovegek,
+  torzsadat,
+}: {
+  kezdo: string[];
+  szovegek: Szotar["jelolt"]["profil"]["szakmaValaszto"];
+  torzsadat: Szotar["torzsadat"];
+}) {
   const [valasztott, setValasztott] = useState<string[]>(kezdo);
+  const nyelv = useNyelv();
 
   function valt(szakma: string) {
     setValasztott((elozo) =>
@@ -38,7 +51,7 @@ export function SzakmaValaszto({ kezdo }: { kezdo: string[] }) {
         {SZAKMAK.map((sz) => (
           <FilterChip
             key={sz}
-            cimke={sz}
+            cimke={szakmaCimke(torzsadat, sz)}
             aktiv={valasztott.includes(sz)}
             onToggle={() => valt(sz)}
           />
@@ -51,8 +64,8 @@ export function SzakmaValaszto({ kezdo }: { kezdo: string[] }) {
         aria-live="polite"
       >
         {valasztott.length === 0
-          ? "Válassz legalább egyet, hogy tudjunk ajánlani neked."
-          : `${valasztott.length} munkakört választottál.`}
+          ? szovegek.uresAllapot
+          : tobbes(nyelv, valasztott.length, szovegek.darabszam)}
       </p>
     </div>
   );

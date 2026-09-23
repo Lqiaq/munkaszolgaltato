@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { UserRound, ImageUp, Trash2 } from "lucide-react";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * Profilkép-mező.
@@ -49,7 +50,13 @@ async function kicsinyit(fajl: File): Promise<string> {
   return vaszon.toDataURL("image/jpeg", MINOSEG);
 }
 
-export function FenykepMezo({ kezdo }: { kezdo: string | null }) {
+export function FenykepMezo({
+  kezdo,
+  szovegek,
+}: {
+  kezdo: string | null;
+  szovegek: Szotar["jelolt"]["profil"]["fenykep"];
+}) {
   const [kep, setKep] = useState(kezdo ?? "");
   const [hiba, setHiba] = useState<string | null>(null);
   const [dolgozik, setDolgozik] = useState(false);
@@ -63,11 +70,11 @@ export function FenykepMezo({ kezdo }: { kezdo: string | null }) {
 
     setHiba(null);
     if (!fajl.type.startsWith("image/")) {
-      setHiba("Ez nem képfájl. JPG vagy PNG kell.");
+      setHiba(szovegek.hibaNemKep);
       return;
     }
     if (fajl.size > MAX_FAJL) {
-      setHiba("Ez a kép túl nagy. Próbálj egy kisebbet.");
+      setHiba(szovegek.hibaTulNagy);
       return;
     }
 
@@ -75,7 +82,7 @@ export function FenykepMezo({ kezdo }: { kezdo: string | null }) {
     try {
       setKep(await kicsinyit(fajl));
     } catch {
-      setHiba("Ezt a képet nem sikerült beolvasni. Próbálj egy másikat.");
+      setHiba(szovegek.hibaBeolvasas);
     } finally {
       setDolgozik(false);
     }
@@ -96,7 +103,7 @@ export function FenykepMezo({ kezdo }: { kezdo: string | null }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={kep}
-            alt="A profilképed előnézete"
+            alt={szovegek.elonezetAlt}
             className="size-full object-cover"
           />
         ) : (
@@ -125,7 +132,7 @@ export function FenykepMezo({ kezdo }: { kezdo: string | null }) {
                        focus-within:outline-offset-2 focus-within:outline-accent-primary"
           >
             <ImageUp className="size-4" aria-hidden />
-            {dolgozik ? "Egy pillanat…" : kep ? "Másik képet választok" : "Kép feltöltése"}
+            {dolgozik ? szovegek.folyamatban : kep ? szovegek.masikGomb : szovegek.feltoltesGomb}
           </label>
 
           {kep && (
@@ -141,14 +148,13 @@ export function FenykepMezo({ kezdo }: { kezdo: string | null }) {
                          hover:bg-surface-secondary hover:text-text-primary"
             >
               <Trash2 className="size-4" aria-hidden />
-              Eltávolítás
+              {szovegek.eltavolitasGomb}
             </button>
           )}
         </div>
 
         <p className="max-w-[52ch] text-caption text-text-tertiary">
-          Nem kötelező. Egy hétköznapi, jól látható arckép elég — nem kell
-          hozzá öltöny. A munkáltató a jelentkezésednél nem látja.
+          {szovegek.leiras}
         </p>
 
         {hiba && (

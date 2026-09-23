@@ -1,73 +1,43 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { TrendingUp, MapPin, Wallet, Route } from "lucide-react";
+import { BellRing, Check, Wallet } from "lucide-react";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
+import { forint, kitolt } from "@/lib/i18n/sablon";
+import { useNyelv } from "@/lib/i18n/kliens";
 
 /**
- * HeroMockup — a landing hero jobb oldala.
+ * HeroMockup — a nyitóoldal hero jobb oldala.
  *
- * Nem dekoráció: **megmutatja a termék ígéretét**. A látogató egy pillantás
- * alatt látja, mit fog kapni — a hozzá illő munkákat, amikre egy kattintással
- * jelentkezhet.
- *
- * ⚠️ Amit **nem** ígér: itt nem a munkáltató keres meg. Ez egy lista, amit
- * böngészel — ezért „Most népszerű", és ezért „Következő" a második gomb,
- * nem „Most nem".
- *
- * A felirat a nyitóoldalon is működik, ahol a látogatónak még nincs profilja,
- * tehát „neked ajánljuk" ott üres ígéret lenne. ⚠️ Népszerűségi adatot ma nem
- * gyűjtünk — ha ebből valaha valódi lista lesz, megtekintés- és
- * jelentkezésszám kell mögé.
+ * Nem dekoráció: **megmutatja a termék ígéretét**. A ReadyMatch fordított
+ * keresés — a jelöltet megtalálják. A telefon ezért nem hirdetéslistát mutat,
+ * hanem egy **megkeresést**: egy munkáltató szeretne beszélni veled, és a
+ * te feltételeid egyenként kipipálódnak.
  *
  * ## A mozgás logikája
  *
- * A kártyák úgy váltják egymást, ahogy egy lapozható lista: a régi elenged és
- * lesüllyed (gyorsuló easing — „elengedi magát"), az új pedig **felülről ejtve**
- * érkezik, enyhe túllövéssel ül a helyére. A mozgás iránya jelent valamit: a
- * következő elem fentről jön, ahogy a listában is fölötte állna.
+ * Két mozgás van, és mindkettő adatot hordoz (DESIGN.md 6.):
  *
- * A jelzés a váltás pillanatában egyet rezdül. Csak akkor, csak egyszer.
+ * 1. **A kártyák váltják egymást**, ahogy egy értesítési lista: a régi
+ *    lesüllyed, az új felülről érkezik, enyhe túllövéssel. Ez azt mondja:
+ *    nem egyetlen munkáltató, hanem folyamatosan jönnek.
+ * 2. **A feltételek egyenként pipálódnak ki** az érkező kártyán. Ez a
+ *    párosítás pillanata — a látogató látja, *miért* talált rá a munkáltató.
  *
- * Tisztán CSS/HTML — nincs képfájl, minden kijelzőn éles.
+ * A korábbi változat csengője minden váltásnál lüktetett — az nem hordozott
+ * információt, ezért kikerült.
+ *
+ * Csökkentett mozgás mellett nincs váltás és nincs pipálás: az első
+ * megkeresés áll kint, minden pipával.
+ *
+ * Tisztán CSS/HTML — nincs képfájl, minden kijelzőn éles. A szövegek a
+ * szótárból jönnek propként; a cégnevek kitaláltak.
  */
 
-const AJANLATOK = [
-  {
-    ceg: "Fém-Tech Kft.",
-    pozicio: "Hegesztő",
-    ber: "450 000 Ft / hó",
-    hely: "Tatabánya",
-    tavolsag: "12 km-re tőled",
-    extra: "Azonnali kezdés",
-  },
-  {
-    ceg: "Logisztik Zrt.",
-    pozicio: "Targoncavezető",
-    ber: "380 000 Ft / hó",
-    hely: "Oroszlány",
-    tavolsag: "8 km-re tőled",
-    extra: "Szállás biztosított",
-  },
-  {
-    ceg: "Precíz Ipar Kft.",
-    pozicio: "CNC-gépkezelő",
-    ber: "520 000 Ft / hó",
-    hely: "Győr",
-    tavolsag: "24 km-re tőled",
-    extra: "Két műszak",
-  },
-  {
-    ceg: "Volt-Ép Kft.",
-    pozicio: "Villanyszerelő",
-    ber: "600 000 Ft / hó",
-    hely: "Székesfehérvár",
-    tavolsag: "30 km-re tőled",
-    extra: "Céges autó",
-  },
-];
-
-const KINT_MS = 3000; // ennyit áll egy ajánlat
+const KINT_MS = 4200; // ennyit áll egy megkeresés — a pipákat is végig kell tudni nézni
 const KILEP_MS = 340; // amíg a régi lesüllyed
+const PIPA_ELSO_MS = 420; // az első pipa a kártya beérkezése után
+const PIPA_LEPES_MS = 260; // pipák közti lépcső
 
 type Fazis = "lathato" | "kilep";
 
@@ -84,13 +54,19 @@ const KILEPO_STILUS: CSSProperties = {
   transitionTimingFunction: "var(--ease-in-quad)",
 };
 
-export function HeroMockup() {
+export function HeroMockup({
+  szovegek,
+}: {
+  szovegek: Szotar["fooldal"]["mockup"];
+}) {
+  const nyelv = useNyelv();
   const [index, setIndex] = useState(0);
   const [fazis, setFazis] = useState<Fazis>("lathato");
   const [forog, setForog] = useState(false);
+  const peldak = szovegek.peldak;
 
   // Csökkentett mozgás mellett nem forgatunk: a periférián mozgó tartalom
-  // ilyenkor zavaró. Ekkor az első ajánlat marad kint. (DESIGN.md 6.)
+  // ilyenkor zavaró. Ekkor az első megkeresés marad kint. (DESIGN.md 6.)
   useEffect(() => {
     setForog(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
@@ -104,17 +80,17 @@ export function HeroMockup() {
   useEffect(() => {
     if (fazis !== "kilep") return;
     const ido = setTimeout(() => {
-      setIndex((i) => (i + 1) % AJANLATOK.length);
+      setIndex((i) => (i + 1) % peldak.length);
       setFazis("lathato");
     }, KILEP_MS);
     return () => clearTimeout(ido);
-  }, [fazis]);
+  }, [fazis, peldak.length]);
 
-  const ajanlat = AJANLATOK[index];
+  const p = peldak[index];
 
   return (
     <div className="relative mx-auto w-full max-w-[348px]" aria-hidden>
-      {/* Halvány másodlagos kártya — jelzi, hogy több ajánlat is jön */}
+      {/* Halvány másodlagos kártya — jelzi, hogy több megkeresés is jöhet */}
       <div
         className="absolute inset-x-6 top-6 h-44 rounded-lg border border-border-default
                    bg-surface-secondary opacity-60"
@@ -126,27 +102,19 @@ export function HeroMockup() {
         style={{ boxShadow: "0 12px 32px rgba(9,11,12,0.16)" }}
       >
         <div className="rounded-[1.5rem] bg-surface-sunken p-5">
-          {/* Fejléc — a csengő rezdül egyet, amikor új ajánlat érkezik */}
           <div className="mb-4 flex items-center gap-2">
             <span className="inline-flex size-8 items-center justify-center rounded-pill bg-accent-soft">
-              <TrendingUp
-                key={index}
-                className={`size-4 text-accent-primary ${
-                  forog ? "jelzo-lukteto" : ""
-                }`}
-              />
+              <BellRing className="size-4 text-accent-primary" />
             </span>
             <span className="text-body-sm font-medium text-text-secondary">
-              Most népszerű
+              {szovegek.fejlec}
             </span>
           </div>
 
-          {/* Fix magasság, hogy váltáskor ne ugráljon a keret. A kártya a
-              mostani szélességen 265 px, a ráhagyás pedig egy extra
-              címsorra elég — ha egy pozíciónév két sorba törik, a keret
-              akkor sem nő meg. overflow-hidden: a felülről érkező kártya ne
-              lógjon ki. */}
-          <div className="min-h-[295px] overflow-hidden">
+          {/* Fix magasság, hogy váltáskor ne ugráljon a keret — a ráhagyás egy
+              két sorba törő cégnévre és pozíciónévre is elég. overflow-hidden:
+              a felülről érkező kártya ne lógjon ki. */}
+          <div className="min-h-[318px] overflow-hidden">
             <div
               key={index}
               className={`rounded-lg border border-border-default bg-surface-primary p-5
@@ -156,44 +124,53 @@ export function HeroMockup() {
               style={fazis === "kilep" ? KILEPO_STILUS : undefined}
             >
               <p className="text-caption font-medium text-text-tertiary">
-                {ajanlat.ceg}
+                {kitolt(szovegek.talalt, { ceg: p.ceg })}
               </p>
               <p className="mt-1 text-balance text-h2 font-semibold leading-tight text-text-primary">
-                {ajanlat.pozicio}
+                {p.pozicio}
+              </p>
+              <p className="mt-2 inline-flex items-center gap-1.5 text-body-sm font-medium tabular-nums text-text-primary">
+                <Wallet className="size-4 shrink-0 text-text-tertiary" />
+                {kitolt(szovegek.ber, { ber: forint(nyelv, p.ber) })}
               </p>
 
-              <dl className="mt-4 flex flex-col gap-2 text-body-sm text-text-secondary">
-                <div className="flex items-center gap-1.5">
-                  <Wallet className="size-4 shrink-0" />
-                  <dd className="font-medium text-text-primary tabular-nums">
-                    {ajanlat.ber}
-                  </dd>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="size-4 shrink-0" />
-                  <dd>
-                    {ajanlat.hely} · {ajanlat.extra}
-                  </dd>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Route className="size-4 shrink-0" />
-                  <dd>{ajanlat.tavolsag}</dd>
-                </div>
-              </dl>
+              <p className="mt-4 text-overline font-semibold uppercase tracking-wider text-text-tertiary">
+                {szovegek.feltetelekCim}
+              </p>
+              <ul className="mt-2 flex flex-col gap-2">
+                {p.feltetelek.map((f, i) => (
+                  <li key={f} className="flex items-center gap-2 text-body-sm text-text-secondary">
+                    <span
+                      className={`inline-flex size-5 shrink-0 items-center justify-center
+                                  rounded-pill bg-status-success text-white ${
+                                    forog ? "feltetel-pipa" : ""
+                                  }`}
+                      style={
+                        forog
+                          ? { animationDelay: `${PIPA_ELSO_MS + i * PIPA_LEPES_MS}ms` }
+                          : undefined
+                      }
+                    >
+                      <Check className="size-3" strokeWidth={3} />
+                    </span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
 
               <div className="mt-5 flex gap-2">
                 <span
                   className="inline-flex h-11 flex-1 items-center justify-center rounded-md
                              bg-accent-primary text-body-sm font-medium text-white"
                 >
-                  Jelentkezem
+                  {szovegek.erdekel}
                 </span>
                 <span
                   className="inline-flex h-11 flex-1 items-center justify-center rounded-md
                              border border-border-default bg-surface-secondary
                              text-body-sm font-medium text-text-secondary"
                 >
-                  Következő
+                  {szovegek.mostNem}
                 </span>
               </div>
             </div>
@@ -203,7 +180,7 @@ export function HeroMockup() {
               Mindegyik FIX szélességű sávban ül: így az aktív pötty
               nyúlása nem tolja el a sor közepét. */}
           <div className="mt-4 flex justify-center gap-1.5">
-            {AJANLATOK.map((_, i) => (
+            {peldak.map((_, i) => (
               <span key={i} className="flex w-6 justify-center">
                 <span
                   className={`h-1.5 rounded-pill transition-[width,background-color]
@@ -217,10 +194,8 @@ export function HeroMockup() {
             ))}
           </div>
 
-          <p className="mt-4 text-center text-body-sm text-text-tertiary">
-            A jelentkezésed rangsorolva
-            <br />
-            jelenik meg a munkáltatónál.
+          <p className="mt-4 text-balance text-center text-body-sm text-text-tertiary">
+            {szovegek.lablec}
           </p>
         </div>
       </div>

@@ -1,12 +1,18 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useNyelviRouter } from "@/lib/i18n/kliens";
+import { useNyelv, useNyelviRouter } from "@/lib/i18n/kliens";
 import { useEffect, useState, useTransition, type CSSProperties } from "react";
 import { SlidersHorizontal, X, Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
 import { MEGYEK, MINIMALBER, MUSZAKOK } from "@/lib/torzsadat";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
+import { kitolt, szam, tobbes } from "@/lib/i18n/sablon";
+import { szakmaCimke, muszakCimke } from "@/lib/i18n/cimkek";
+
+type Szurokeny = Szotar["allasok"]["szurok"];
+type Torzsadat = Szotar["torzsadat"];
 
 /**
  * A publikus munkalehetőség-oldal szűrőpanelje.
@@ -30,14 +36,19 @@ export function Szurok({
   megyeDarabok,
   berPlafon,
   talalatok,
+  szovegek,
+  torzsadat,
 }: {
   szakmaDarabok: Record<string, number>;
   megyeDarabok: Record<string, number>;
   /** A legmagasabb kínált bér — ez a csúszka felső vége. */
   berPlafon: number;
   talalatok: number;
+  szovegek: Szurokeny;
+  torzsadat: Torzsadat;
 }) {
   const router = useNyelviRouter();
+  const nyelv = useNyelv();
   const params = useSearchParams();
   const [nyitva, setNyitva] = useState(false);
   const [fut, startTransition] = useTransition();
@@ -86,11 +97,11 @@ export function Szurok({
           aria-controls="szuropanel"
         >
           <SlidersHorizontal className="size-4" aria-hidden />
-          Szűrők
+          {szovegek.gomb}
           {aktivSzuroSzam > 0 && ` (${aktivSzuroSzam})`}
         </Button>
         <p className="text-body-sm text-text-secondary tabular-nums">
-          {talalatok} találat
+          {tobbes(nyelv, talalatok, szovegek.talalatSzam)}
         </p>
       </div>
 
@@ -107,7 +118,7 @@ export function Szurok({
         >
           <h2 className="inline-flex items-center gap-2 text-body font-semibold text-text-primary">
             <SlidersHorizontal className="size-4 text-accent-primary" aria-hidden />
-            Szűrés
+            {szovegek.fejlec}
           </h2>
           {aktivSzuroSzam > 0 && (
             <button
@@ -119,7 +130,7 @@ export function Szurok({
                          hover:bg-surface-secondary hover:text-text-primary"
             >
               <RotateCcw className="size-4" aria-hidden />
-              Törlés
+              {szovegek.torles}
             </button>
           )}
         </div>
@@ -127,18 +138,18 @@ export function Szurok({
         {/* Asztali gépen a panel magasabb lehet a képernyőnél — saját görgetés */}
         <div className="flex flex-col divide-y divide-border-subtle lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto">
           {/* 1. Szakma — a legfontosabb szűrő, ezért van elöl és nyitva */}
-          <Blokk cim="Milyen munkát keresel?" szam={szakmak.length}>
+          <Blokk cim={szovegek.szakmaCim} szam={szakmak.length}>
             <div
               className="-mx-1 flex max-h-[17rem] flex-col overflow-y-auto px-1"
               role="group"
-              aria-label="Szakmák"
+              aria-label={szovegek.szakmakAriaLabel}
             >
               {Object.entries(szakmaDarabok)
                 .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "hu"))
                 .map(([szakma, darab]) => (
                   <JeloloSor
                     key={szakma}
-                    cimke={szakma}
+                    cimke={szakmaCimke(torzsadat, szakma)}
                     darab={darab}
                     aktiv={szakmak.includes(szakma)}
                     onToggle={() => billent("szakma", szakma)}
@@ -147,20 +158,20 @@ export function Szurok({
             </div>
             {szakmak.length > 0 && (
               <p className="mt-1 text-caption text-text-tertiary">
-                Több szakmát is bejelölhetsz — bármelyikre illő munkát mutatunk.
+                {szovegek.szakmaTobbSugo}
               </p>
             )}
           </Blokk>
 
           {/* 2. Hol */}
-          <Blokk cim="Hol dolgoznál?">
-            <Field id="megye" label="Megye">
+          <Blokk cim={szovegek.holCim}>
+            <Field id="megye" label={szovegek.megyeCimke}>
               <Select
                 id="megye"
                 value={ertek("megye")}
                 onChange={(e) => frissit({ megye: e.target.value })}
               >
-                <option value="">Mindegy</option>
+                <option value="">{szovegek.megyeMindegy}</option>
                 {MEGYEK.map((m) => (
                   <option key={m} value={m}>
                     {m} ({megyeDarabok[m] ?? 0})
@@ -169,34 +180,35 @@ export function Szurok({
               </Select>
             </Field>
             <JeloloSor
-              cimke="Csak ahol van szállás"
+              cimke={szovegek.csakSzallasos}
               aktiv={bekapcsolt("szallas")}
               onToggle={() =>
                 frissit({ szallas: bekapcsolt("szallas") ? null : "1" })
               }
             />
             <p className="text-caption text-text-secondary">
-              Ha vállalnál munkásszállót, az ország másik felében is találhatsz
-              munkát.
+              {szovegek.szallasSugo}
             </p>
           </Blokk>
 
           {/* 3. Bér — az ügyfél szerint ez a legerősebb szűrő mindkét oldalon */}
-          <Blokk cim="Mennyiért mennél el?">
+          <Blokk cim={szovegek.berCim}>
             <BerCsuszka
               plafon={berPlafon}
               ertek={ertek("ber")}
               onValtozas={(v) => frissit({ ber: v })}
+              nyelv={nyelv}
+              szovegek={szovegek.berCsuszka}
             />
           </Blokk>
 
           {/* 4. Munkarend */}
-          <Blokk cim="Milyen beosztásban?" szam={muszakok.length}>
-            <div role="group" aria-label="Munkarend">
+          <Blokk cim={szovegek.munkarendCim} szam={muszakok.length}>
+            <div role="group" aria-label={szovegek.munkarendAriaLabel}>
               {MUSZAKOK.map((m) => (
                 <JeloloSor
                   key={m}
-                  cimke={m}
+                  cimke={muszakCimke(torzsadat, m)}
                   aktiv={muszakok.includes(m)}
                   onToggle={() => billent("muszak", m)}
                 />
@@ -205,9 +217,9 @@ export function Szurok({
           </Blokk>
 
           {/* 5. Kezdés */}
-          <Blokk cim="Mikortól?">
+          <Blokk cim={szovegek.kezdesCim}>
             <JeloloSor
-              cimke="Csak azonnal kezdhető munkák"
+              cimke={szovegek.csakAzonnali}
               aktiv={bekapcsolt("azonnali")}
               onToggle={() =>
                 frissit({ azonnali: bekapcsolt("azonnali") ? null : "1" })
@@ -219,13 +231,13 @@ export function Szurok({
         {/* Mobilon a panel alján zárul a kör: ennyi maradt, nézd meg */}
         <div className="border-t border-border-subtle bg-surface-sunken p-4 lg:hidden">
           <Button fullWidth onClick={() => setNyitva(false)}>
-            {talalatok} találat megnézése
+            {tobbes(nyelv, talalatok, szovegek.talalatMegnezese)}
           </Button>
         </div>
 
         {fut && (
           <p className="sr-only" role="status">
-            Szűrés folyamatban
+            {szovegek.szuresFolyamatban}
           </p>
         )}
       </div>
@@ -261,10 +273,14 @@ function BerCsuszka({
   plafon,
   ertek,
   onValtozas,
+  nyelv,
+  szovegek,
 }: {
   plafon: number;
   ertek: string;
   onValtozas: (ertek: string | null) => void;
+  nyelv: ReturnType<typeof useNyelv>;
+  szovegek: Szurokeny["berCsuszka"];
 }) {
   const [huzott, setHuzott] = useState(() =>
     ertek ? Number(ertek) : CSUSZKA_ALJA
@@ -288,14 +304,14 @@ function BerCsuszka({
         htmlFor="ber"
         className="flex flex-col gap-1 text-caption font-medium text-text-primary"
       >
-        Legalább ennyit keresnék
+        {szovegek.cimke}
         <span
           className="text-body-lg font-semibold tabular-nums text-accent-primary"
           aria-live="polite"
         >
           {nincsHatar
-            ? "Mindegy"
-            : `${huzott.toLocaleString("hu-HU")} Ft / hó`}
+            ? szovegek.mindegy
+            : kitolt(szovegek.ertekSablon, { osszeg: szam(nyelv, huzott) })}
         </span>
       </label>
 
@@ -310,8 +326,8 @@ function BerCsuszka({
         style={{ "--kitoltes": `${arany}%` } as CSSProperties}
         aria-valuetext={
           nincsHatar
-            ? "Mindegy, nincs alsó határ"
-            : `Legalább ${huzott.toLocaleString("hu-HU")} forint havonta`
+            ? szovegek.ariaMindegy
+            : kitolt(szovegek.ariaErtekSablon, { osszeg: szam(nyelv, huzott) })
         }
         onChange={(e) => setHuzott(Number(e.target.value))}
         onPointerUp={(e) => rogzit(Number(e.currentTarget.value))}
@@ -320,14 +336,12 @@ function BerCsuszka({
       />
 
       <div className="flex justify-between text-caption text-text-tertiary tabular-nums">
-        <span>Minimálbér</span>
-        <span>{(plafon / 1000).toLocaleString("hu-HU")} e Ft</span>
+        <span>{szovegek.minimalber}</span>
+        <span>{kitolt(szovegek.plafonSablon, { osszeg: szam(nyelv, Math.round(plafon / 1000)) })}</span>
       </div>
 
       <p className="text-caption text-text-secondary">
-        {nincsHatar
-          ? "Húzd jobbra, ha csak a jobban fizető munkák érdekelnek."
-          : "Csak azok a munkák maradnak, ahol ennyit vagy többet fizetnek."}
+        {nincsHatar ? szovegek.sugoMindegy : szovegek.sugoErtek}
       </p>
     </div>
   );
@@ -422,8 +436,15 @@ function JeloloSor({
  * a szűrőt, és utána is látnia kell, mi van bekapcsolva — és egy koppintással
  * ki tudja venni.
  */
-export function AktivSzurok() {
+export function AktivSzurok({
+  szovegek,
+  torzsadat,
+}: {
+  szovegek: Szurokeny;
+  torzsadat: Torzsadat;
+}) {
   const router = useNyelviRouter();
+  const nyelv = useNyelv();
   const params = useSearchParams();
   const [, startTransition] = useTransition();
 
@@ -434,36 +455,50 @@ export function AktivSzurok() {
       .split(",")
       .filter((s) => s && s !== szakma)
       .join(",");
-    cimkek.push({ kulcs: "szakma", ertek: maradek || null, szoveg: szakma });
+    cimkek.push({
+      kulcs: "szakma",
+      ertek: maradek || null,
+      szoveg: szakmaCimke(torzsadat, szakma),
+    });
   }
   for (const m of (params.get("muszak") ?? "").split(",").filter(Boolean)) {
     const maradek = (params.get("muszak") ?? "")
       .split(",")
       .filter((s) => s && s !== m)
       .join(",");
-    cimkek.push({ kulcs: "muszak", ertek: maradek || null, szoveg: m });
+    cimkek.push({
+      kulcs: "muszak",
+      ertek: maradek || null,
+      szoveg: muszakCimke(torzsadat, m),
+    });
   }
   if (params.get("megye"))
     cimkek.push({
       kulcs: "megye",
       ertek: null,
-      szoveg: `${params.get("megye")} megye`,
+      szoveg: kitolt(szovegek.aktiv.megyeSablon, { megye: params.get("megye")! }),
     });
   if (params.get("ber"))
     cimkek.push({
       kulcs: "ber",
       ertek: null,
-      szoveg: `${Number(params.get("ber")).toLocaleString("hu-HU")} Ft-tól`,
+      szoveg: kitolt(szovegek.aktiv.berTolSablon, {
+        osszeg: szam(nyelv, Number(params.get("ber"))),
+      }),
     });
   if (params.get("szallas") === "1")
-    cimkek.push({ kulcs: "szallas", ertek: null, szoveg: "Van szállás" });
+    cimkek.push({ kulcs: "szallas", ertek: null, szoveg: szovegek.aktiv.vanSzallas });
   if (params.get("azonnali") === "1")
-    cimkek.push({ kulcs: "azonnali", ertek: null, szoveg: "Azonnal kezdhető" });
+    cimkek.push({
+      kulcs: "azonnali",
+      ertek: null,
+      szoveg: szovegek.aktiv.azonnalKezdheto,
+    });
   if (params.get("q"))
     cimkek.push({
       kulcs: "q",
       ertek: null,
-      szoveg: `„${params.get("q")}"`,
+      szoveg: kitolt(szovegek.aktiv.kulcsszoSablon, { szoveg: params.get("q")! }),
     });
 
   if (cimkek.length === 0) return null;
@@ -492,7 +527,7 @@ export function AktivSzurok() {
           >
             {c.szoveg}
             <X className="size-3.5" aria-hidden />
-            <span className="sr-only">szűrő eltávolítása</span>
+            <span className="sr-only">{szovegek.aktiv.eltavolitas}</span>
           </button>
         </li>
       ))}
@@ -501,7 +536,7 @@ export function AktivSzurok() {
 }
 
 /** Rendezés — nem szűrő, ezért a találatok fölött van a helye. */
-export function Rendezes() {
+export function Rendezes({ szovegek }: { szovegek: Szurokeny }) {
   const router = useNyelviRouter();
   const params = useSearchParams();
   const [, startTransition] = useTransition();
@@ -522,7 +557,7 @@ export function Rendezes() {
         htmlFor="rendez"
         className="shrink-0 text-caption font-medium text-text-secondary"
       >
-        Rendezés
+        {szovegek.rendezes.cimke}
       </label>
       <select
         id="rendez"
@@ -534,9 +569,9 @@ export function Rendezes() {
                    hover:border-border-strong focus:border-accent-primary
                    focus:outline-none"
       >
-        <option value="friss">Legfrissebb</option>
-        <option value="ber-csokkeno">Legmagasabb bér</option>
-        <option value="ber-novekvo">Legalacsonyabb bér</option>
+        <option value="friss">{szovegek.rendezes.legfrissebb}</option>
+        <option value="ber-csokkeno">{szovegek.rendezes.legmagasabbBer}</option>
+        <option value="ber-novekvo">{szovegek.rendezes.legalacsonyabbBer}</option>
       </select>
     </div>
   );

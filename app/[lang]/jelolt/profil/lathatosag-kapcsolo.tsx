@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Card } from "@/components/ui/surfaces";
 import { lathatosagValt } from "./actions";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * Láthatóság-kapcsoló.
@@ -14,7 +15,13 @@ import { lathatosagValt } from "./actions";
  *
  * Annak a jelöltnek fontos, aki most is dolgozik: enélkül nem mer regisztrálni.
  */
-export function LathatosagKapcsolo({ kezdo }: { kezdo: boolean }) {
+export function LathatosagKapcsolo({
+  kezdo,
+  szovegek,
+}: {
+  kezdo: boolean;
+  szovegek: Szotar["jelolt"]["profil"]["lathatosag"];
+}) {
   const [lathato, setLathato] = useState(kezdo);
   const [fut, startTransition] = useTransition();
 
@@ -35,14 +42,10 @@ export function LathatosagKapcsolo({ kezdo }: { kezdo: boolean }) {
           )}
           <div>
             <h2 className="text-h3 font-semibold">
-              {lathato
-                ? "Szerepelsz a jelöltkeresésben"
-                : "Nem szerepelsz a jelöltkeresésben"}
+              {lathato ? szovegek.aktivCim : szovegek.inaktivCim}
             </h2>
             <p className="mt-1 max-w-[60ch] text-body-sm text-text-secondary">
-              {lathato
-                ? "A munkáltatók a jelöltek között keresve is rád találhatnak, és megszólíthatnak. Az elérhetőséged ilyenkor sem látszik."
-                : "A munkáltatók keresésében nem jelensz meg. Böngészni és jelentkezni ettől függetlenül ugyanúgy tudsz."}
+              {lathato ? szovegek.aktivLeiras : szovegek.inaktivLeiras}
             </p>
           </div>
         </div>
@@ -63,7 +66,7 @@ export function LathatosagKapcsolo({ kezdo }: { kezdo: boolean }) {
                       }`}
         >
           <span className="sr-only">
-            {lathato ? "Profil elrejtése" : "Profil láthatóvá tétele"}
+            {lathato ? szovegek.elrejtesSrOnly : szovegek.lathatovaSrOnly}
           </span>
           <span
             aria-hidden

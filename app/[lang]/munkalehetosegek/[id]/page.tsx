@@ -19,25 +19,37 @@ import { jelentkezettE } from "@/lib/ajanlas";
 import { JelentkezesGomb } from "@/components/jelentkezes-gomb";
 import { db } from "@/lib/db";
 import { poziciok } from "@/lib/schema";
+import { szotar } from "@/lib/i18n";
+import { nyelvVagyAlap, utvonal } from "@/lib/i18n/beallitas";
+import { szam } from "@/lib/i18n/sablon";
+import { muszakCimke } from "@/lib/i18n/cimkek";
+import { oldalMeta } from "@/lib/seo";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ lang: string; id: string }> };
 
 async function pozicioBetolt(id: string) {
   return db.select().from(poziciok).where(eq(poziciok.id, id)).get();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
+  const { lang, id } = await params;
+  const nyelv = nyelvVagyAlap(lang);
+  const t = szotar(nyelv);
   const z = await pozicioBetolt(id);
-  if (!z) return { title: "Nem található — Munkaerőpiac" };
-  return {
-    title: `${z.pozicio} — ${z.telepules ?? z.megye} | Munkaerőpiac`,
-    description: z.leiras ?? undefined,
-  };
+  const ut = `/munkalehetosegek/${id}`;
+  if (!z) {
+    return oldalMeta(nyelv, ut, { cim: t.allasok.reszletek.meta.nemTalalhato });
+  }
+  return oldalMeta(nyelv, ut, {
+    cim: `${z.pozicio} — ${z.telepules ?? z.megye}`,
+    leiras: z.leiras ?? undefined,
+  });
 }
 
 export default async function PozicioOldal({ params }: Props) {
-  const { id } = await params;
+  const { lang, id } = await params;
+  const nyelv = nyelvVagyAlap(lang);
+  const t = szotar(nyelv);
   const z = await pozicioBetolt(id);
   if (!z || !z.publikus) notFound();
 
@@ -54,7 +66,7 @@ export default async function PozicioOldal({ params }: Props) {
       <PublicHeader />
 
       <main className="mx-auto flex max-w-[820px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
-        <VisszaLink href="/munkalehetosegek" cimke="Vissza a lehetőségekhez" />
+        <VisszaLink href="/munkalehetosegek" cimke={t.allasok.reszletek.vissza} />
 
         <header className="flex flex-col gap-3">
           <p className="text-body-sm font-medium text-text-tertiary">
@@ -62,14 +74,16 @@ export default async function PozicioOldal({ params }: Props) {
           </p>
           <h1 className="text-h1 font-semibold tracking-tight">{z.pozicio}</h1>
           <div className="flex flex-wrap gap-2">
-            {z.azonnali && <Badge variant="accent">Azonnali kezdés</Badge>}
+            {z.azonnali && (
+              <Badge variant="accent">{t.allasok.reszletek.azonnaliKezdes}</Badge>
+            )}
             {z.szallas && (
               <Badge>
                 <Home className="mr-1 inline size-3" aria-hidden />
-                Szállás biztosított
+                {t.allasok.reszletek.szallasBiztositott}
               </Badge>
             )}
-            {z.muszak && <Badge>{z.muszak}</Badge>}
+            {z.muszak && <Badge>{muszakCimke(t.torzsadat, z.muszak)}</Badge>}
           </div>
         </header>
 
@@ -79,20 +93,20 @@ export default async function PozicioOldal({ params }: Props) {
             <div className="flex flex-col gap-1">
               <dt className="inline-flex items-center gap-2 text-caption font-medium text-text-tertiary">
                 <Wallet className="size-4" aria-hidden />
-                Bér
+                {t.allasok.ber.cimke}
               </dt>
               <dd className="text-body font-semibold tabular-nums">
                 {z.berMin
-                  ? `${z.berMin.toLocaleString("hu-HU")}${
-                      z.berMax ? ` – ${z.berMax.toLocaleString("hu-HU")}` : ""
-                    } Ft / hó`
-                  : "Megegyezés szerint"}
+                  ? `${szam(nyelv, z.berMin)}${
+                      z.berMax ? ` – ${szam(nyelv, z.berMax)}` : ""
+                    } ${t.allasok.ber.havonta}`
+                  : t.allasok.ber.megegyezesSzerint}
               </dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="inline-flex items-center gap-2 text-caption font-medium text-text-tertiary">
                 <MapPin className="size-4" aria-hidden />
-                Helyszín
+                {t.allasok.reszletek.helyszinCimke}
               </dt>
               <dd className="text-body">
                 {z.telepules ? `${z.telepules}, ` : ""}
@@ -102,16 +116,22 @@ export default async function PozicioOldal({ params }: Props) {
             <div className="flex flex-col gap-1">
               <dt className="inline-flex items-center gap-2 text-caption font-medium text-text-tertiary">
                 <Clock className="size-4" aria-hidden />
-                Munkarend
+                {t.allasok.reszletek.munkarendCimke}
               </dt>
-              <dd className="text-body">{z.muszak ?? "Egyeztetés szerint"}</dd>
+              <dd className="text-body">
+                {z.muszak
+                  ? muszakCimke(t.torzsadat, z.muszak)
+                  : t.allasok.reszletek.munkarendEgyeztetesSzerint}
+              </dd>
             </div>
           </dl>
         </Card>
 
         {z.leiras && (
           <section className="flex flex-col gap-3">
-            <h2 className="text-h2 font-semibold tracking-tight">A munkáról</h2>
+            <h2 className="text-h2 font-semibold tracking-tight">
+              {t.allasok.reszletek.munkarolCim}
+            </h2>
             <p className="max-w-[68ch] text-body text-text-secondary">
               {z.leiras}
             </p>
@@ -121,7 +141,7 @@ export default async function PozicioOldal({ params }: Props) {
         {elvarasLista.length > 0 && (
           <section className="flex flex-col gap-3">
             <h2 className="text-h2 font-semibold tracking-tight">
-              Mit várnak el
+              {t.allasok.reszletek.elvarasokCim}
             </h2>
             <ul className="flex flex-col gap-2">
               {elvarasLista.map((e) => (
@@ -145,37 +165,35 @@ export default async function PozicioOldal({ params }: Props) {
           {beleptJelolt ? (
             <>
               <h2 className="max-w-[30ch] text-h2 font-semibold tracking-tight text-text-primary">
-                Érdekel ez a munka?
+                {t.allasok.reszletek.cta.cim}
               </h2>
               <p className="max-w-[60ch] text-body text-text-secondary">
-                Egy kattintás, és a jelentkezésed megérkezik a munkáltatóhoz.
-                Nem kell önéletrajzot csatolnod — a profilodból dolgozunk.
+                {t.allasok.reszletek.cta.beleptSzoveg}
               </p>
               <JelentkezesGomb
                 pozicioId={z.id}
                 marJelentkezett={marJelentkezett}
+                szovegek={t.allasok.jelentkezesGomb}
               />
             </>
           ) : (
             <>
               <h2 className="max-w-[30ch] text-h2 font-semibold tracking-tight text-text-primary">
-                Érdekel ez a munka?
+                {t.allasok.reszletek.cta.cim}
               </h2>
               <p className="max-w-[60ch] text-body text-text-secondary">
-                A jelentkezéshez fiók kell. Az elkészítése pár perc, és
-                onnantól egy kattintással jelentkezhetsz bármelyik munkára —
-                önéletrajz nélkül.
+                {t.allasok.reszletek.cta.nincsBeleptSzoveg}
               </p>
               <ButtonLink
-                href={`/belepes?tovabb=${encodeURIComponent(`/munkalehetosegek/${z.id}`)}`}
+                href={`/belepes?tovabb=${encodeURIComponent(utvonal(nyelv, `/munkalehetosegek/${z.id}`))}`}
                 size="lg"
                 pill
               >
-                Jelentkezem
+                {t.allasok.reszletek.cta.jelentkezem}
                 <MoveRight className="size-4" aria-hidden />
               </ButtonLink>
               <p className="text-caption text-text-tertiary">
-                Ingyenes, és bármikor törölheted a fiókod.
+                {t.allasok.reszletek.cta.ingyenes}
               </p>
             </>
           )}
@@ -185,8 +203,7 @@ export default async function PozicioOldal({ params }: Props) {
         {z.munkaltatoId === null && (
           <p className="inline-flex items-start gap-2 text-caption text-text-tertiary">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Ez egy minta-pozíció, amit a rendszer bemutatásához készítettünk —
-            nem valódi álláshirdetés.
+            {t.allasok.reszletek.mintaMegjegyzes}
           </p>
         )}
       </main>

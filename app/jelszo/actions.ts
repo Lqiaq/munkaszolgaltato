@@ -10,8 +10,11 @@ import {
   jelszotHashel,
   osszesMunkamenetZar,
 } from "@/lib/auth";
-import { JELSZO_MAX, jelszoErtekel, type JelszoHiba } from "@/lib/jelszo-erosseg";
+import { JELSZO_MAX, jelszoErtekel } from "@/lib/jelszo-erosseg";
 import { SZABALYOK, kliensIp, korlatozva, rogzit } from "@/lib/korlatozas";
+import { aktualisSzotar } from "@/lib/i18n";
+import { tobbes } from "@/lib/i18n/sablon";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 const ERVENYES_PERC = 60;
 
@@ -20,29 +23,23 @@ function tokenHash(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-const JELSZO_UZENET: Record<JelszoHiba, string> = {
-  rovid: "A jelszó legyen legalább 10 karakter.",
-  hosszu: "A jelszó legfeljebb 128 karakter lehet.",
-  egyforma: "A jelszóban legyen legalább 5 különböző karakter.",
-  ismetlodes: "Ne ismételd ugyanazt a karaktert háromnál többször egymás után.",
-  sorozat: "Kerüld a sorozatokat, mint a 12345 vagy a qwertz.",
-  kozismert: "Ez egy közismert jelszó — válassz olyat, amit nehéz kitalálni.",
-  szemelyes: "A jelszó ne tartalmazza a neved vagy az e-mail-címed.",
-  egyfele: "Keverj bele számot, nagybetűt vagy jelet — vagy írj egy hosszabb mondatot.",
-};
-
 export type KeresAllapot =
   | { kesz: true; fejlesztoiLink?: string }
   | { hiba: string }
   | undefined;
 
-const emailSema = z.string().trim().max(254).email("Ez nem érvényes e-mail-cím.");
+/** Gyárfüggvény, mert a hibaüzenet a szótárból jön. */
+function emailSema(t: Szotar) {
+  return z.string().trim().max(254).email(t.hitelesites.validacio.emailHibas);
+}
 
 export async function jelszoEmlekezteto(
   _elozo: KeresAllapot,
   adat: FormData
 ): Promise<KeresAllapot> {
-  const ellenorzott = emailSema.safeParse(adat.get("email"));
+  const { nyelv, t } = await aktualisSzotar();
+
+  const ellenorzott = emailSema(t).safeParse(adat.get("email"));
   if (!ellenorzott.success) {
     return { hiba: ellenorzott.error.issues[0].message };
   }
@@ -57,7 +54,7 @@ export async function jelszoEmlekezteto(
   ] as const;
   const varas = await korlatozva([...parok]);
   if (varas !== null) {
-    return { hiba: `Túl sok kérés. Próbáld újra ${varas} perc múlva.` };
+    return { hiba: tobbes(nyelv, varas, t.hitelesites.korlat.varjKeres) };
   }
   await rogzit([...parok]);
 
@@ -85,21 +82,26 @@ export async function jelszoEmlekezteto(
 
 export type UjJelszoAllapot = { hiba: string } | { kesz: true } | undefined;
 
-const ujJelszoSema = z
-  .object({
-    token: z.string().regex(/^[a-f0-9]{64}$/, "Érvénytelen link. Kérj újat."),
-    jelszo: z.string().max(JELSZO_MAX * 4),
-    jelszoMegint: z.string(),
-  })
-  .refine((d) => d.jelszo === d.jelszoMegint, {
-    message: "A két jelszó nem egyezik.",
-  });
+/** Gyárfüggvény, mert a hibaüzenetek a szótárból jönnek. */
+function ujJelszoSema(t: Szotar) {
+  return z
+    .object({
+      token: z.string().regex(/^[a-f0-9]{64}$/, t.hitelesites.validacio.tokenErvenytelen),
+      jelszo: z.string().max(JELSZO_MAX * 4),
+      jelszoMegint: z.string(),
+    })
+    .refine((d) => d.jelszo === d.jelszoMegint, {
+      message: t.hitelesites.validacio.jelszoNemEgyezik,
+    });
+}
 
 export async function ujJelszoBeallit(
   _elozo: UjJelszoAllapot,
   adat: FormData
 ): Promise<UjJelszoAllapot> {
-  const ellenorzott = ujJelszoSema.safeParse({
+  const { t } = await aktualisSzotar();
+
+  const ellenorzott = ujJelszoSema(t).safeParse({
     token: adat.get("token"),
     jelszo: adat.get("jelszo"),
     jelszoMegint: adat.get("jelszoMegint"),
@@ -125,14 +127,14 @@ export async function ujJelszoBeallit(
 
   if (!sor) {
     return {
-      hiba: "Ez a link már lejárt vagy fel lett használva. Kérj újat.",
+      hiba: t.hitelesites.validacio.linkLejart,
     };
   }
 
   // Az erősséget itt, a token ellenőrzése UTÁN nézzük: így ismerjük a nevet
   // és az e-mail-címet, és azokat is ki tudjuk szűrni a jelszóból.
   const ertekeles = jelszoErtekel(jelszo, [sor.user.nev, sor.user.email]);
-  if (!ertekeles.ok) return { hiba: JELSZO_UZENET[ertekeles.hibak[0]] };
+  if (!ertekeles.ok) return { hiba: t.hitelesites.jelszoErosseg.hibak[ertekeles.hibak[0]] };
 
   await db
     .update(users)

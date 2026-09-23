@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "@/components/hivatkozas";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * BelepteteKeret — a belépés, regisztráció és jelszókezelés kerete.
@@ -25,10 +26,13 @@ import Link from "@/components/hivatkozas";
  */
 export function BelepteteKeret({
   szelesseg = "keskeny",
+  szovegek,
   children,
 }: {
   /** A regisztráció több mezős, ezért kap egy fokozattal szélesebb oszlopot. */
   szelesseg?: "keskeny" | "szeles";
+  /** A szóvédjegy és a képoldal mondata — a hívó szülő adja a szótárból. */
+  szovegek: Szotar["hitelesites"]["keret"];
   children: ReactNode;
 }) {
   const oszlop = szelesseg === "szeles" ? "max-w-[480px]" : "max-w-[420px]";
@@ -54,14 +58,14 @@ export function BelepteteKeret({
                        font-semibold uppercase tracking-[0.14em] text-white
                        transition-opacity duration-150 ease-out hover:opacity-80"
           >
-            Munkaerőpiac
+            {szovegek.marka}
           </Link>
 
           <p
             className="max-w-[18ch] text-balance text-[clamp(1.75rem,2.4vw,2.5rem)]
                        font-semibold leading-[1.12] tracking-tight text-white"
           >
-            Szakmunkás állások. Jelentkezés egy kattintással.
+            {szovegek.mondat}
           </p>
         </div>
       </aside>
@@ -76,7 +80,7 @@ export function BelepteteKeret({
                        tracking-tight text-text-primary transition-colors
                        duration-150 ease-out hover:text-accent-primary"
           >
-            Munkaerőpiac
+            {szovegek.marka}
           </Link>
         </div>
 

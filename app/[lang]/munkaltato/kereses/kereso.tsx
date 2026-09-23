@@ -1,4 +1,5 @@
 import { KeresoMezo } from "@/components/ui/kereso-mezo";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * A munkáltatói keresés szabad szöveges mezője.
@@ -6,12 +7,16 @@ import { KeresoMezo } from "@/components/ui/kereso-mezo";
  * A logika a közös {@link KeresoMezo}-ban van — ugyanaz kell a publikus
  * munkalehetőség-oldalon is, csak más útvonalra és más szöveggel.
  */
-export function Kereso() {
+export function Kereso({
+  szovegek,
+}: {
+  szovegek: Szotar["munkaltato"]["kereses"]["kereso"];
+}) {
   return (
     <KeresoMezo
       utvonal="/munkaltato/kereses"
-      cimke="Keresés szakmára, településre, jogosítványra"
-      placeholder="Keress rá: targoncás, hegesztő, Tatabánya…"
+      cimke={szovegek.cimke}
+      placeholder={szovegek.placeholder}
     />
   );
 }

@@ -1,5 +1,9 @@
 import Link from "@/components/hivatkozas";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
+import { kitolt } from "@/lib/i18n/sablon";
+
+type LapozoSzoveg = Szotar["allasok"]["lapozo"];
 
 /**
  * Lapozó a találati lista alján.
@@ -19,22 +23,25 @@ export function Lapozo({
   oldal,
   oldalak,
   url,
+  szovegek,
 }: {
   oldal: number;
   oldalak: number;
   /** Egy adott oldalszám címe, a jelenlegi szűrőkkel együtt. */
   url: (oldal: number) => string;
+  szovegek: LapozoSzoveg;
 }) {
   if (oldalak <= 1) return null;
 
   return (
     <nav
-      aria-label="Lapozás a találatok között"
+      aria-label={szovegek.ariaLabel}
       className="flex items-center justify-between gap-3 border-t border-border-subtle pt-6"
     >
       <Nyil
         irany="elozo"
         cel={oldal > 1 ? url(oldal - 1) : null}
+        szovegek={szovegek}
       />
 
       {/* Asztali: számsor. Mobil: csak a helyzet. */}
@@ -53,7 +60,7 @@ export function Lapozo({
               <Link
                 href={url(elem)}
                 aria-current={elem === oldal ? "page" : undefined}
-                aria-label={`${elem}. oldal`}
+                aria-label={kitolt(szovegek.oldalAriaLabel, { oldal: elem })}
                 className={`inline-flex size-12 items-center justify-center rounded-md
                             text-body-sm font-medium tabular-nums
                             transition-colors duration-150 ease-out ${
@@ -70,12 +77,13 @@ export function Lapozo({
       </ol>
 
       <p className="text-body-sm text-text-secondary tabular-nums sm:hidden">
-        {oldal} / {oldalak}. oldal
+        {kitolt(szovegek.mobilSzoveg, { oldal, oldalak })}
       </p>
 
       <Nyil
         irany="kovetkezo"
         cel={oldal < oldalak ? url(oldal + 1) : null}
+        szovegek={szovegek}
       />
     </nav>
   );
@@ -90,12 +98,14 @@ export function Lapozo({
 function Nyil({
   irany,
   cel,
+  szovegek,
 }: {
   irany: "elozo" | "kovetkezo";
   cel: string | null;
+  szovegek: LapozoSzoveg;
 }) {
   const elozoE = irany === "elozo";
-  const cimke = elozoE ? "Előző" : "Következő";
+  const cimke = elozoE ? szovegek.elozo : szovegek.kovetkezo;
   const Ikon = elozoE ? ChevronLeft : ChevronRight;
 
   const alap = `inline-flex min-h-12 items-center gap-1.5 rounded-md border px-4

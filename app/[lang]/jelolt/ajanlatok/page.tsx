@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "@/components/hivatkozas";
 import { eq } from "drizzle-orm";
 import {
@@ -21,6 +22,17 @@ import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok } from "@/lib/schema";
 import { ajanlasokJeloltnek } from "@/lib/ajanlas";
+import { aktualisSzotar, szotar } from "@/lib/i18n";
+import { nyelvVagyAlap } from "@/lib/i18n/beallitas";
+import { szam, tobbes } from "@/lib/i18n/sablon";
+
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
+  return { title: t.jelolt.ajanlatok.meta.cim };
+}
 
 /**
  * Neked ajánljuk — a böngészés mellé, nem helyette.
@@ -30,6 +42,8 @@ import { ajanlasokJeloltnek } from "@/lib/ajanlas";
  * mindent végignéznie.
  */
 export default async function AjanlatokOldal() {
+  const { nyelv, t } = await aktualisSzotar();
+  const a = t.jelolt.ajanlatok;
   const felhasznalo = (await belepettFelhasznalo())!;
   const profil = await db
     .select()
@@ -44,39 +58,36 @@ export default async function AjanlatokOldal() {
     <div
       className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 pb-16 pt-8 md:px-6 md:pb-20"
     >
-      <SectionTitle
-        cim="Neked ajánljuk"
-        leiras="Ezek a munkák illenek a profilodhoz. Jelentkezni bármelyikre tudsz — ahogy a többire is."
-      />
+      <SectionTitle cim={a.cim} leiras={a.leiras} />
 
       {/* 1. Amit mi ajánlunk */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <Sparkles className="size-5 text-accent-primary" aria-hidden />
-          <h2 className="text-h2 font-semibold tracking-tight">
-            Neked ajánljuk
-          </h2>
+          <h2 className="text-h2 font-semibold tracking-tight">{a.cim}</h2>
           {ajanlasok.length > 0 && (
-            <Badge variant="accent">{ajanlasok.length} találat</Badge>
+            <Badge variant="accent">
+              {tobbes(nyelv, ajanlasok.length, a.talalat)}
+            </Badge>
           )}
         </div>
 
         {!vanErdeklodes ? (
           <EmptyState
             icon={SearchX}
-            cim="Add meg, milyen munka érdekel"
-            leiras="A profilodban válaszd ki, milyen munkakörökre gondoltál. Onnantól tudunk ajánlani neked."
+            cim={a.nincsErdeklodes.cim}
+            leiras={a.nincsErdeklodes.leiras}
           >
-            <ButtonLink href="/jelolt/profil">Profil kitöltése</ButtonLink>
+            <ButtonLink href="/jelolt/profil">{a.nincsErdeklodes.gomb}</ButtonLink>
           </EmptyState>
         ) : ajanlasok.length === 0 ? (
           <EmptyState
             icon={SearchX}
-            cim="Most nincs, ami illene hozzád"
-            leiras="A feltételeidnek egyelőre nem felel meg lehetőség. Ha tágítasz — több munkakör, nagyobb távolság, szállásos munka —, több esélyed van."
+            cim={a.nincsIlleszkedes.cim}
+            leiras={a.nincsIlleszkedes.leiras}
           >
             <ButtonLink href="/jelolt/profil" variant="secondary">
-              Feltételek módosítása
+              {a.nincsIlleszkedes.gomb}
             </ButtonLink>
           </EmptyState>
         ) : (
@@ -97,7 +108,7 @@ export default async function AjanlatokOldal() {
                         <dl className="flex flex-wrap gap-x-6 gap-y-2 text-body-sm text-text-secondary">
                           <div className="inline-flex items-center gap-1.5">
                             <MapPin className="size-4" aria-hidden />
-                            <dt className="sr-only">Helyszín</dt>
+                            <dt className="sr-only">{a.helyszinSrOnly}</dt>
                             <dd>
                               {z.telepules ? `${z.telepules}, ` : ""}
                               {z.megye}
@@ -106,27 +117,27 @@ export default async function AjanlatokOldal() {
                           {z.berMin !== null && (
                             <div className="inline-flex items-center gap-1.5">
                               <Wallet className="size-4" aria-hidden />
-                              <dt className="sr-only">Bér</dt>
+                              <dt className="sr-only">{a.berSrOnly}</dt>
                               <dd className="font-medium text-text-primary tabular-nums">
-                                {z.berMin.toLocaleString("hu-HU")}
+                                {szam(nyelv, z.berMin)}
                                 {z.berMax
-                                  ? ` – ${z.berMax.toLocaleString("hu-HU")}`
+                                  ? ` – ${szam(nyelv, z.berMax)}`
                                   : ""}{" "}
-                                Ft
+                                {a.penznemRovidites}
                               </dd>
                             </div>
                           )}
                           {z.muszak && (
                             <div className="inline-flex items-center gap-1.5">
                               <Clock className="size-4" aria-hidden />
-                              <dt className="sr-only">Műszak</dt>
+                              <dt className="sr-only">{a.muszakSrOnly}</dt>
                               <dd>{z.muszak}</dd>
                             </div>
                           )}
                           {z.szallas && (
                             <div className="inline-flex items-center gap-1.5">
                               <Home className="size-4" aria-hidden />
-                              <dd>Szállás</dd>
+                              <dd>{a.szallas}</dd>
                             </div>
                           )}
                         </dl>
@@ -152,7 +163,7 @@ export default async function AjanlatokOldal() {
 
                       <div className="flex flex-col items-end gap-1">
                         <span className="text-caption text-text-tertiary">
-                          Illeszkedés
+                          {a.illeszkedes}
                         </span>
                         <span className="text-h2 font-semibold tabular-nums text-accent-primary">
                           {pontszam}%
@@ -166,16 +177,10 @@ export default async function AjanlatokOldal() {
           </ul>
         )}
 
-        <p className="text-caption text-text-tertiary">
-          Az ajánlásokat a profilodban megadott feltételek alapján állítjuk
-          össze. Ha módosítasz rajtuk, ez a lista is változik.
-        </p>
+        <p className="text-caption text-text-tertiary">{a.lablec}</p>
       </section>
 
-      <p className="text-caption text-text-tertiary">
-        Az ajánlások segítenek, de nem helyettesítik a keresést: a teljes
-        kínálatot a Munkák oldalon böngészheted, és bárhova jelentkezhetsz.
-      </p>
+      <p className="text-caption text-text-tertiary">{a.also}</p>
     </div>
   );
 }

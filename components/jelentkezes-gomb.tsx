@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { CheckCircle2, MoveRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { jelentkezem } from "@/app/jelentkezes/actions";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * Jelentkezés gomb — a termék fő cselekvése.
@@ -18,9 +19,11 @@ import { jelentkezem } from "@/app/jelentkezes/actions";
 export function JelentkezesGomb({
   pozicioId,
   marJelentkezett,
+  szovegek,
 }: {
   pozicioId: string;
   marJelentkezett: boolean;
+  szovegek: Szotar["allasok"]["jelentkezesGomb"];
 }) {
   const [allapot, akcio, folyamatban] = useActionState(jelentkezem, undefined);
   const kesz = marJelentkezett || allapot?.ok;
@@ -35,11 +38,10 @@ export function JelentkezesGomb({
                      text-body font-medium text-status-success"
         >
           <CheckCircle2 className="size-5 shrink-0" aria-hidden />
-          Jelentkeztél erre a munkára.
+          {szovegek.mar.cim}
         </p>
         <p className="text-caption text-text-tertiary">
-          A munkáltató a jelentkezéseket rangsorolva látja. Ha érdekelsz,
-          jelentkezni fog nálad.
+          {szovegek.mar.leiras}
         </p>
       </div>
     );
@@ -49,7 +51,7 @@ export function JelentkezesGomb({
     <form action={akcio} className="flex flex-col gap-2">
       <input type="hidden" name="pozicioId" value={pozicioId} />
       <Button type="submit" size="lg" pill loading={folyamatban}>
-        Jelentkezem
+        {szovegek.gomb}
         <MoveRight className="size-4" aria-hidden />
       </Button>
       {allapot?.hiba && (

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
+import type { Metadata } from "next";
 import {
   MapPin,
   Wallet,
@@ -24,9 +25,24 @@ import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { poziciok } from "@/lib/schema";
 import { jelentkezokRangsorolva } from "@/lib/ajanlas";
-import { nyelvekBeolvas, szintCimke } from "@/lib/nyelvtudas";
+import { nyelvekBeolvas } from "@/lib/nyelvtudas";
+import { aktualisSzotar } from "@/lib/i18n";
+import { kitolt, szam, tobbes } from "@/lib/i18n/sablon";
+import { TERULET } from "@/lib/i18n/beallitas";
+import {
+  muszakCimke,
+  nyelvCimke,
+  nyelvszintCimke,
+  szakmaCimke,
+  vegzettsegCimke,
+} from "@/lib/i18n/cimkek";
 
 type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await aktualisSzotar();
+  return { title: t.munkaltato.rangsor.meta.cim };
+}
 
 /**
  * A jelentkezők rangsora — **ezért fizet a munkáltató.**
@@ -62,6 +78,8 @@ type Props = { params: Promise<{ id: string }> };
 export default async function RangsorOldal({ params }: Props) {
   const { id } = await params;
   const felhasznalo = (await belepettFelhasznalo())!;
+  const { nyelv, t } = await aktualisSzotar();
+  const r = t.munkaltato.rangsor;
 
   const z = await db.select().from(poziciok).where(eq(poziciok.id, id)).get();
   if (!z) notFound();
@@ -77,27 +95,30 @@ export default async function RangsorOldal({ params }: Props) {
     0
   );
 
+  const berSzoveg = z.berMin
+    ? kitolt(z.berMax ? r.ber.tartomany : r.ber.egy, {
+        min: szam(nyelv, z.berMin),
+        max: z.berMax ? szam(nyelv, z.berMax) : "",
+      })
+    : r.ber.megegyezes;
+
   return (
     <div className="flex flex-col gap-8">
-      <VisszaLink href="/munkaltato/poziciok" cimke="Vissza a pozícióimhoz" />
+      <VisszaLink href="/munkaltato/poziciok" cimke={r.visszaCimke} />
 
       <MunkaltatoFej
-        hol="Jelentkezők"
+        hol={r.hol}
         cim={z.pozicio}
-        leiras={`${z.telepules ? `${z.telepules}, ` : ""}${z.megye} · ${
-          z.berMin
-            ? `${z.berMin.toLocaleString("hu-HU")}${
-                z.berMax ? ` – ${z.berMax.toLocaleString("hu-HU")}` : ""
-              } Ft / hó`
-            : "Megegyezés szerint"
-        }${z.muszak ? ` · ${z.muszak}` : ""}`}
+        leiras={`${z.telepules ? `${z.telepules}, ` : ""}${z.megye} · ${berSzoveg}${
+          z.muszak ? ` · ${muszakCimke(t.torzsadat, z.muszak)}` : ""
+        }`}
         jobbra={
           <span
             className="inline-flex items-center rounded-md border border-border-default
                        px-3 py-1.5 text-caption font-medium uppercase
                        tracking-[0.08em] text-text-secondary"
           >
-            {z.publikus ? "Meghirdetve" : "Nem publikus"}
+            {z.publikus ? r.statusz.meghirdetve : r.statusz.nemPublikus}
           </span>
         }
       />
@@ -107,18 +128,18 @@ export default async function RangsorOldal({ params }: Props) {
           tetelek={[
             {
               ertek: String(jelentkezok.length),
-              cimke: "jelentkezés",
-              alcimke: "összesen",
+              cimke: r.merosor.osszesen.cimke,
+              alcimke: r.merosor.osszesen.alcimke,
             },
             {
               ertek: String(jol),
-              cimke: "70% fölött",
-              alcimke: "illeszkedik",
+              cimke: r.merosor.jol.cimke,
+              alcimke: r.merosor.jol.alcimke,
             },
             {
-              ertek: new Date(legfrissebb).toLocaleDateString("hu-HU"),
-              cimke: "legutóbbi",
-              alcimke: "jelentkezés",
+              ertek: new Date(legfrissebb).toLocaleDateString(TERULET[nyelv]),
+              cimke: r.merosor.legutobbi.cimke,
+              alcimke: r.merosor.legutobbi.alcimke,
             },
           ]}
         />
@@ -128,17 +149,11 @@ export default async function RangsorOldal({ params }: Props) {
           munkáltató tudja, mi alapján állt össze. */}
       <p className="flex max-w-[76ch] items-start gap-3 text-body-sm text-text-secondary">
         <Users className="mt-0.5 size-4 shrink-0 text-accent-primary" aria-hidden />
-        A sorrendet a jelöltek megadott adatai adják: szakma, tapasztalat,
-        bérigény, lakóhely, műszak- és szállásvállalás. Minden sor mellett ott
-        áll, miért került oda.
+        {r.bevezeto}
       </p>
 
       {jelentkezok.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          cim="Még nem jelentkezett senki"
-          leiras="Amint érkezik jelentkezés, itt jelenik meg — a legjobban illőkkel kezdve."
-        />
+        <EmptyState icon={Users} cim={r.ures.cim} leiras={r.ures.leiras} />
       ) : (
         <ol className="overflow-hidden rounded-lg border border-border-default">
           {jelentkezok.map(({ jelentkezes, profil, pontszam, indokok }, i) => (
@@ -161,12 +176,14 @@ export default async function RangsorOldal({ params }: Props) {
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-h3 font-semibold">
-                      {profil?.szakma ?? "Nincs megadott szakma"}
+                      {profil?.szakma
+                        ? szakmaCimke(t.torzsadat, profil.szakma)
+                        : r.szakmaHianyzik}
                     </h2>
                     {profil?.tapasztalatEv !== null &&
                       profil?.tapasztalatEv !== undefined && (
                         <Badge variant="accent">
-                          {profil.tapasztalatEv} év tapasztalat
+                          {tobbes(nyelv, profil.tapasztalatEv, r.tapasztalat)}
                         </Badge>
                       )}
                   </div>
@@ -174,44 +191,49 @@ export default async function RangsorOldal({ params }: Props) {
                   {profil && (
                     <dl className="flex flex-wrap gap-x-5 gap-y-1.5 text-body-sm text-text-secondary">
                       {profil.megye && (
-                        <Teny ikon={MapPin} cimke="Lakóhely">
+                        <Teny ikon={MapPin} cimke={r.teny.lakohely}>
                           {profil.telepules ? `${profil.telepules}, ` : ""}
                           {profil.megye}
                         </Teny>
                       )}
                       {profil.berigenyMin !== null && (
-                        <Teny ikon={Wallet} cimke="Bérigény" szam>
-                          {profil.berigenyMin.toLocaleString("hu-HU")} Ft-tól
+                        <Teny ikon={Wallet} cimke={r.teny.berigeny} szam>
+                          {kitolt(r.berigenySablon, {
+                            osszeg: szam(nyelv, profil.berigenyMin),
+                          })}
                         </Teny>
                       )}
                       {profil.bejarasKm !== null && (
-                        <Teny ikon={Route} cimke="Bejárás" szam>
-                          {profil.bejarasKm} km
+                        <Teny ikon={Route} cimke={r.teny.bejaras} szam>
+                          {kitolt(r.bejarasSablon, { n: profil.bejarasKm })}
                         </Teny>
                       )}
                       {profil.vegzettseg && (
-                        <Teny ikon={GraduationCap} cimke="Végzettség">
-                          {profil.vegzettseg}
+                        <Teny ikon={GraduationCap} cimke={r.teny.vegzettseg}>
+                          {vegzettsegCimke(t.torzsadat, profil.vegzettseg)}
                         </Teny>
                       )}
                       {nyelvekBeolvas(profil.nyelvek).length > 0 && (
-                        <Teny ikon={Languages} cimke="Nyelvtudás">
+                        <Teny ikon={Languages} cimke={r.teny.nyelvtudas}>
                           {nyelvekBeolvas(profil.nyelvek)
                             .map(
-                              (t) =>
-                                `${t.nyelv} (${szintCimke(t.szint).toLowerCase()})`
+                              (nv) =>
+                                `${nyelvCimke(t.torzsadat, nv.nyelv)} (${nyelvszintCimke(
+                                  t.torzsadat,
+                                  nv.szint
+                                ).toLowerCase()})`
                             )
                             .join(" · ")}
                         </Teny>
                       )}
                       {profil.vallalMuszakot && (
-                        <Teny ikon={Clock} cimke="Műszak">
-                          Vállal műszakot
+                        <Teny ikon={Clock} cimke={r.teny.muszak}>
+                          {r.vallalMuszakot}
                         </Teny>
                       )}
                       {profil.vallalSzallast && (
-                        <Teny ikon={Home} cimke="Szállás">
-                          Vállal szállást
+                        <Teny ikon={Home} cimke={r.teny.szallas}>
+                          {r.vallalSzallast}
                         </Teny>
                       )}
                     </dl>
@@ -255,7 +277,7 @@ export default async function RangsorOldal({ params }: Props) {
                 <div className="flex shrink-0 flex-row items-end justify-between gap-4 sm:flex-col sm:items-end">
                   <IlleszkedesJelzo pontszam={pontszam} />
                   <span className="text-caption text-text-tertiary">
-                    {new Date(jelentkezes.createdAt).toLocaleDateString("hu-HU")}
+                    {new Date(jelentkezes.createdAt).toLocaleDateString(TERULET[nyelv])}
                   </span>
                 </div>
               </article>
@@ -266,9 +288,7 @@ export default async function RangsorOldal({ params }: Props) {
 
       <p className="inline-flex items-start gap-2 text-caption text-text-tertiary">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        A jelöltek neve, fényképe és elérhetősége nem látszik. A
-        kapcsolatfelvétel az Ü4 ütemben készül el — akkor is csak akkor kapod
-        meg, ha a jelölt megerősíti.
+        {r.labjegyzet}
       </p>
     </div>
   );

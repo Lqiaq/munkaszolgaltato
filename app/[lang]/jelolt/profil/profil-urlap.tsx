@@ -18,9 +18,10 @@ import { SzakmaValaszto } from "./szakma-valaszto";
 import { NyelvValaszto } from "./nyelv-valaszto";
 import { MEGYEK, SZAKMAK, VEGZETTSEGEK } from "@/lib/torzsadat";
 import { nyelvekBeolvas } from "@/lib/nyelvtudas";
-import { TELEFON_SUGO } from "@/lib/telefon";
 import { FenykepMezo } from "./fenykep-mezo";
+import { szakmaCimke, vegzettsegCimke } from "@/lib/i18n/cimkek";
 import type { JeloltProfil, User } from "@/lib/schema";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * A profilűrlap két lépésben.
@@ -42,10 +43,17 @@ type Lepes = 1 | 2;
 export function ProfilUrlap({
   profil,
   felhasznalo,
+  szovegek,
+  torzsadat,
+  telefonSugo,
 }: {
   profil: JeloltProfil;
   felhasznalo: User;
+  szovegek: Szotar["jelolt"]["profil"];
+  torzsadat: Szotar["torzsadat"];
+  telefonSugo: string;
 }) {
+  const u = szovegek.urlap;
   const [allapot, akcio, folyamatban] = useActionState(profilMentes, undefined);
   const [lepes, setLepes] = useState<Lepes>(1);
 
@@ -67,23 +75,22 @@ export function ProfilUrlap({
 
   return (
     <form action={akcio} className="flex flex-col gap-6">
-      <LepesSav aktiv={lepes} onValt={lepesre} />
+      <LepesSav aktiv={lepes} onValt={lepesre} szovegek={u} />
 
       {/* ---------- 1. lépés: szakmai adatok ---------- */}
       <div hidden={lepes !== 1} className="flex flex-col gap-6">
         <Card>
-          <h2 className="text-h3 font-semibold">Mit dolgozol most?</h2>
+          <h2 className="text-h3 font-semibold">{u.szakmaiCim}</h2>
           <p className="mt-1 text-body-sm text-text-secondary">
-            Ez a jelenlegi szakmád. Nem baj, ha másfelé szeretnél menni — azt a
-            következő részben adod meg.
+            {u.szakmaiLeiras}
           </p>
           <div className="mt-5 flex flex-col gap-5">
-            <Field id="szakma" label="Szakma">
+            <Field id="szakma" label={u.szakmaCimke}>
               <Select id="szakma" name="szakma" defaultValue={profil.szakma ?? ""}>
-                <option value="">Válassz szakmát…</option>
+                <option value="">{u.szakmaValasztas}</option>
                 {SZAKMAK.map((sz) => (
                   <option key={sz} value={sz}>
-                    {sz}
+                    {szakmaCimke(torzsadat, sz)}
                   </option>
                 ))}
               </Select>
@@ -91,8 +98,8 @@ export function ProfilUrlap({
 
             <Field
               id="tapasztalatEv"
-              label="Hány éve csinálod?"
-              hint="Elég a nagyjábóli szám."
+              label={u.tapasztalatCimke}
+              hint={u.tapasztalatSugo}
             >
               <Input
                 id="tapasztalatEv"
@@ -107,8 +114,8 @@ export function ProfilUrlap({
 
             <Field
               id="jogositvanyok"
-              label="Jogosítványok, gépkezelői engedélyek"
-              hint="Például: B kategória, targoncavezetői engedély, hegesztő vizsga."
+              label={u.jogositvanyCimke}
+              hint={u.jogositvanySugo}
             >
               <Input
                 id="jogositvanyok"
@@ -117,16 +124,16 @@ export function ProfilUrlap({
               />
             </Field>
 
-            <Field id="vegzettseg" label="Legmagasabb végzettség">
+            <Field id="vegzettseg" label={u.vegzettsegCimke}>
               <Select
                 id="vegzettseg"
                 name="vegzettseg"
                 defaultValue={profil.vegzettseg ?? ""}
               >
-                <option value="">Nem adom meg</option>
+                <option value="">{u.vegzettsegNemAdomMeg}</option>
                 {VEGZETTSEGEK.map((v) => (
                   <option key={v} value={v}>
-                    {v}
+                    {vegzettsegCimke(torzsadat, v)}
                   </option>
                 ))}
               </Select>
@@ -141,44 +148,49 @@ export function ProfilUrlap({
               aria-hidden
             />
             <div>
-              <h2 className="text-h3 font-semibold">Milyen nyelveket beszélsz?</h2>
+              <h2 className="text-h3 font-semibold">{u.nyelvCim}</h2>
               <p className="mt-1 max-w-[62ch] text-body-sm text-text-secondary">
-                Válaszd ki a nyelvet, aztán jelöld be, milyen szinten beszéled.
-                Külföldi munkánál sokszor ez az első kérdés.
+                {u.nyelvLeiras}
               </p>
             </div>
           </div>
           <div className="mt-5">
-            <NyelvValaszto kezdo={kezdoNyelvek} />
+            <NyelvValaszto
+              kezdo={kezdoNyelvek}
+              szovegek={szovegek.nyelvValaszto}
+              torzsadat={torzsadat}
+            />
           </div>
         </Card>
 
         <Card>
           <div className="flex flex-col gap-1">
-            <h2 className="text-h3 font-semibold">Milyen munka érdekel?</h2>
+            <h2 className="text-h3 font-semibold">{u.erdeklodesCim}</h2>
             <p className="text-body-sm text-text-secondary">
-              Ezek alapján ajánlunk neked munkákat. Többet is választhatsz, és
-              nem kell, hogy egyezzen a mostani szakmáddal.
+              {u.erdeklodesLeiras}
             </p>
           </div>
           <div className="mt-5">
-            <SzakmaValaszto kezdo={kezdoErdeklodes} />
+            <SzakmaValaszto
+              kezdo={kezdoErdeklodes}
+              szovegek={szovegek.szakmaValaszto}
+              torzsadat={torzsadat}
+            />
           </div>
         </Card>
 
         <Card>
           <div className="flex flex-col gap-1">
-            <h2 className="text-h3 font-semibold">Mik a feltételeid?</h2>
+            <h2 className="text-h3 font-semibold">{u.feltetelekCim}</h2>
             <p className="text-body-sm text-text-secondary">
-              Ebből lesz a sorrend a munkáltatónál, és ebből ajánlunk neked
-              munkát. Jelentkezni ettől függetlenül bárhova tudsz.
+              {u.feltetelekLeiras}
             </p>
           </div>
           <div className="mt-5 flex flex-col gap-5">
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field id="megye" label="Megye">
+              <Field id="megye" label={u.megyeCimke}>
                 <Select id="megye" name="megye" defaultValue={profil.megye ?? ""}>
-                  <option value="">Válassz megyét…</option>
+                  <option value="">{u.megyeValasztas}</option>
                   {MEGYEK.map((m) => (
                     <option key={m} value={m}>
                       {m}
@@ -187,7 +199,7 @@ export function ProfilUrlap({
                 </Select>
               </Field>
 
-              <Field id="telepules" label="Település">
+              <Field id="telepules" label={u.telepulesCimke}>
                 <Input
                   id="telepules"
                   name="telepules"
@@ -198,8 +210,8 @@ export function ProfilUrlap({
 
             <Field
               id="berigenyMin"
-              label="Mennyi a legkevesebb, amiért elmennél? (Ft / hó, nettó)"
-              hint="Ennél kevesebbért nem ajánlunk neked munkát. Jelentkezni azért ide is tudsz, ha akarsz."
+              label={u.berigenyCimke}
+              hint={u.berigenySugo}
             >
               <Input
                 id="berigenyMin"
@@ -214,7 +226,7 @@ export function ProfilUrlap({
 
             <Field
               id="bejarasKm"
-              label="Hány kilométert vállalsz oda-vissza naponta?"
+              label={u.bejarasCimke}
             >
               <Input
                 id="bejarasKm"
@@ -229,8 +241,8 @@ export function ProfilUrlap({
 
             <Field
               id="mikortol"
-              label="Mikortól tudnál kezdeni?"
-              hint="Hagyd üresen, ha azonnal."
+              label={u.mikortolCimke}
+              hint={u.mikortolSugo}
             >
               <Input
                 id="mikortol"
@@ -244,14 +256,14 @@ export function ProfilUrlap({
               <Checkbox
                 id="vallalSzallast"
                 name="vallalSzallast"
-                label="Érdekel a szállásos munka"
-                hint="Ha van munkásszálló, távolabbi helyeket is ajánlunk."
+                label={u.szallasCimke}
+                hint={u.szallasSugo}
                 defaultChecked={profil.vallalSzallast ?? false}
               />
               <Checkbox
                 id="vallalMuszakot"
                 name="vallalMuszakot"
-                label="Vállalok több műszakot"
+                label={u.muszakCimke}
                 defaultChecked={profil.vallalMuszakot ?? false}
               />
             </div>
@@ -265,19 +277,18 @@ export function ProfilUrlap({
               aria-hidden
             />
             <div>
-              <h2 className="text-h3 font-semibold">Mit érdemes tudni rólad?</h2>
+              <h2 className="text-h3 font-semibold">{u.bemutatkozasCim}</h2>
               <p className="mt-1 text-body-sm text-text-secondary">
-                Írd le a saját szavaiddal. Nem kell szépen fogalmazni — hamarosan
-                segítünk kérdésekkel, hogy ez könnyebb legyen.
+                {u.bemutatkozasLeiras}
               </p>
             </div>
           </div>
           <div className="mt-5">
-            <Field id="bemutatkozas" label="Rövid bemutatkozás">
+            <Field id="bemutatkozas" label={u.bemutatkozasMezo}>
               <Textarea
                 id="bemutatkozas"
                 name="bemutatkozas"
-                placeholder="Például: 8 éve dolgozom raktárban, targoncáznom is van engedélyem…"
+                placeholder={u.bemutatkozasPelda}
                 defaultValue={profil.bemutatkozas ?? ""}
               />
             </Field>
@@ -286,7 +297,7 @@ export function ProfilUrlap({
 
         <div>
           <Button type="button" size="lg" onClick={() => lepesre(2)}>
-            Tovább a személyes adatokhoz
+            {u.tovabbGomb}
             <MoveRight className="size-4" aria-hidden />
           </Button>
         </div>
@@ -301,24 +312,22 @@ export function ProfilUrlap({
               aria-hidden
             />
             <div>
-              <h2 className="text-h3 font-semibold">Személyes adatok</h2>
+              <h2 className="text-h3 font-semibold">{u.szemelyesCim}</h2>
               <p className="mt-1 max-w-[62ch] text-body-sm text-text-secondary">
                 <strong className="text-text-primary">
-                  Ezt a munkáltatók nem látják.
+                  {u.szemelyesLeirasEros}
                 </strong>{" "}
-                Amikor jelentkezel valahova, a munkáltató a szakmádat és a
-                feltételeidet kapja meg. A neved, a képed és az elérhetőséged
-                csak akkor, ha megerősíted.
+                {u.szemelyesLeiras}
               </p>
             </div>
           </div>
 
           <div className="mt-5 flex flex-col gap-5">
-            <FenykepMezo kezdo={profil.fenykep} />
+            <FenykepMezo kezdo={profil.fenykep} szovegek={szovegek.fenykep} />
 
             <Field
               id="nev"
-              label="Név"
+              label={u.nevCimke}
               required
               error={allapot?.hibasMezo === "nev" ? allapot.hiba : undefined}
             >
@@ -333,9 +342,9 @@ export function ProfilUrlap({
 
             <Field
               id="email"
-              label="E-mail-cím"
+              label={u.emailCimke}
               required
-              hint="Ezzel lépsz be, és ide küldjük az értesítéseket."
+              hint={u.emailSugo}
               error={allapot?.hibasMezo === "email" ? allapot.hiba : undefined}
             >
               <Input
@@ -350,8 +359,8 @@ export function ProfilUrlap({
 
             <Field
               id="szuletesiDatum"
-              label="Születési dátum"
-              hint="A munkaviszonyhoz kell, és van munka, ami korhoz kötött. A rangsorolásba nem számít bele."
+              label={u.szuletesiDatumCimke}
+              hint={u.szuletesiDatumSugo}
               error={
                 allapot?.hibasMezo === "szuletesiDatum" ? allapot.hiba : undefined
               }
@@ -368,8 +377,8 @@ export function ProfilUrlap({
 
             <Field
               id="telefon"
-              label="Telefonszám"
-              hint={`A legtöbb munkáltató telefonon keresne. ${TELEFON_SUGO}`}
+              label={u.telefonCimke}
+              hint={`${u.telefonSugoElotag} ${telefonSugo}`}
               error={allapot?.hibasMezo === "telefon" ? allapot.hiba : undefined}
             >
               <Input
@@ -377,7 +386,7 @@ export function ProfilUrlap({
                 name="telefon"
                 type="tel"
                 autoComplete="tel"
-                placeholder="+36 30 123 4567"
+                placeholder={u.telefonPlaceholder}
                 maxLength={30}
                 defaultValue={felhasznalo.telefon ?? ""}
                 error={allapot?.hibasMezo === "telefon"}
@@ -394,10 +403,10 @@ export function ProfilUrlap({
             onClick={() => lepesre(1)}
           >
             <MoveLeft className="size-4" aria-hidden />
-            Vissza
+            {u.visszaGomb}
           </Button>
           <Button type="submit" size="lg" loading={folyamatban}>
-            Profil mentése
+            {u.mentesGomb}
           </Button>
           {allapot?.ok && (
             <p
@@ -405,7 +414,7 @@ export function ProfilUrlap({
               className="inline-flex items-center gap-2 text-body-sm text-status-success"
             >
               <CheckCircle2 className="size-4" aria-hidden />
-              Elmentve.
+              {u.elmentve}
             </p>
           )}
           {allapot?.hiba && !allapot.hibasMezo && (
@@ -428,17 +437,19 @@ export function ProfilUrlap({
 function LepesSav({
   aktiv,
   onValt,
+  szovegek,
 }: {
   aktiv: Lepes;
   onValt: (lepes: Lepes) => void;
+  szovegek: Szotar["jelolt"]["profil"]["urlap"];
 }) {
   const lepesek = [
-    { szam: 1 as const, cimke: "Szakmai adatok", ikon: Briefcase },
-    { szam: 2 as const, cimke: "Személyes adatok", ikon: UserRound },
+    { szam: 1 as const, cimke: szovegek.lepesSzakmai, ikon: Briefcase },
+    { szam: 2 as const, cimke: szovegek.lepesSzemelyes, ikon: UserRound },
   ];
 
   return (
-    <nav aria-label="A profil kitöltésének lépései">
+    <nav aria-label={szovegek.lepesekNavCimke}>
       <ol className="flex flex-col gap-2 sm:flex-row sm:gap-3">
         {lepesek.map(({ szam, cimke, ikon: Ikon }) => {
           const ez = aktiv === szam;

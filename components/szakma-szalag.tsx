@@ -25,6 +25,9 @@ import { SZAKMAK } from "@/lib/torzsadat";
  * A mozgás CSS-kulcskockákkal megy (`app/globals.css`), nem JavaScripttel:
  * így nem kell hozzá kliensoldali kód, és nem áll le, ha a lap épp nem rajzol
  * képkockákat.
+ *
+ * A szakmák sorrendje a törzsadaté, a **felirat** viszont a szótárból jön
+ * (`cimkek`) — angol oldalon angolul fut a szalag.
  */
 
 const FELEZO = Math.ceil(SZAKMAK.length / 2);
@@ -34,11 +37,12 @@ const ALSO_SOR = SZAKMAK.slice(FELEZO);
 /** Hány példányban ismételjük soronként a listát. Lásd a fenti indoklást. */
 const MASOLATOK = 4;
 
-export function SzakmaSzalag() {
+export function SzakmaSzalag({ cimkek }: { cimkek: Record<string, string> }) {
+  const felirat = (sz: string) => cimkek[sz] ?? sz;
   return (
     <div className="szakma-szalag-keret flex flex-col gap-2 py-1">
-      <Sor szakmak={FELSO_SOR} irany="jobbra" />
-      <Sor szakmak={ALSO_SOR} irany="balra" />
+      <Sor szakmak={FELSO_SOR.map(felirat)} irany="jobbra" />
+      <Sor szakmak={ALSO_SOR.map(felirat)} irany="balra" />
     </div>
   );
 }

@@ -1,23 +1,24 @@
+import type { Metadata } from "next";
 import { Bookmark } from "lucide-react";
 import { EmptyState } from "@/components/ui/surfaces";
 import { MunkaltatoFej } from "@/components/ui/munkaltato-fej";
 import { ButtonLink } from "@/components/ui/button";
+import { aktualisSzotar } from "@/lib/i18n";
 
-export default function MentettOldal() {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await aktualisSzotar();
+  return { title: t.munkaltato.mentett.meta.cim };
+}
+
+export default async function MentettOldal() {
+  const { t } = await aktualisSzotar();
+  const m = t.munkaltato.mentett;
   return (
     <div className="flex flex-col gap-8">
-      <MunkaltatoFej
-        hol="Mentett"
-        cim="Mentett keresések"
-        leiras="Ha elmentesz egy keresést, szólunk, amint új jelölt illeszkedik rá."
-      />
-      <EmptyState
-        icon={Bookmark}
-        cim="Nincs mentett keresésed"
-        leiras="Állítsd be a szűrőket a keresésben, és mentsd el. Az értesítés az Ü3 ütemben készül el."
-      >
+      <MunkaltatoFej hol={m.hol} cim={m.cim} leiras={m.leiras} />
+      <EmptyState icon={Bookmark} cim={m.ures.cim} leiras={m.ures.leiras}>
         <ButtonLink href="/munkaltato/kereses" variant="secondary">
-          Irány a keresés
+          {m.gomb}
         </ButtonLink>
       </EmptyState>
     </div>

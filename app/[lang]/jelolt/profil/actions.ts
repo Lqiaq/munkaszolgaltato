@@ -7,7 +7,9 @@ import { belepettFelhasznalo } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { jeloltProfilok, users } from "@/lib/schema";
 import { nyelvekTisztit } from "@/lib/nyelvtudas";
-import { TELEFON_HIBA, telefonNormalizal } from "@/lib/telefon";
+import { telefonNormalizal } from "@/lib/telefon";
+import { aktualisSzotar } from "@/lib/i18n";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 type HibasMezo = "nev" | "email" | "telefon" | "szuletesiDatum";
 
@@ -33,43 +35,52 @@ const KEP_ELOTAG = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
  * Ez a második lépés a profilűrlapon. Külön van a szakmai résztől, mert más a
  * természete: itt egyetlen elgépelt karakter elérhetetlenné teszi a jelöltet,
  * ezért itt szigorúbban ellenőrzünk.
+ *
+ * Gyárfüggvény, mert a hibaüzenetek a szótárból jönnek — azokhoz a mentés
+ * pillanatában, a látogató nyelvén ismert szótár kell.
  */
-const szemelyesSema = z.object({
-  nev: z
-    .string()
-    .trim()
-    .min(2, "Add meg a neved.")
-    .max(80, "Ez túl hosszú név."),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email("Ez az e-mail-cím nem tűnik érvényesnek."),
-  /**
-   * A `transform` nem csak ellenőriz, egységesít is: ami átmegy, az már
-   * `+36 30 123 4567` alakban kerül az adatbázisba.
-   */
-  telefon: z
-    .string()
-    .trim()
-    .max(30, TELEFON_HIBA)
-    .transform((v) => telefonNormalizal(v))
-    .refine((v): v is string => v !== null, TELEFON_HIBA),
-  /**
-   * Születési dátum. Nem kötelező, de ha megadják, legyen valódi: a jövőbeli
-   * és a 100 évnél régebbi dátum elgépelés, nem adat.
-   */
-  szuletesiDatum: z
-    .string()
-    .trim()
-    .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Ez a dátum nem érvényes.")
-    .refine((v) => {
-      if (v === "") return true;
-      const ev = Number(v.slice(0, 4));
-      const most = new Date().getFullYear();
-      return ev >= most - 100 && ev <= most - 14;
-    }, "Ellenőrizd a születési évet."),
-});
+function szemelyesSema(t: Szotar) {
+  const u = t.jelolt.profil.urlap;
+  return z.object({
+    nev: z
+      .string()
+      .trim()
+      .min(2, u.nevRovidHiba)
+      .max(80, u.nevTulHosszuHiba),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email(u.emailErvenytelenHiba),
+    /**
+     * A `transform` nem csak ellenőriz, egységesít is: ami átmegy, az már
+     * `+36 30 123 4567` alakban kerül az adatbázisba.
+     */
+    telefon: z
+      .string()
+      .trim()
+      .max(30, t.kozos.telefon.hiba)
+      .transform((v) => telefonNormalizal(v))
+      .refine((v): v is string => v !== null, t.kozos.telefon.hiba),
+    /**
+     * Születési dátum. Nem kötelező, de ha megadják, legyen valódi: a jövőbeli
+     * és a 100 évnél régebbi dátum elgépelés, nem adat.
+     */
+    szuletesiDatum: z
+      .string()
+      .trim()
+      .refine(
+        (v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v),
+        u.szuletesiDatumErvenytelenHiba
+      )
+      .refine((v) => {
+        if (v === "") return true;
+        const ev = Number(v.slice(0, 4));
+        const most = new Date().getFullYear();
+        return ev >= most - 100 && ev <= most - 14;
+      }, u.szuletesiDatumEvHiba),
+  });
+}
 
 /** A profilkép ellenőrzése. Üres string = nincs kép, ez érvényes. */
 function fenykep(ertek: FormDataEntryValue | null): string | null {
@@ -94,13 +105,14 @@ export async function profilMentes(
   _elozo: MentesAllapot,
   adat: FormData
 ): Promise<MentesAllapot> {
+  const { t } = await aktualisSzotar();
   const felhasznalo = await belepettFelhasznalo();
   if (!felhasznalo || felhasznalo.role !== "jelolt") {
-    return { hiba: "Lépj be újra." };
+    return { hiba: t.jelolt.profil.urlap.belepesUjraHiba };
   }
 
   // 2. lépés: személyes adatok. Ezek a users táblában élnek, nem a profilban.
-  const szemelyes = szemelyesSema.safeParse({
+  const szemelyes = szemelyesSema(t).safeParse({
     nev: adat.get("nev") ?? "",
     email: adat.get("email") ?? "",
     telefon: adat.get("telefon") ?? "",
@@ -123,7 +135,7 @@ export async function profilMentes(
       .get();
     if (foglalt) {
       return {
-        hiba: "Ezzel az e-mail-címmel már van fiók.",
+        hiba: t.jelolt.profil.urlap.emailFoglaltHiba,
         hibasMezo: "email",
       };
     }

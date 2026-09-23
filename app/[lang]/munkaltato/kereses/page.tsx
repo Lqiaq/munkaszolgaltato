@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { and, eq, gte, lte, isNotNull, like, or, type SQL } from "drizzle-orm";
 import Link from "@/components/hivatkozas";
 import { SearchX, MapPin, Wallet, Route, Clock, MoveRight } from "lucide-react";
@@ -5,10 +6,18 @@ import { Badge, Card, EmptyState } from "@/components/ui/surfaces";
 import { MunkaltatoFej } from "@/components/ui/munkaltato-fej";
 import { db } from "@/lib/db";
 import { jeloltProfilok } from "@/lib/schema";
+import { aktualisSzotar } from "@/lib/i18n";
+import { kitolt, szam, tobbes } from "@/lib/i18n/sablon";
+import { szakmaCimke } from "@/lib/i18n/cimkek";
 import { Szurok } from "./szurok";
 import { Kereso } from "./kereso";
 
 type Params = Promise<Record<string, string | undefined>>;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await aktualisSzotar();
+  return { title: t.munkaltato.kereses.meta.cim };
+}
 
 export default async function KeresesOldal({
   searchParams,
@@ -16,6 +25,8 @@ export default async function KeresesOldal({
   searchParams: Params;
 }) {
   const p = await searchParams;
+  const { nyelv, t } = await aktualisSzotar();
+  const k = t.munkaltato.kereses;
 
   /**
    * A kemény szűrés SQL-ben fut — ez a DESIGN-döntés lényege: a strukturált
@@ -74,35 +85,31 @@ export default async function KeresesOldal({
 
   return (
     <div className="flex flex-col gap-8">
-      <MunkaltatoFej
-        hol="Keresés"
-        cim="Jelöltek keresése"
-        leiras="A jelentkezéseken túl magad is kereshetsz. Az elérhetőséget csak akkor látod, ha a jelölt megerősíti."
-      />
+      <MunkaltatoFej hol={k.hol} cim={k.cim} leiras={k.leiras} />
 
-      <Kereso />
+      <Kereso szovegek={k.kereso} />
 
       <div className="grid gap-6 md:grid-cols-[320px_1fr] md:items-start">
-        <Szurok talalatok={talalatok.length} />
+        <Szurok talalatok={talalatok.length} szovegek={k.szurok} torzsadat={t.torzsadat} />
 
         <section className="flex flex-col gap-4">
           <div className="hidden items-baseline justify-between md:flex">
             <h2 className="text-h3 font-semibold">
-              {talalatok.length} találat
+              {tobbes(nyelv, talalatok.length, k.talalat)}
             </h2>
             <p className="text-body-sm text-text-secondary tabular-nums">
-              {osszesJelolt.length} jelöltből szűrve
+              {tobbes(nyelv, osszesJelolt.length, k.szurve)}
             </p>
           </div>
 
           {talalatok.length === 0 ? (
             <EmptyState
               icon={SearchX}
-              cim="Nincs a feltételeknek megfelelő jelölt"
+              cim={k.ures.cim}
               leiras={
                 kulcsszo
-                  ? `A(z) „${kulcsszo}" keresésre nincs találat a mostani szűrőkkel. Próbálj tágabb kifejezést, vagy törölj egy szűrőt.`
-                  : "Próbáld tágítani a szűrőket — például emeld a bérkeretet, vagy engedj több kilométert. Az adatbázis még épül, ezért most kevés a profil."
+                  ? kitolt(k.ures.kulcsszavas, { kulcsszo })
+                  : k.ures.altalanos
               }
             />
           ) : (
@@ -114,11 +121,11 @@ export default async function KeresesOldal({
                       <div className="flex flex-col gap-3">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-h3 font-semibold">
-                            {j.szakma ?? "Szakma nincs megadva"}
+                            {j.szakma ? szakmaCimke(t.torzsadat, j.szakma) : k.szakmaHianyzik}
                           </h3>
                           {j.tapasztalatEv !== null && (
                             <Badge variant="accent">
-                              {j.tapasztalatEv} év tapasztalat
+                              {tobbes(nyelv, j.tapasztalatEv, k.tapasztalat)}
                             </Badge>
                           )}
                         </div>
@@ -127,7 +134,7 @@ export default async function KeresesOldal({
                           {j.megye && (
                             <div className="inline-flex items-center gap-1.5">
                               <MapPin className="size-4" aria-hidden />
-                              <dt className="sr-only">Helyszín</dt>
+                              <dt className="sr-only">{k.helyszinCimke}</dt>
                               <dd>
                                 {j.telepules ? `${j.telepules}, ` : ""}
                                 {j.megye}
@@ -137,31 +144,33 @@ export default async function KeresesOldal({
                           {j.berigenyMin !== null && (
                             <div className="inline-flex items-center gap-1.5">
                               <Wallet className="size-4" aria-hidden />
-                              <dt className="sr-only">Bérigény</dt>
+                              <dt className="sr-only">{k.berigenyCimke}</dt>
                               <dd className="tabular-nums">
-                                {j.berigenyMin.toLocaleString("hu-HU")} Ft-tól
+                                {kitolt(k.berigenySablon, { osszeg: szam(nyelv, j.berigenyMin) })}
                               </dd>
                             </div>
                           )}
                           {j.bejarasKm !== null && (
                             <div className="inline-flex items-center gap-1.5">
                               <Route className="size-4" aria-hidden />
-                              <dt className="sr-only">Vállalt bejárás</dt>
-                              <dd className="tabular-nums">{j.bejarasKm} km</dd>
+                              <dt className="sr-only">{k.bejarasCimke}</dt>
+                              <dd className="tabular-nums">
+                                {kitolt(k.bejarasSablon, { n: j.bejarasKm })}
+                              </dd>
                             </div>
                           )}
                           {j.mikortol && (
                             <div className="inline-flex items-center gap-1.5">
                               <Clock className="size-4" aria-hidden />
-                              <dt className="sr-only">Mikortól</dt>
+                              <dt className="sr-only">{k.mikortolCimke}</dt>
                               <dd>{j.mikortol}</dd>
                             </div>
                           )}
                         </dl>
 
                         <div className="flex flex-wrap gap-2">
-                          {j.vallalSzallast && <Badge>Vállal szállást</Badge>}
-                          {j.vallalMuszakot && <Badge>Vállal műszakot</Badge>}
+                          {j.vallalSzallast && <Badge>{k.vallalSzallast}</Badge>}
+                          {j.vallalMuszakot && <Badge>{k.vallalMuszakot}</Badge>}
                           {j.jogositvanyok && <Badge>{j.jogositvanyok}</Badge>}
                         </div>
 
@@ -180,7 +189,7 @@ export default async function KeresesOldal({
                                    transition-colors duration-150 ease-out
                                    hover:border-border-strong"
                       >
-                        Megnézem
+                        {k.megnezem}
                         <MoveRight className="size-4" aria-hidden />
                       </Link>
                     </div>
@@ -190,10 +199,7 @@ export default async function KeresesOldal({
             </ul>
           )}
 
-          <p className="text-caption text-text-tertiary">
-            Az ajánlatküldés az Ü4 ütemben készül el. A rangsorolás és az
-            indoklás az Ü6-ban jön — most a találatok szűrési sorrendben állnak.
-          </p>
+          <p className="text-caption text-text-tertiary">{k.labjegyzet}</p>
         </section>
       </div>
     </div>

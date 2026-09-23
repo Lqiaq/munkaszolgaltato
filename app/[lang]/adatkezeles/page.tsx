@@ -3,11 +3,20 @@ import { AlertTriangle, Database, Globe, Clock, UserCheck, ShieldCheck } from "l
 import { PublicHeader, PublicFooter } from "@/components/public-header";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { OldalFej } from "@/components/ui/oldal-fej";
+import { szotar } from "@/lib/i18n";
+import { nyelvVagyAlap } from "@/lib/i18n/beallitas";
+import { oldalMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Adatkezelés — Munkaerőpiac",
-  description: "Milyen adatokat kezelünk, meddig, és mihez van jogod.",
-};
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
+  return oldalMeta(nyelv, "/adatkezeles", {
+    cim: t.jogi.meta.cim,
+    leiras: t.jogi.meta.leiras,
+  });
+}
 
 /**
  * Adatkezelési tájékoztató — VÁZ.
@@ -20,26 +29,21 @@ export const metadata: Metadata = {
  *  - és mert őszintébb kiírni, hogy készül, mint elhallgatni.
  */
 
-const ADATKOROK = [
-  { cim: "Amit te adsz meg", elemek: ["Neved, e-mail-címed, telefonszámod", "Szakmád, tapasztalatod, képesítéseid, jogosítványaid", "Megye és település (pontos címet nem kérünk)", "Bérigény, vállalt bejárás, szállás- és műszakvállalás", "Bemutatkozás, ha írsz"] },
-  { cim: "Amit a rendszer állít elő", elemek: ["Profil-teljességi mutató", "Illeszkedési pontszámok a keresésekhez", "Naplóbejegyzések arról, mikor és mit módosítottál"] },
-  { cim: "Amit NEM kérünk", elemek: ["Pontos lakcím", "Személyi szám, TAJ-szám, adóazonosító", "Egészségi állapot", "Erkölcsi bizonyítvány", "Fénykép"] },
-];
+/** A jogok ikonjai — sorrendben a szótár `jogi.jogok.tetelek` tömbjéhez illesztve. */
+const JOGOK_IKONOK = [UserCheck, Database, ShieldCheck];
 
-const JOGOK = [
-  { icon: UserCheck, cim: "Hozzáférés", leiras: "Bármikor megnézheted, milyen adataid vannak nálunk." },
-  { icon: Database, cim: "Helyesbítés és export", leiras: "Javíthatod, és letöltheted az adataidat." },
-  { icon: ShieldCheck, cim: "Törlés", leiras: "Egy kattintással törölheted a fiókod és vele az adataidat." },
-];
+export default async function AdatkezelesOldal({ params }: Props) {
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
+  const j = t.jogi;
 
-export default function AdatkezelesOldal() {
   return (
     <>
       <PublicHeader />
       <OldalFej
-        cimke="Átláthatóság"
-        cim="Adatkezelés"
-        leiras="Itt írjuk le, milyen adatokat kezelünk, miért, meddig, és mihez van jogod."
+        cimke={j.fej.cimke}
+        cim={j.fej.cim}
+        leiras={j.fej.leiras}
       />
 
       <main className="lap-racs mx-auto flex w-full max-w-[820px] flex-col gap-10 px-4 py-12 md:px-6 md:py-16">
@@ -49,27 +53,25 @@ export default function AdatkezelesOldal() {
             <AlertTriangle className="mt-0.5 size-5 shrink-0 text-status-warning" aria-hidden />
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-h3 font-semibold">Ez az oldal még készül</h2>
-                <Badge variant="warning">Nem végleges</Badge>
+                <h2 className="text-h3 font-semibold">{j.keszul.cim}</h2>
+                <Badge variant="warning">{j.keszul.jelveny}</Badge>
               </div>
               <p className="max-w-[68ch] text-body-sm text-text-secondary">
-                A Munkaerőpiac fejlesztés alatt áll. A végleges adatkezelési
-                tájékoztató még nincs és <strong>az éles indulás előtt</strong> kerül ide.
-                Addig a rendszerben <strong>ne vigyél fel valódi személyes adatot</strong> — a
-                jelenlegi profilok tesztadatok.
+                {j.keszul.leirasElotte} <strong>{j.keszul.leirasKiemelt1}</strong>{" "}
+                {j.keszul.leirasKozepe} <strong>{j.keszul.leirasKiemelt2}</strong>{" "}
+                {j.keszul.leirasVege}
               </p>
               <p className="max-w-[68ch] text-body-sm text-text-tertiary">
-                Az alábbiak a tervezett működést írják le. Jogilag kötelező erővel
-                a végleges dokumentum bír majd.
+                {j.keszul.leirasMasodik}
               </p>
             </div>
           </div>
         </Card>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-h2 font-semibold tracking-tight">Milyen adatokat kezelünk</h2>
+          <h2 className="text-h2 font-semibold tracking-tight">{j.adatkorok.cim}</h2>
           <div className="flex flex-col gap-4">
-            {ADATKOROK.map(({ cim, elemek }) => (
+            {j.adatkorok.csoportok.map(({ cim, elemek }) => (
               <Card key={cim}>
                 <h3 className="text-h3 font-semibold">{cim}</h3>
                 <ul className="mt-3 flex flex-col gap-2">
@@ -86,12 +88,24 @@ export default function AdatkezelesOldal() {
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-h2 font-semibold tracking-tight">Ki látja</h2>
+          <h2 className="text-h2 font-semibold tracking-tight">{j.kilatja.cim}</h2>
           <Card>
             <ul className="flex flex-col gap-3 text-body-sm text-text-secondary">
-              <li><strong className="text-text-primary">A munkáltató</strong> a szakmádat, tapasztalatodat és feltételeidet látja — a nevedet, a képedet és az elérhetőségedet <strong className="text-text-primary">nem</strong>, amíg te meg nem erősíted.</li>
-              <li><strong className="text-text-primary">Rajtad kívül senki</strong> nem módosíthatja a profilodat.</li>
-              <li>A profilod <strong className="text-text-primary">bármikor kivehető a keresésekből</strong> — jelentkezni onnantól is tudsz, ugyanúgy.</li>
+              <li>
+                <strong className="text-text-primary">{j.kilatja.sor1Kiemelt}</strong>{" "}
+                {j.kilatja.sor1Kozepe}{" "}
+                <strong className="text-text-primary">{j.kilatja.sor1Kiemelt2}</strong>
+                {j.kilatja.sor1Vege}
+              </li>
+              <li>
+                <strong className="text-text-primary">{j.kilatja.sor2Kiemelt}</strong>{" "}
+                {j.kilatja.sor2Vege}
+              </li>
+              <li>
+                {j.kilatja.sor3Elotte}{" "}
+                <strong className="text-text-primary">{j.kilatja.sor3Kiemelt}</strong>{" "}
+                {j.kilatja.sor3Vege}
+              </li>
             </ul>
           </Card>
         </section>
@@ -99,19 +113,16 @@ export default function AdatkezelesOldal() {
         <section className="flex flex-col gap-4">
           <h2 className="text-h2 font-semibold tracking-tight">
             <Globe className="mr-2 inline size-5 text-accent-primary" aria-hidden />
-            Adattovábbítás
+            {j.adattovabbitas.cim}
           </h2>
           <Card>
             <p className="max-w-[68ch] text-body-sm text-text-secondary">
-              A profilépítéshez és a párosításhoz mesterséges intelligenciát
-              tervezünk használni. Ide <strong className="text-text-primary">nem küldjük el</strong> a
-              nevedet, e-mail-címedet, telefonszámodat és pontos lakcímedet —
-              kizárólag a szakmai tartalmat, ami alapján a párosítás történik.
+              {j.adattovabbitas.bekezdes1Elotte}{" "}
+              <strong className="text-text-primary">{j.adattovabbitas.bekezdes1Kiemelt}</strong>{" "}
+              {j.adattovabbitas.bekezdes1Utana}
             </p>
             <p className="mt-3 max-w-[68ch] text-body-sm text-text-secondary">
-              Ahol lehet, EU-n belüli feldolgozást választunk. Ingyenes
-              AI-szolgáltatást nem használunk, mert azoknál a beküldött adat
-              felhasználható lenne modelltanításra.
+              {j.adattovabbitas.bekezdes2}
             </p>
           </Card>
         </section>
@@ -119,30 +130,31 @@ export default function AdatkezelesOldal() {
         <section className="flex flex-col gap-4">
           <h2 className="text-h2 font-semibold tracking-tight">
             <Clock className="mr-2 inline size-5 text-accent-primary" aria-hidden />
-            Meddig őrizzük
+            {j.meddig.cim}
           </h2>
           <Card>
             <p className="max-w-[68ch] text-body-sm text-text-secondary">
-              A profilod addig marad, amíg te szeretnéd. Ha sokáig nem lépsz be,
-              rákérdezünk, hogy aktuális-e még — és ha nem válaszolsz, töröljük.
-              A pontos időtartamot a végleges tájékoztató rögzíti.
+              {j.meddig.leiras}
             </p>
           </Card>
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-h2 font-semibold tracking-tight">Mihez van jogod</h2>
+          <h2 className="text-h2 font-semibold tracking-tight">{j.jogok.cim}</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {JOGOK.map(({ icon: Icon, cim, leiras }) => (
-              <Card key={cim}>
-                <Icon className="size-5 text-accent-primary" aria-hidden />
-                <h3 className="mt-4 text-h3 font-semibold">{cim}</h3>
-                <p className="mt-2 text-body-sm text-text-secondary">{leiras}</p>
-              </Card>
-            ))}
+            {j.jogok.tetelek.map(({ cim, leiras }, i) => {
+              const Icon = JOGOK_IKONOK[i];
+              return (
+                <Card key={cim}>
+                  <Icon className="size-5 text-accent-primary" aria-hidden />
+                  <h3 className="mt-4 text-h3 font-semibold">{cim}</h3>
+                  <p className="mt-2 text-body-sm text-text-secondary">{leiras}</p>
+                </Card>
+              );
+            })}
           </div>
           <p className="text-body-sm text-text-secondary">
-            Kérdésed van? Írj az ügyfélszolgálatnak — igyekszünk érthetően válaszolni.
+            {j.jogok.zaro}
           </p>
         </section>
       </main>

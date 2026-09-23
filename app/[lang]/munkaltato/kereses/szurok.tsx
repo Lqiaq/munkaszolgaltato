@@ -1,13 +1,16 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useNyelviRouter } from "@/lib/i18n/kliens";
+import { useNyelviRouter, useNyelv } from "@/lib/i18n/kliens";
 import { useState, useTransition } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { MEGYEK, SZAKMAK } from "@/lib/torzsadat";
+import { szakmaCimke } from "@/lib/i18n/cimkek";
+import { tobbes } from "@/lib/i18n/sablon";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * A keresés szűrőpanelje.
@@ -16,8 +19,17 @@ import { MEGYEK, SZAKMAK } from "@/lib/torzsadat";
  * könyvjelzőzhető, és a szerver rendereli a találatokat. Ez az Ü3-ban
  * mentett keresésként is újrahasznosítható lesz.
  */
-export function Szurok({ talalatok }: { talalatok: number }) {
+export function Szurok({
+  talalatok,
+  szovegek,
+  torzsadat,
+}: {
+  talalatok: number;
+  szovegek: Szotar["munkaltato"]["kereses"]["szurok"];
+  torzsadat: Szotar["torzsadat"];
+}) {
   const router = useNyelviRouter();
+  const nyelv = useNyelv();
   const params = useSearchParams();
   const [nyitva, setNyitva] = useState(false);
   const [fut, startTransition] = useTransition();
@@ -47,11 +59,11 @@ export function Szurok({ talalatok }: { talalatok: number }) {
           aria-controls="szuropanel"
         >
           <SlidersHorizontal className="size-4" aria-hidden />
-          Szűrők
+          {szovegek.szuroGomb}
           {aktivSzuroSzam > 0 && ` (${aktivSzuroSzam})`}
         </Button>
         <p className="text-body-sm text-text-secondary tabular-nums">
-          {talalatok} találat
+          {tobbes(nyelv, talalatok, szovegek.talalat)}
         </p>
       </div>
 
@@ -61,7 +73,7 @@ export function Szurok({ talalatok }: { talalatok: number }) {
                     border border-border-default bg-surface-primary p-5 md:flex`}
       >
         <div className="hidden items-center justify-between md:flex">
-          <h2 className="text-h3 font-semibold">Szűrők</h2>
+          <h2 className="text-h3 font-semibold">{szovegek.cim}</h2>
           {aktivSzuroSzam > 0 && (
             <button
               type="button"
@@ -72,33 +84,33 @@ export function Szurok({ talalatok }: { talalatok: number }) {
                          hover:bg-surface-secondary"
             >
               <X className="size-4" aria-hidden />
-              Törlés
+              {szovegek.torles}
             </button>
           )}
         </div>
 
-        <Field id="szakma" label="Szakma">
+        <Field id="szakma" label={szovegek.szakmaCimke}>
           <Select
             id="szakma"
             value={ertek("szakma")}
             onChange={(e) => frissit({ szakma: e.target.value })}
           >
-            <option value="">Mindegy</option>
+            <option value="">{szovegek.mindegy}</option>
             {SZAKMAK.map((sz) => (
               <option key={sz} value={sz}>
-                {sz}
+                {szakmaCimke(torzsadat, sz)}
               </option>
             ))}
           </Select>
         </Field>
 
-        <Field id="megye" label="Megye">
+        <Field id="megye" label={szovegek.megyeCimke}>
           <Select
             id="megye"
             value={ertek("megye")}
             onChange={(e) => frissit({ megye: e.target.value })}
           >
-            <option value="">Mindegy</option>
+            <option value="">{szovegek.mindegy}</option>
             {MEGYEK.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -109,11 +121,7 @@ export function Szurok({ talalatok }: { talalatok: number }) {
 
         {/* A bérszűrő az ügyfél ötlete: a munkáltató megadja, mennyit tud
             fizetni, és csak azok jönnek be, akik ennyiért elvállalnák. */}
-        <Field
-          id="ber"
-          label="Mennyit tudsz fizetni? (Ft / hó, nettó)"
-          hint="Csak azok a jelöltek jelennek meg, akik ennyiért elvállalnák."
-        >
+        <Field id="ber" label={szovegek.berCimke} hint={szovegek.berSugo}>
           <Input
             id="ber"
             type="number"
@@ -125,11 +133,7 @@ export function Szurok({ talalatok }: { talalatok: number }) {
           />
         </Field>
 
-        <Field
-          id="tavolsag"
-          label="Milyen messze van a munkahely? (km)"
-          hint="Csak azok jelennek meg, akik ennyit vállalnak."
-        >
+        <Field id="tavolsag" label={szovegek.tavolsagCimke} hint={szovegek.tavolsagSugo}>
           <Input
             id="tavolsag"
             type="number"
@@ -143,25 +147,25 @@ export function Szurok({ talalatok }: { talalatok: number }) {
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-caption font-medium text-text-primary">
-            További feltételek
+            {szovegek.tovabbiFeltetelek}
           </legend>
           <div className="flex flex-wrap gap-2">
             <FilterChip
-              cimke="Vállal szállást"
+              cimke={szovegek.vallalSzallast}
               aktiv={bekapcsolt("szallas")}
               onToggle={() =>
                 frissit({ szallas: bekapcsolt("szallas") ? null : "1" })
               }
             />
             <FilterChip
-              cimke="Vállal műszakot"
+              cimke={szovegek.vallalMuszakot}
               aktiv={bekapcsolt("muszak")}
               onToggle={() =>
                 frissit({ muszak: bekapcsolt("muszak") ? null : "1" })
               }
             />
             <FilterChip
-              cimke="Azonnal kezdene"
+              cimke={szovegek.azonnalKezdene}
               aktiv={bekapcsolt("azonnal")}
               onToggle={() =>
                 frissit({ azonnal: bekapcsolt("azonnal") ? null : "1" })
@@ -172,7 +176,7 @@ export function Szurok({ talalatok }: { talalatok: number }) {
 
         {fut && (
           <p className="text-caption text-text-tertiary" role="status">
-            Keresés…
+            {szovegek.keresesFolyamatban}
           </p>
         )}
       </div>

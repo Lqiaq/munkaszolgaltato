@@ -20,16 +20,29 @@ import { OldalFej } from "@/components/ui/oldal-fej";
 import { db } from "@/lib/db";
 import { poziciok } from "@/lib/schema";
 import { MINIMALBER } from "@/lib/torzsadat";
+import { szotar, type Szotar } from "@/lib/i18n";
+import { nyelvVagyAlap, type Nyelv } from "@/lib/i18n/beallitas";
+import { kitolt, szam, tobbes } from "@/lib/i18n/sablon";
+import { muszakCimke } from "@/lib/i18n/cimkek";
+import { oldalMeta } from "@/lib/seo";
 import { AktivSzurok, Rendezes, Szurok } from "./szurok";
 import { Lapozo } from "./lapozo";
 
-export const metadata: Metadata = {
-  title: "Munkalehetőségek — Munkaerőpiac",
-  description:
-    "Szűrj szakmára, megyére, bérre és beosztásra, és jelentkezz egy kattintással. Önéletrajz nem kell.",
-};
-
 type Params = Promise<Record<string, string | undefined>>;
+type LangParams = Promise<{ lang: string }>;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: LangParams;
+}): Promise<Metadata> {
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
+  return oldalMeta(nyelv, "/munkalehetosegek", {
+    cim: t.allasok.meta.cim,
+    leiras: t.allasok.meta.leiras,
+  });
+}
 
 /**
  * Hány találat fér egy oldalra.
@@ -50,7 +63,11 @@ const OLDAL_MERET = 10;
  * lenne a jelöltnek, és nincs mögötte adat — ma senki nem válaszol semmire,
  * mert a kapcsolatfelvétel még nem készült el.
  */
-function jelzoszamok(osszes: (typeof poziciok.$inferSelect)[]) {
+function jelzoszamok(
+  osszes: (typeof poziciok.$inferSelect)[],
+  nyelv: Nyelv,
+  t: Szotar["allasok"]["jelzoszamok"]
+) {
   const hajnal = new Date();
   hajnal.setHours(0, 0, 0, 0);
 
@@ -64,25 +81,34 @@ function jelzoszamok(osszes: (typeof poziciok.$inferSelect)[]) {
     : 0;
 
   return [
-    { ertek: String(osszes.length), cimke: "nyitott állás" },
-    { ertek: String(mai), cimke: "ma került fel" },
-    { ertek: `${atlagBer} e Ft`, cimke: "átlagos bér" },
+    { ertek: String(osszes.length), cimke: tobbes(nyelv, osszes.length, t.nyitottAllas) },
+    { ertek: String(mai), cimke: tobbes(nyelv, mai, t.maKerultFel) },
+    { ertek: kitolt(t.ezerFt, { osszeg: atlagBer }), cimke: t.atlagosBer },
   ];
 }
 
 /** „450000" → „450 000 Ft" */
-function ber(z: { berMin: number | null; berMax: number | null }) {
-  if (z.berMin === null) return "Megegyezés szerint";
-  const also = z.berMin.toLocaleString("hu-HU");
-  if (z.berMax === null || z.berMax === z.berMin) return `${also} Ft`;
-  return `${also} – ${z.berMax.toLocaleString("hu-HU")} Ft`;
+function ber(
+  z: { berMin: number | null; berMax: number | null },
+  nyelv: Nyelv,
+  t: Szotar["allasok"]["ber"]
+) {
+  if (z.berMin === null) return t.megegyezesSzerint;
+  const also = szam(nyelv, z.berMin);
+  if (z.berMax === null || z.berMax === z.berMin)
+    return kitolt(t.egyertek, { osszeg: also });
+  return kitolt(t.tartomany, { also, felso: szam(nyelv, z.berMax) });
 }
 
 export default async function MunkalehetosegekOldal({
+  params,
   searchParams,
 }: {
+  params: LangParams;
   searchParams: Params;
 }) {
+  const nyelv = nyelvVagyAlap((await params).lang);
+  const t = szotar(nyelv);
   const p = await searchParams;
 
   /**
@@ -199,16 +225,16 @@ export default async function MunkalehetosegekOldal({
       <PublicHeader />
 
       <OldalFej
-        cimke="Állások"
-        cim="Munkalehetőségek"
-        leiras="Szűrj szakmára, megyére, bérre és beosztásra. Ha megvan, amit keresel, egy kattintással jelentkezel — önéletrajz nélkül."
+        cimke={t.allasok.oldalfej.cimke}
+        cim={t.allasok.oldalfej.cim}
+        leiras={t.allasok.oldalfej.leiras}
       />
 
       <main className="lap-racs mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
 
         {/* Jelzőszámok — a lista mérete és frissessége egy pillantásra */}
         <dl className="flex flex-wrap gap-3">
-          {jelzoszamok(osszes).map(({ ertek, cimke }) => (
+          {jelzoszamok(osszes, nyelv, t.allasok.jelzoszamok).map(({ ertek, cimke }) => (
             <div
               key={cimke}
               className="flex items-baseline gap-2 rounded-lg border
@@ -231,21 +257,19 @@ export default async function MunkalehetosegekOldal({
             />
             <p className="max-w-[76ch] text-body text-text-secondary">
               <strong className="text-text-primary">
-                Jelentkezni egy kattintás.
+                {t.allasok.modell.cim}
               </strong>{" "}
-              Nem kell önéletrajzot írnod és csatolnod. Egyszer kitöltöd a
-              profilod, és onnantól bármelyik munkára jelentkezhetsz eggyel. A
-              munkáltató pedig{" "}
-              <strong className="text-text-primary">rangsorolva látja</strong>{" "}
-              a jelentkezéseket, indoklással — így a tiéd nem vész el a kupacban.
+              {t.allasok.modell.leiras}{" "}
+              <strong className="text-text-primary">{t.allasok.modell.kiemelt}</strong>{" "}
+              {t.allasok.modell.leirasVege}
             </p>
           </div>
         </Card>
 
         <KeresoMezo
           utvonal="/munkalehetosegek"
-          cimke="Keresés munkakörre, cégre, településre"
-          placeholder="Keress rá: targoncás, hegesztő, Debrecen…"
+          cimke={t.allasok.kereses.cimke}
+          placeholder={t.allasok.kereses.placeholder}
         />
 
         <div className="grid gap-6 lg:grid-cols-[340px_1fr] lg:items-start">
@@ -254,30 +278,32 @@ export default async function MunkalehetosegekOldal({
             megyeDarabok={megyeDarabok}
             berPlafon={berPlafon}
             talalatok={talalatDarab}
+            szovegek={t.allasok.szurok}
+            torzsadat={t.torzsadat}
           />
 
           <section className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col">
                 <h2 className="text-h3 font-semibold tabular-nums">
-                  {talalatDarab} találat
+                  {tobbes(nyelv, talalatDarab, t.allasok.lista.talalatCim)}
                 </h2>
                 {talalatDarab !== osszes.length ? (
                   <p className="text-caption text-text-tertiary tabular-nums">
-                    {osszes.length} lehetőségből szűrve
+                    {kitolt(t.allasok.lista.szurveSzoveg, { n: osszes.length })}
                   </p>
                 ) : (
                   oldalak > 1 && (
                     <p className="text-caption text-text-tertiary tabular-nums">
-                      {oldal}. oldal a {oldalak}-ből
+                      {kitolt(t.allasok.lista.oldalSzoveg, { oldal, oldalak })}
                     </p>
                   )
                 )}
               </div>
-              <Rendezes />
+              <Rendezes szovegek={t.allasok.szurok} />
             </div>
 
-            <AktivSzurok />
+            <AktivSzurok szovegek={t.allasok.szurok} torzsadat={t.torzsadat} />
 
             {talalatDarab === 0 ? (
               <div
@@ -287,19 +313,17 @@ export default async function MunkalehetosegekOldal({
               >
                 <SearchX className="size-6 text-text-tertiary" aria-hidden />
                 <h3 className="text-h3 font-semibold text-text-primary">
-                  Erre most nincs találat
+                  {t.allasok.lista.ures.cim}
                 </h3>
                 <p className="max-w-[52ch] text-body-sm text-text-secondary">
-                  Próbálj tágítani: vegyél fel több szakmát, engedd el a megyét,
-                  vagy vállalj szállásos munkát. Ha inkább megvárnád a jót —
-                  mentsd el a feltételeidet, és szólunk, amint érkezik ilyen.
+                  {t.allasok.lista.ures.leiras}
                 </p>
                 <div className="mt-2 flex flex-wrap justify-center gap-3">
                   <ButtonLink href="/munkalehetosegek" variant="secondary">
-                    Szűrők törlése
+                    {t.allasok.lista.ures.szurokTorlese}
                   </ButtonLink>
                   <ButtonLink href="/regisztracio?szerep=jelolt">
-                    Szóljatok, ha jön ilyen
+                    {t.allasok.lista.ures.ertesitsetek}
                   </ButtonLink>
                 </div>
               </div>
@@ -323,7 +347,7 @@ export default async function MunkalehetosegekOldal({
                             <dl className="flex flex-wrap gap-x-5 gap-y-2 text-body-sm text-text-secondary">
                               <div className="inline-flex items-center gap-1.5">
                                 <MapPin className="size-4 shrink-0" aria-hidden />
-                                <dt className="sr-only">Helyszín</dt>
+                                <dt className="sr-only">{t.allasok.lista.helyszinCimke}</dt>
                                 <dd>
                                   {z.telepules ? `${z.telepules}, ` : ""}
                                   {z.megye}
@@ -332,8 +356,8 @@ export default async function MunkalehetosegekOldal({
                               {z.muszak && (
                                 <div className="inline-flex items-center gap-1.5">
                                   <Clock className="size-4 shrink-0" aria-hidden />
-                                  <dt className="sr-only">Beosztás</dt>
-                                  <dd>{z.muszak}</dd>
+                                  <dt className="sr-only">{t.allasok.lista.beosztasCimke}</dt>
+                                  <dd>{muszakCimke(t.torzsadat, z.muszak)}</dd>
                                 </div>
                               )}
                             </dl>
@@ -342,13 +366,13 @@ export default async function MunkalehetosegekOldal({
                               {z.azonnali && (
                                 <Badge variant="accent">
                                   <Zap className="mr-1 inline size-3" aria-hidden />
-                                  Azonnali kezdés
+                                  {t.allasok.lista.azonnaliKezdes}
                                 </Badge>
                               )}
                               {z.szallas && (
                                 <Badge>
                                   <Home className="mr-1 inline size-3" aria-hidden />
-                                  Szállás
+                                  {t.allasok.lista.szallas}
                                 </Badge>
                               )}
                             </div>
@@ -359,14 +383,14 @@ export default async function MunkalehetosegekOldal({
                             <div className="flex flex-col items-start gap-0.5 sm:items-end">
                               <span className="inline-flex items-center gap-1.5 text-caption text-text-tertiary">
                                 <Wallet className="size-3.5" aria-hidden />
-                                Bér
+                                {t.allasok.ber.cimke}
                               </span>
                               <span className="text-body-lg font-semibold text-text-primary tabular-nums">
-                                {ber(z)}
+                                {ber(z, nyelv, t.allasok.ber)}
                               </span>
                               {z.berMin !== null && (
                                 <span className="text-caption text-text-tertiary">
-                                  Ft / hó
+                                  {t.allasok.ber.havonta}
                                 </span>
                               )}
                             </div>
@@ -385,7 +409,7 @@ export default async function MunkalehetosegekOldal({
                                          font-medium text-white transition-colors
                                          duration-150 ease-out"
                             >
-                              Jelentkezés
+                              {t.allasok.lista.jelentkezesGomb}
                             </span>
                           </div>
                         </div>
@@ -396,7 +420,12 @@ export default async function MunkalehetosegekOldal({
               </ul>
             )}
 
-            <Lapozo oldal={oldal} oldalak={oldalak} url={oldalUrl} />
+            <Lapozo
+              oldal={oldal}
+              oldalak={oldalak}
+              url={oldalUrl}
+              szovegek={t.allasok.lapozo}
+            />
 
             {/* A szűrés vége nem a lista vége: itt válik a nézelődés profillá */}
             {talalatDarab > 0 && (
@@ -406,14 +435,13 @@ export default async function MunkalehetosegekOldal({
               >
                 <h3 className="inline-flex items-center gap-2 text-h3 font-semibold tracking-tight">
                   <BellRing className="size-5 text-accent-primary" aria-hidden />
-Nem találtad meg, amit kerestél?
+{t.allasok.lista.cta.cim}
                 </h3>
                 <p className="max-w-[60ch] text-body-sm text-text-secondary">
-                  Készíts profilt, és a következő jelentkezésed már egy
-                  kattintás lesz. A hirdetések naponta frissülnek.
+                  {t.allasok.lista.cta.leiras}
                 </p>
                 <ButtonLink href="/regisztracio?szerep=jelolt" pill>
-                  Profilt készítek
+                  {t.allasok.lista.cta.gomb}
                   <MoveRight className="size-4" aria-hidden />
                 </ButtonLink>
               </div>
@@ -421,8 +449,7 @@ Nem találtad meg, amit kerestél?
 
             <p className="inline-flex items-start gap-2 text-caption text-text-tertiary">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              A fenti pozíciók minták, amiket a rendszer bemutatásához
-              készítettünk — nem valódi álláshirdetések.
+              {t.allasok.lista.mintaMegjegyzes}
             </p>
           </section>
         </div>

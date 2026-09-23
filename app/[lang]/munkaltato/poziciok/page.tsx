@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "@/components/hivatkozas";
 import {
   Briefcase,
@@ -13,6 +14,14 @@ import { EmptyState } from "@/components/ui/surfaces";
 import { MunkaltatoFej, Merosor } from "@/components/ui/munkaltato-fej";
 import { belepettFelhasznalo } from "@/lib/auth";
 import { munkaltatoPoziciok } from "@/lib/ajanlas";
+import { aktualisSzotar } from "@/lib/i18n";
+import { szam } from "@/lib/i18n/sablon";
+import { muszakCimke } from "@/lib/i18n/cimkek";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await aktualisSzotar();
+  return { title: t.munkaltato.poziciok.meta.cim };
+}
 
 /**
  * A munkáltató pozíciói, jelentkezésszámmal.
@@ -27,48 +36,42 @@ import { munkaltatoPoziciok } from "@/lib/ajanlas";
  */
 export default async function PoziciokOldal() {
   const felhasznalo = (await belepettFelhasznalo())!;
+  const { nyelv, t } = await aktualisSzotar();
+  const p = t.munkaltato.poziciok;
   const sajat = await munkaltatoPoziciok(felhasznalo.id);
   const osszesJelentkezes = sajat.reduce((n, s) => n + s.jelentkezesSzam, 0);
   const varakozik = sajat.filter((s) => s.jelentkezesSzam > 0).length;
 
   return (
     <div className="flex flex-col gap-8">
-      <MunkaltatoFej
-        hol="Pozícióim"
-        cim="Meghirdetett munkáid"
-        leiras="A jelentkezőket rangsorolva mutatjuk, indoklással. Nyisd meg azt a pozíciót, ahol van mit átnézni."
-      />
+      <MunkaltatoFej hol={p.hol} cim={p.cim} leiras={p.leiras} />
 
       {sajat.length > 0 && (
         <Merosor
           tetelek={[
             {
               ertek: String(sajat.length),
-              cimke: "meghirdetett",
-              alcimke: "pozíció",
+              cimke: p.merosor.meghirdetett.cimke,
+              alcimke: p.merosor.meghirdetett.alcimke,
             },
             {
               ertek: String(osszesJelentkezes),
-              cimke: "beérkezett",
-              alcimke: "jelentkezés",
+              cimke: p.merosor.beerkezett.cimke,
+              alcimke: p.merosor.beerkezett.alcimke,
             },
             {
               ertek: String(varakozik),
-              cimke: "pozíció vár",
-              alcimke: "átnézésre",
+              cimke: p.merosor.var.cimke,
+              alcimke: p.merosor.var.alcimke,
             },
           ]}
         />
       )}
 
       {sajat.length === 0 ? (
-        <EmptyState
-          icon={Briefcase}
-          cim="Még nincs meghirdetett pozíciód"
-          leiras="A pozíciók feladása még készül. Addig a mintapozíciókon lehet megnézni, hogyan működik a jelentkezők rangsorolása."
-        >
+        <EmptyState icon={Briefcase} cim={p.ures.cim} leiras={p.ures.leiras}>
           <ButtonLink href="/munkalehetosegek" variant="secondary">
-            Mintapozíciók megtekintése
+            {p.ures.gomb}
           </ButtonLink>
         </EmptyState>
       ) : (
@@ -89,7 +92,7 @@ export default async function PoziciokOldal() {
                   <dl className="flex flex-wrap gap-x-5 gap-y-1.5 text-body-sm text-text-secondary">
                     <div className="inline-flex items-center gap-1.5">
                       <MapPin className="size-4 shrink-0" aria-hidden />
-                      <dt className="sr-only">Helyszín</dt>
+                      <dt className="sr-only">{p.helyszinCimke}</dt>
                       <dd>
                         {z.telepules ? `${z.telepules}, ` : ""}
                         {z.megye}
@@ -98,27 +101,25 @@ export default async function PoziciokOldal() {
                     {z.berMin !== null && (
                       <div className="inline-flex items-center gap-1.5">
                         <Wallet className="size-4 shrink-0" aria-hidden />
-                        <dt className="sr-only">Bér</dt>
+                        <dt className="sr-only">{p.berCimke}</dt>
                         <dd className="font-medium text-text-primary tabular-nums">
-                          {z.berMin.toLocaleString("hu-HU")}
-                          {z.berMax
-                            ? ` – ${z.berMax.toLocaleString("hu-HU")}`
-                            : ""}{" "}
-                          Ft
+                          {szam(nyelv, z.berMin)}
+                          {z.berMax ? ` – ${szam(nyelv, z.berMax)}` : ""}{" "}
+                          {p.forintCimke}
                         </dd>
                       </div>
                     )}
                     {z.muszak && (
                       <div className="inline-flex items-center gap-1.5">
                         <Clock className="size-4 shrink-0" aria-hidden />
-                        <dt className="sr-only">Műszak</dt>
-                        <dd>{z.muszak}</dd>
+                        <dt className="sr-only">{p.muszakDtCimke}</dt>
+                        <dd>{muszakCimke(t.torzsadat, z.muszak)}</dd>
                       </div>
                     )}
                     {z.szallas && (
                       <div className="inline-flex items-center gap-1.5">
                         <Home className="size-4 shrink-0" aria-hidden />
-                        <dd>Szállás</dd>
+                        <dd>{p.szallasCimke}</dd>
                       </div>
                     )}
                   </dl>
@@ -141,7 +142,7 @@ export default async function PoziciokOldal() {
                       {jelentkezesSzam}
                     </span>
                     <span className="mt-1 text-caption text-text-tertiary">
-                      jelentkezés
+                      {p.jelentkezesCimke}
                     </span>
                   </div>
                   <MoveRight
@@ -157,8 +158,7 @@ export default async function PoziciokOldal() {
 
       <p className="inline-flex items-start gap-2 text-caption text-text-tertiary">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        A rendszer rangsorol és indokol, de nem utasít el senkit — minden
-        jelentkezést látsz. A döntés a tiéd.
+        {p.labjegyzet}
       </p>
     </div>
   );
