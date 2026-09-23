@@ -184,8 +184,11 @@ export function AppNav({
                                 : "text-text-secondary"
                             }`}
               >
-                <Icon className="size-5" aria-hidden />
-                <span className="text-overline font-medium">
+                <Icon className="size-5 shrink-0" aria-hidden />
+                {/* Az ukrán és az angol felirat hosszabb a magyarnál: egy
+                    360 px-es telefonon egy hely 72 px, a „Сповіщення" 71.
+                    Ha nem fér ki, két sorba törik elválasztással — nem lóg ki. */}
+                <span className="max-w-full text-center text-overline font-medium leading-tight hyphens-auto [overflow-wrap:anywhere]">
                   {rovidCimke ?? cimke}
                 </span>
               </Link>

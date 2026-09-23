@@ -1,10 +1,31 @@
-import { hu, type Szotar } from "../hu";
+import type { Szotar } from "../hu";
+import { kozos } from "./kozos";
+import { torzsadat } from "./torzsadat";
+import { fooldal } from "./fooldal";
+import { hogyanMukodik } from "./hogyanMukodik";
+import { ugyfelszolgalat } from "./ugyfelszolgalat";
+import { regisztracio } from "./regisztracio";
+import { hitelesites } from "./hitelesites";
+import { jogi } from "./jogi";
+import { allasok } from "./allasok";
+import { jeloltAttekintes } from "./jeloltAttekintes";
+import { jelolt } from "./jelolt";
+import { munkaltatoAttekintes } from "./munkaltatoAttekintes";
+import { munkaltato } from "./munkaltato";
 
-/**
- * Angol szótár.
- *
- * ⚠️ IDEIGLENES: amíg a fordítás el nem készül, a magyar szöveg áll itt. A
- * típus (`Szotar`) garantálja, hogy a végleges fordításból egy kulcs se
- * maradhasson ki.
- */
-export const en: Szotar = hu;
+/** Angol szótár. A típus garantálja, hogy egy kulcs se maradjon ki. */
+export const en: Szotar = {
+  kozos,
+  torzsadat,
+  fooldal,
+  hogyanMukodik,
+  ugyfelszolgalat,
+  regisztracio,
+  hitelesites,
+  jogi,
+  allasok,
+  jeloltAttekintes,
+  jelolt,
+  munkaltatoAttekintes,
+  munkaltato,
+};

@@ -65,11 +65,24 @@ export function szam(nyelv: Nyelv, n: number): string {
   return new Intl.NumberFormat(TERULET[nyelv]).format(n);
 }
 
-/** Forintösszeg, a nyelv szokása szerint (`450 000 Ft`, `HUF 450,000`). */
+/**
+ * Forintösszeg, a nyelv szokása szerint.
+ *
+ * ```
+ * hu  →  450 000 Ft
+ * en  →  HUF 450,000
+ * uk  →  450 000 Ft
+ * ```
+ *
+ * Az ukrán böngésző alapból `HUF`-ot írna. Az ukrán célközönség viszont
+ * Magyarországon dolgozik, és a bérpapírján `Ft` áll — ezért ott a rövid
+ * jel (`narrowSymbol`) kell. Az angolban a nemzetközi `HUF` az érthetőbb.
+ */
 export function forint(nyelv: Nyelv, n: number): string {
   return new Intl.NumberFormat(TERULET[nyelv], {
     style: "currency",
     currency: "HUF",
+    currencyDisplay: nyelv === "en" ? "symbol" : "narrowSymbol",
     maximumFractionDigits: 0,
   }).format(n);
 }
