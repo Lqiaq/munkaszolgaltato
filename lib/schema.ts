@@ -8,8 +8,12 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
  * műszak). Az Ü1-ben ez bővül a teljes ESCO-alapú szakma- és
  * kompetencia-taxonómiával — de a szerkezet már most ezt feltételezi.
  *
- * Adatbázis: SQLite (gyors helyi fejlesztés). Az Ü1-ben Postgres + pgvector
- * lesz belőle; a séma ezért kerül minden SQLite-specifikus trükköt.
+ * Adatbázis: Turso (libSQL, az SQLite hálózati változata) — fejlesztés és
+ * bemutató ugyanazon. A séma kerüli az SQLite-specifikus trükköket, hogy egy
+ * későbbi Postgres-váltás ne a táblákon múljon.
+ *
+ * A táblák egyetlen forrása a `schema.sql` (az app és a seed is azt futtatja);
+ * ez a fájl a Drizzle-lekérdezések típusait adja — a kettőt együtt kell írni.
  */
 
 export const users = sqliteTable("users", {

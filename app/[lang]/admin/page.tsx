@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { eq, sql } from "drizzle-orm";
 import { atiranyit } from "@/lib/i18n/atiranyit";
 import { Users, Building2, Send } from "lucide-react";
 import { Card, SectionTitle } from "@/components/ui/surfaces";
@@ -14,20 +15,25 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AdminOldal() {
   const felhasznalo = await belepettFelhasznalo();
-  if (!felhasznalo) await atiranyit("/belepes");
-  if (felhasznalo!.role !== "admin") await atiranyit(kezdolap(felhasznalo!.role));
+  // `return`: az `await atiranyit()` után a TypeScript nem szűkíti a típust.
+  if (!felhasznalo) return atiranyit("/belepes");
+  if (felhasznalo.role !== "admin") return atiranyit(kezdolap(felhasznalo.role));
 
   const { t } = await aktualisSzotar();
   const a = t.munkaltato.admin;
 
-  const osszes = await db.select().from(users).all();
-  const cegek = await db.select().from(munkaltatoProfilok).all();
-  const kuldott = await db.select().from(ajanlatok).all();
+  // Csak a darabszám kell — a sorokat nem töltjük be.
+  const darab = { darab: sql<number>`count(*)` };
+  const [jeloltek, cegek, kuldott] = await Promise.all([
+    db.select(darab).from(users).where(eq(users.role, "jelolt")).get(),
+    db.select(darab).from(munkaltatoProfilok).get(),
+    db.select(darab).from(ajanlatok).get(),
+  ]);
 
   const mutatok = [
-    { cimke: a.mutatok.jelolt, ertek: osszes.filter((u) => u.role === "jelolt").length, icon: Users },
-    { cimke: a.mutatok.munkaltato, ertek: cegek.length, icon: Building2 },
-    { cimke: a.mutatok.ajanlat, ertek: kuldott.length, icon: Send },
+    { cimke: a.mutatok.jelolt, ertek: jeloltek?.darab ?? 0, icon: Users },
+    { cimke: a.mutatok.munkaltato, ertek: cegek?.darab ?? 0, icon: Building2 },
+    { cimke: a.mutatok.ajanlat, ertek: kuldott?.darab ?? 0, icon: Send },
   ];
 
   return (

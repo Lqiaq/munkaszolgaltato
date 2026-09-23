@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/hivatkozas";
 import Image from "next/image";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Briefcase, MapPin, MoveRight, Search } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { IlleszkedesJelzo, Megoszlas } from "@/components/ui/munkaltato-fej";
@@ -62,11 +62,12 @@ export default async function MunkaltatoAttekintes({ params }: Props) {
     .where(eq(munkaltatoProfilok.userId, felhasznalo.id))
     .get();
 
-  const elerheto = await db
-    .select({ userId: jeloltProfilok.userId })
+  const elerhetoSor = await db
+    .select({ darab: sql<number>`count(*)` })
     .from(jeloltProfilok)
     .where(eq(jeloltProfilok.lathato, true))
-    .all();
+    .get();
+  const elerheto = elerhetoSor?.darab ?? 0;
 
   const sajat = await munkaltatoPoziciok(felhasznalo.id);
   const osszes = await munkaltatoJelentkezesei(felhasznalo.id);
@@ -87,7 +88,7 @@ export default async function MunkaltatoAttekintes({ params }: Props) {
   ];
 
   const merok = [
-    { ertek: szam(nyelv, elerheto.length), cimke: a.mero.elerhetoCimke, alcimke: a.mero.elerhetoAl },
+    { ertek: szam(nyelv, elerheto), cimke: a.mero.elerhetoCimke, alcimke: a.mero.elerhetoAl },
     { ertek: szam(nyelv, sajat.length), cimke: a.mero.poziciokCimke, alcimke: a.mero.poziciokAl },
     { ertek: szam(nyelv, osszes.length), cimke: a.mero.jelentkezesCimke, alcimke: a.mero.jelentkezesAl },
     {
@@ -191,7 +192,7 @@ export default async function MunkaltatoAttekintes({ params }: Props) {
             <Lepes
               szam="02"
               cim={a.lepesek.masodik.cim}
-              leiras={kitolt(a.lepesek.masodik.leiras, { n: szam(nyelv, elerheto.length) })}
+              leiras={kitolt(a.lepesek.masodik.leiras, { n: szam(nyelv, elerheto) })}
               cselekves={a.lepesek.masodik.cselekves}
               cel="/munkaltato/kereses"
               hamarosan={t.kozos.gombok.hamarosan}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { and, eq, gte, lte, isNotNull, like, or, type SQL } from "drizzle-orm";
+import { and, eq, gte, lte, isNotNull, like, or, sql, type SQL } from "drizzle-orm";
 import Link from "@/components/hivatkozas";
 import { SearchX, MapPin, Wallet, Route, Clock, MoveRight } from "lucide-react";
 import { Badge, Card, EmptyState } from "@/components/ui/surfaces";
@@ -77,11 +77,12 @@ export default async function KeresesOldal({
 
   // A tölcsér látható legyen: ennyi jelöltből szűkítettek le ennyire.
   // Ez a rendszer belső szűrője — a munkáltatónak nem kell 300 profilt néznie.
-  const osszesJelolt = await db
-    .select()
+  const lathatoSor = await db
+    .select({ darab: sql<number>`count(*)` })
     .from(jeloltProfilok)
     .where(eq(jeloltProfilok.lathato, true))
-    .all();
+    .get();
+  const osszesJelolt = lathatoSor?.darab ?? 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -98,7 +99,7 @@ export default async function KeresesOldal({
               {tobbes(nyelv, talalatok.length, k.talalat)}
             </h2>
             <p className="text-body-sm text-text-secondary tabular-nums">
-              {tobbes(nyelv, osszesJelolt.length, k.szurve)}
+              {tobbes(nyelv, osszesJelolt, k.szurve)}
             </p>
           </div>
 

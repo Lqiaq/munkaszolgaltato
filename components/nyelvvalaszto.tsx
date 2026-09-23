@@ -10,6 +10,7 @@ import {
   NYELV_ROVID,
   nyelvNelkul,
   utvonal,
+  type Nyelv,
 } from "@/lib/i18n/beallitas";
 import { useNyelv } from "@/lib/i18n/kliens";
 
@@ -64,7 +65,7 @@ export function Nyelvvalaszto({
     };
   }, [nyitva]);
 
-  const cel = (ny: (typeof NYELVEK)[number]) =>
+  const cel = (ny: Nyelv) =>
     utvonal(ny, ut) + (keresoParam ? `?${keresoParam}` : "");
 
   const gombStilus =

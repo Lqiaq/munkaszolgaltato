@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,8 @@ export function KeresoMezo({
   const params = useSearchParams();
   const urlErtek = params.get("q") ?? "";
   const [ertek, setErtek] = useState(urlErtek);
+  // Egyedi id: két kereső egy oldalon se ütközzön a címkéjével.
+  const mezoId = useId();
   const [fut, startTransition] = useTransition();
   const elsoRenderE = useRef(true);
 
@@ -77,7 +79,7 @@ export function KeresoMezo({
       role="search"
     >
       <div className="relative flex-1">
-        <label htmlFor="kereses" className="sr-only">
+        <label htmlFor={mezoId} className="sr-only">
           {cimke}
         </label>
         <Search
@@ -85,7 +87,7 @@ export function KeresoMezo({
           aria-hidden
         />
         <input
-          id="kereses"
+          id={mezoId}
           type="search"
           value={ertek}
           onChange={(e) => setErtek(e.target.value)}

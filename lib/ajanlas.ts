@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "./db";
 import {
   jelentkezesek,
@@ -311,22 +311,31 @@ export async function munkaltatoJelentkezesei(munkaltatoId: string) {
 
 /** Egy munkáltató pozíciói, jelentkezésszámmal. */
 export async function munkaltatoPoziciok(munkaltatoId: string) {
-  const sajat = await db
-    .select()
-    .from(poziciok)
-    .where(eq(poziciok.munkaltatoId, munkaltatoId))
-    .all();
-
-  const eredmeny = [];
-  for (const z of sajat) {
-    const jelek = await db
-      .select({ id: jelentkezesek.id })
+  // Két lekérdezés, nem pozíciónként egy: a jelentkezésszámokat egyetlen
+  // csoportosított számlálás adja. A pozíciók sorrendje a korábbi marad.
+  const [sajat, szamok] = await Promise.all([
+    db
+      .select()
+      .from(poziciok)
+      .where(eq(poziciok.munkaltatoId, munkaltatoId))
+      .all(),
+    db
+      .select({
+        pozicioId: jelentkezesek.pozicioId,
+        darab: sql<number>`count(*)`,
+      })
       .from(jelentkezesek)
-      .where(eq(jelentkezesek.pozicioId, z.id))
-      .all();
-    eredmeny.push({ pozicio: z, jelentkezesSzam: jelek.length });
-  }
-  return eredmeny;
+      .innerJoin(poziciok, eq(jelentkezesek.pozicioId, poziciok.id))
+      .where(eq(poziciok.munkaltatoId, munkaltatoId))
+      .groupBy(jelentkezesek.pozicioId)
+      .all(),
+  ]);
+
+  const szamSzerint = new Map(szamok.map((s) => [s.pozicioId, Number(s.darab)]));
+  return sajat.map((z) => ({
+    pozicio: z,
+    jelentkezesSzam: szamSzerint.get(z.id) ?? 0,
+  }));
 }
 
 /** Csak a jelentkezés elfogadása után adjuk ki az elérhetőséget. */
