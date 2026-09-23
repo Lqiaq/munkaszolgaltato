@@ -20,6 +20,13 @@ const mezoAlap =
 
 const hibas = "border-status-error hover:border-status-error";
 
+/** Hiba esetén a hibaüzenetre mutat, egyébként a tippre (a `Field` ezeket az id-ket adja). */
+function leirasId(id: string | undefined, error: boolean | undefined): string | undefined {
+  if (error) return `${id}-error`;
+  if (id) return `${id}-hint`;
+  return undefined;
+}
+
 export function Field({
   id,
   label,
@@ -70,9 +77,7 @@ export function Input({
     <input
       {...rest}
       aria-invalid={error || undefined}
-      aria-describedby={
-        error ? `${rest.id}-error` : rest.id ? `${rest.id}-hint` : undefined
-      }
+      aria-describedby={leirasId(rest.id, error)}
       className={`${mezoAlap} ${error ? hibas : ""} ${className}`}
     />
   );

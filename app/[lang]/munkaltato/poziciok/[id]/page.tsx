@@ -181,12 +181,11 @@ export default async function RangsorOldal({ params }: Props) {
                         ? szakmaCimke(t.torzsadat, profil.szakma)
                         : r.szakmaHianyzik}
                     </h2>
-                    {profil?.tapasztalatEv !== null &&
-                      profil?.tapasztalatEv !== undefined && (
-                        <Badge variant="accent">
-                          {tobbes(nyelv, profil.tapasztalatEv, r.tapasztalat)}
-                        </Badge>
-                      )}
+                    {profil && profil.tapasztalatEv !== null && (
+                      <Badge variant="accent">
+                        {tobbes(nyelv, profil.tapasztalatEv, r.tapasztalat)}
+                      </Badge>
+                    )}
                   </div>
 
                   {profil && (

@@ -14,6 +14,22 @@ import { szakmaCimke, muszakCimke } from "@/lib/i18n/cimkek";
 type Szurokeny = Szotar["allasok"]["szurok"];
 type Torzsadat = Szotar["torzsadat"];
 
+const UTVONAL = "/munkalehetosegek";
+
+/** A lista címe a megadott paraméterekkel; paraméter nélkül a csupasz útvonal. */
+function listaCim(p: URLSearchParams): string {
+  const qs = p.toString();
+  return qs ? `${UTVONAL}?${qs}` : UTVONAL;
+}
+
+/** Többértékű paraméter (`szakma=a,b`) elemei. */
+function listaErtek(
+  params: { get(kulcs: string): string | null },
+  kulcs: string
+): string[] {
+  return (params.get(kulcs) ?? "").split(",").filter(Boolean);
+}
+
 /**
  * A publikus munkalehetőség-oldal szűrőpanelje.
  *
@@ -26,11 +42,6 @@ type Torzsadat = Szotar["torzsadat"];
  * könyvjelzőzhető, a szerver rendereli a találatokat, és regisztráció után
  * ugyanez a szűrőállapot lesz a jelölti profil kiindulópontja.
  */
-
-
-
-const UTVONAL = "/munkalehetosegek";
-
 export function Szurok({
   szakmaDarabok,
   megyeDarabok,
@@ -55,8 +66,6 @@ export function Szurok({
 
   const ertek = (kulcs: string) => params.get(kulcs) ?? "";
   const bekapcsolt = (kulcs: string) => params.get(kulcs) === "1";
-  const lista = (kulcs: string) =>
-    (params.get(kulcs) ?? "").split(",").filter(Boolean);
 
   function frissit(valtozas: Record<string, string | null>) {
     const uj = new URLSearchParams(params.toString());
@@ -67,21 +76,25 @@ export function Szurok({
       if (v === null || v === "") uj.delete(kulcs);
       else uj.set(kulcs, v);
     }
-    const qs = uj.toString();
-    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL, { scroll: false }));
+    startTransition(() => router.replace(listaCim(uj), { scroll: false }));
+  }
+
+  /** Igen/nem szűrő (pl. `szallas=1`) be- és kikapcsolása. */
+  function kapcsol(kulcs: string) {
+    frissit({ [kulcs]: bekapcsolt(kulcs) ? null : "1" });
   }
 
   /** Többértékű szűrő (szakma, műszak) egy elemének be- és kikapcsolása. */
   function billent(kulcs: string, elem: string) {
-    const jelenlegi = lista(kulcs);
+    const jelenlegi = listaErtek(params, kulcs);
     const uj = jelenlegi.includes(elem)
       ? jelenlegi.filter((e) => e !== elem)
       : [...jelenlegi, elem];
     frissit({ [kulcs]: uj.join(",") });
   }
 
-  const szakmak = lista("szakma");
-  const muszakok = lista("muszak");
+  const szakmak = listaErtek(params, "szakma");
+  const muszakok = listaErtek(params, "muszak");
 
   // A rendezés nem szűrő — a törlés gomb számolásából kimarad.
   const aktivSzuroSzam = [...params.keys()].filter((k) => k !== "rendez").length;
@@ -182,9 +195,7 @@ export function Szurok({
             <JeloloSor
               cimke={szovegek.csakSzallasos}
               aktiv={bekapcsolt("szallas")}
-              onToggle={() =>
-                frissit({ szallas: bekapcsolt("szallas") ? null : "1" })
-              }
+              onToggle={() => kapcsol("szallas")}
             />
             <p className="text-caption text-text-secondary">
               {szovegek.szallasSugo}
@@ -221,9 +232,7 @@ export function Szurok({
             <JeloloSor
               cimke={szovegek.csakAzonnali}
               aktiv={bekapcsolt("azonnali")}
-              onToggle={() =>
-                frissit({ azonnali: bekapcsolt("azonnali") ? null : "1" })
-              }
+              onToggle={() => kapcsol("azonnali")}
             />
           </Blokk>
         </div>
@@ -246,6 +255,16 @@ export function Szurok({
 }
 
 /**
+ * A csúszka alja a minimálbér **tízezerre felkerekítve**.
+ *
+ * Azért kerekítve, hogy a tízezres lépések kerek összegeken álljanak meg
+ * (340 000, 350 000…) és ne a minimálbérhez képest toltan (338 600, 348 600…).
+ * A pontosság itt nem vész el: a legalsó állás úgyis azt jelenti, hogy
+ * „mindegy", vagyis azt az értéket sosem alkalmazzuk szűrőként.
+ */
+const CSUSZKA_ALJA = Math.ceil(MINIMALBER / 10_000) * 10_000;
+
+/**
  * Bércsúszka.
  *
  * Az alsó vég a minimálbér, a felső a legmagasabb ténylegesen kínált bér —
@@ -259,16 +278,6 @@ export function Szurok({
  * A húzás közbeni érték helyi állapotban él, és csak elengedéskor kerül az
  * URL-be — különben minden képpontnyi mozdulat új adatbázis-lekérdezés lenne.
  */
-/**
- * A csúszka alja a minimálbér **tízezerre felkerekítve**.
- *
- * Azért kerekítve, hogy a tízezres lépések kerek összegeken álljanak meg
- * (340 000, 350 000…) és ne a minimálbérhez képest toltan (338 600, 348 600…).
- * A pontosság itt nem vész el: a legalsó állás úgyis azt jelenti, hogy
- * „mindegy", vagyis azt az értéket sosem alkalmazzuk szűrőként.
- */
-const CSUSZKA_ALJA = Math.ceil(MINIMALBER / 10_000) * 10_000;
-
 function BerCsuszka({
   plafon,
   ertek,
@@ -450,22 +459,19 @@ export function AktivSzurok({
 
   const cimkek: { kulcs: string; ertek: string | null; szoveg: string }[] = [];
 
-  for (const szakma of (params.get("szakma") ?? "").split(",").filter(Boolean)) {
-    const maradek = (params.get("szakma") ?? "")
-      .split(",")
-      .filter((s) => s && s !== szakma)
-      .join(",");
+  // Egy szakma vagy műszak levétele a többit meghagyja.
+  const szakmak = listaErtek(params, "szakma");
+  for (const szakma of szakmak) {
+    const maradek = szakmak.filter((s) => s !== szakma).join(",");
     cimkek.push({
       kulcs: "szakma",
       ertek: maradek || null,
       szoveg: szakmaCimke(torzsadat, szakma),
     });
   }
-  for (const m of (params.get("muszak") ?? "").split(",").filter(Boolean)) {
-    const maradek = (params.get("muszak") ?? "")
-      .split(",")
-      .filter((s) => s && s !== m)
-      .join(",");
+  const muszakok = listaErtek(params, "muszak");
+  for (const m of muszakok) {
+    const maradek = muszakok.filter((s) => s !== m).join(",");
     cimkek.push({
       kulcs: "muszak",
       ertek: maradek || null,
@@ -508,8 +514,7 @@ export function AktivSzurok({
     p.delete("oldal");
     if (uj) p.set(kulcs, uj);
     else p.delete(kulcs);
-    const qs = p.toString();
-    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL, { scroll: false }));
+    startTransition(() => router.replace(listaCim(p), { scroll: false }));
   }
 
   return (
@@ -547,8 +552,7 @@ export function Rendezes({ szovegek }: { szovegek: Szurokeny }) {
     p.delete("oldal");
     if (ertek === "friss") p.delete("rendez");
     else p.set("rendez", ertek);
-    const qs = p.toString();
-    startTransition(() => router.replace(qs ? `${UTVONAL}?${qs}` : UTVONAL, { scroll: false }));
+    startTransition(() => router.replace(listaCim(p), { scroll: false }));
   }
 
   return (

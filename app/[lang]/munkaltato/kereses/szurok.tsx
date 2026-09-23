@@ -46,6 +46,11 @@ export function Szurok({
     startTransition(() => router.replace(`/munkaltato/kereses?${uj}`, { scroll: false }));
   }
 
+  /** Igen/nem szűrő (pl. `szallas=1`) be- és kikapcsolása. */
+  function kapcsol(kulcs: string) {
+    frissit({ [kulcs]: bekapcsolt(kulcs) ? null : "1" });
+  }
+
   const aktivSzuroSzam = [...params.keys()].length;
 
   return (
@@ -153,23 +158,17 @@ export function Szurok({
             <FilterChip
               cimke={szovegek.vallalSzallast}
               aktiv={bekapcsolt("szallas")}
-              onToggle={() =>
-                frissit({ szallas: bekapcsolt("szallas") ? null : "1" })
-              }
+              onToggle={() => kapcsol("szallas")}
             />
             <FilterChip
               cimke={szovegek.vallalMuszakot}
               aktiv={bekapcsolt("muszak")}
-              onToggle={() =>
-                frissit({ muszak: bekapcsolt("muszak") ? null : "1" })
-              }
+              onToggle={() => kapcsol("muszak")}
             />
             <FilterChip
               cimke={szovegek.azonnalKezdene}
               aktiv={bekapcsolt("azonnal")}
-              onToggle={() =>
-                frissit({ azonnal: bekapcsolt("azonnal") ? null : "1" })
-              }
+              onToggle={() => kapcsol("azonnal")}
             />
           </div>
         </fieldset>

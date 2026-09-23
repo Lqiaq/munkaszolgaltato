@@ -23,6 +23,7 @@ async function vanMar(sql, args) {
   const eredmeny = await db.execute({ sql, args });
   return eredmeny.rows.length > 0;
 }
+
 const most = Date.now();
 const jelszo = bcrypt.hashSync("tesztjelszo123", 11);
 
@@ -51,16 +52,26 @@ const CEG_SQL =
   "INSERT INTO munkaltato_profilok (user_id, cegnev, adoszam, megye, telepules, updated_at) VALUES (?,?,?,?,?,?)";
 const VAN_USER = "SELECT 1 FROM users WHERE email = ?";
 
-let db_uj = 0;
-for (const [i, j] of JELOLTEK.entries()) {
+let ujFelhasznalok = 0;
+for (const [i, jelolt] of JELOLTEK.entries()) {
   const email = `jelolt${i + 1}@teszt.hu`;
   if (await vanMar(VAN_USER, [email])) continue;
+  const [
+    szakma, tapasztalatEv, megye, telepules, berigenyMin, bejarasKm,
+    vallalSzallast, vallalMuszakot, jogositvanyok, bemutatkozas,
+  ] = jelolt;
   const id = randomUUID();
   await db.batch([
     { sql: USER_SQL, args: [id, email, jelszo, "jelolt", `Teszt Jelölt ${i + 1}`, null, most] },
-    { sql: PROFIL_SQL, args: [id, j[0], j[1], j[2], j[3], j[4], j[5], j[6], j[7], null, j[8], j[9], most] },
+    {
+      sql: PROFIL_SQL,
+      args: [
+        id, szakma, tapasztalatEv, megye, telepules, berigenyMin, bejarasKm,
+        vallalSzallast, vallalMuszakot, null, jogositvanyok, bemutatkozas, most,
+      ],
+    },
   ]);
-  db_uj++;
+  ujFelhasznalok++;
 }
 
 if (!(await vanMar(VAN_USER, ["ceg@teszt.hu"]))) {
@@ -69,7 +80,7 @@ if (!(await vanMar(VAN_USER, ["ceg@teszt.hu"]))) {
     { sql: USER_SQL, args: [id, "ceg@teszt.hu", jelszo, "munkaltato", "Teszt Ügyintéző", null, most] },
     { sql: CEG_SQL, args: [id, "Teszt Ipari Kft.", null, "Komárom-Esztergom", "Tatabánya", most] },
   ]);
-  db_uj++;
+  ujFelhasznalok++;
 }
 
 if (!(await vanMar(VAN_USER, ["admin@teszt.hu"]))) {
@@ -77,7 +88,7 @@ if (!(await vanMar(VAN_USER, ["admin@teszt.hu"]))) {
     sql: USER_SQL,
     args: [randomUUID(), "admin@teszt.hu", jelszo, "admin", "Teszt Admin", null, most],
   });
-  db_uj++;
+  ujFelhasznalok++;
 }
 
 /**
@@ -329,8 +340,8 @@ function feladasIdeje(i) {
   return most - (i - 1) * 22 * ORA;
 }
 
-let poz_uj = 0;
-for (const [poz_i, z] of POZICIOK.entries()) {
+let ujPoziciok = 0;
+for (const [pozSorszam, z] of POZICIOK.entries()) {
   const van = await vanMar(
     "SELECT 1 FROM poziciok WHERE cegnev = ? AND pozicio = ?",
     [z.cegnev, z.pozicio]
@@ -341,10 +352,10 @@ for (const [poz_i, z] of POZICIOK.entries()) {
     args: [
       randomUUID(), z.cegnev, z.pozicio, z.szakma, z.megye, z.telepules,
       z.berMin, z.berMax, z.muszak, z.szallas, z.azonnali, z.leiras, z.elvarasok,
-      feladasIdeje(poz_i),
+      feladasIdeje(pozSorszam),
     ],
   });
-  poz_uj++;
+  ujPoziciok++;
 }
 
 /**
@@ -360,7 +371,7 @@ const cegSor = await db.execute({
 const cegId = cegSor.rows[0]?.id;
 
 let atvett = 0;
-let jelentkezes_uj = 0;
+let ujJelentkezesek = 0;
 
 if (cegId) {
   // Három mintapozíció a próbacéghez kerül — ezekre lehet jelentkezni,
@@ -385,27 +396,25 @@ if (cegId) {
   // Minden céges pozícióra jelentkezik néhány jelölt — köztük olyanok is,
   // akik nem illenek rá. Ez szándékos: a rangsor akkor mond valamit, ha van
   // mit sorba rakni, és a gyengébb illeszkedés indoklása is látszik.
-  let jel_i = 0;
   for (const [i, poz] of cegesPoziciok.rows.entries()) {
     const kivalasztott = jeloltek.rows.filter((_, j) => (j + i) % 2 === 0);
     for (const j of kivalasztott) {
-      const van = await db.execute({
-        sql: "SELECT 1 FROM jelentkezesek WHERE pozicio_id = ? AND jelolt_id = ?",
-        args: [poz.id, j.id],
-      });
-      if (van.rows.length > 0) continue;
+      const van = await vanMar(
+        "SELECT 1 FROM jelentkezesek WHERE pozicio_id = ? AND jelolt_id = ?",
+        [poz.id, j.id]
+      );
+      if (van) continue;
       await db.execute({
         sql: "INSERT INTO jelentkezesek (id, pozicio_id, jelolt_id, uzenet, allapot, created_at) VALUES (?,?,?,?,?,?)",
         // Szétterítve az elmúlt tíz napra: ha mind egyszerre érkezne, a
         // „legutóbbi jelentkezés" és a dátumoszlop értelmét vesztené.
-        args: [randomUUID(), poz.id, j.id, null, "uj", most - jel_i * 17 * ORA],
+        args: [randomUUID(), poz.id, j.id, null, "uj", most - ujJelentkezesek * 17 * ORA],
       });
-      jelentkezes_uj++;
-      jel_i++;
+      ujJelentkezesek++;
     }
   }
 }
 
-console.log(`Kész. ${db_uj} új felhasználó, ${poz_uj} új pozíció.`);
-console.log(`A próbacéghez ${atvett} pozíció került, ${jelentkezes_uj} új jelentkezéssel.`);
+console.log(`Kész. ${ujFelhasznalok} új felhasználó, ${ujPoziciok} új pozíció.`);
+console.log(`A próbacéghez ${atvett} pozíció került, ${ujJelentkezesek} új jelentkezéssel.`);
 console.log("Belépés: jelolt1@teszt.hu / ceg@teszt.hu / admin@teszt.hu — jelszó: tesztjelszo123");

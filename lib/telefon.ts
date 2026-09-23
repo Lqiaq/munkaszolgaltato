@@ -88,12 +88,10 @@ export function telefonNormalizal(nyers: string): string | null {
  * (`1` + hét) vagy vidéki körzet (kettő + hat) — az első számjegy dönti el.
  */
 function magyarFormaz(szamok: string): string {
-  if (szamok.length === 9) {
-    return `+36 ${szamok.slice(0, 2)} ${szamok.slice(2, 5)} ${szamok.slice(5)}`;
-  }
-  if (szamok.startsWith("1")) {
+  if (szamok.length !== 9 && szamok.startsWith("1")) {
     return `+36 1 ${szamok.slice(1, 4)} ${szamok.slice(4)}`;
   }
+  // Kétjegyű körzet — a mobil és a vidéki szám ugyanúgy tagolódik.
   return `+36 ${szamok.slice(0, 2)} ${szamok.slice(2, 5)} ${szamok.slice(5)}`;
 }
 

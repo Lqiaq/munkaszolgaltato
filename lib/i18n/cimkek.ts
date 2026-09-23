@@ -11,21 +11,26 @@ import type { Szotar } from "./szotar/hu";
  * komponens is használhatja, ha csak ezt a részt kapta meg propként.
  */
 type Torzsadat = Szotar["torzsadat"];
+type Kulcs = string | null | undefined;
 
-export function szakmaCimke(td: Torzsadat, kulcs: string | null | undefined) {
-  return kulcs ? (td.szakmak[kulcs] ?? kulcs) : "";
+function cimkeVagyKulcs(cimkek: Record<string, string>, kulcs: Kulcs): string {
+  return kulcs ? (cimkek[kulcs] ?? kulcs) : "";
 }
 
-export function muszakCimke(td: Torzsadat, kulcs: string | null | undefined) {
-  return kulcs ? (td.muszakok[kulcs] ?? kulcs) : "";
+export function szakmaCimke(td: Torzsadat, kulcs: Kulcs) {
+  return cimkeVagyKulcs(td.szakmak, kulcs);
 }
 
-export function vegzettsegCimke(td: Torzsadat, kulcs: string | null | undefined) {
-  return kulcs ? (td.vegzettsegek[kulcs] ?? kulcs) : "";
+export function muszakCimke(td: Torzsadat, kulcs: Kulcs) {
+  return cimkeVagyKulcs(td.muszakok, kulcs);
 }
 
-export function nyelvCimke(td: Torzsadat, kulcs: string | null | undefined) {
-  return kulcs ? (td.nyelvek[kulcs] ?? kulcs) : "";
+export function vegzettsegCimke(td: Torzsadat, kulcs: Kulcs) {
+  return cimkeVagyKulcs(td.vegzettsegek, kulcs);
+}
+
+export function nyelvCimke(td: Torzsadat, kulcs: Kulcs) {
+  return cimkeVagyKulcs(td.nyelvek, kulcs);
 }
 
 export function nyelvszintCimke(td: Torzsadat, kod: string) {

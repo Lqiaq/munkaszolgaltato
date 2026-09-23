@@ -61,16 +61,19 @@ export function oldalMeta(
   }: { cim?: string; leiras?: string; indexelheto?: boolean }
 ): Metadata {
   const url = utvonal(nyelv, ut);
-  return {
+  // Az oldalra, az Open Graph-ra és a Twitterre ugyanaz a cím és leírás megy.
+  const szoveg = {
     ...(cim ? { title: cim } : {}),
     ...(leiras ? { description: leiras } : {}),
+  };
+  return {
+    ...szoveg,
     alternates: {
       canonical: url,
       languages: nyelviValtozatok(ut),
     },
     openGraph: {
-      ...(cim ? { title: cim } : {}),
-      ...(leiras ? { description: leiras } : {}),
+      ...szoveg,
       url,
       siteName: MARKA,
       locale: OG_TERULET[nyelv],
@@ -79,8 +82,7 @@ export function oldalMeta(
     },
     twitter: {
       card: "summary_large_image",
-      ...(cim ? { title: cim } : {}),
-      ...(leiras ? { description: leiras } : {}),
+      ...szoveg,
     },
     ...(indexelheto ? {} : { robots: { index: false, follow: false } }),
   };

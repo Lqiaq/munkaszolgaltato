@@ -41,6 +41,25 @@ type Kozos = {
   children: ReactNode;
 };
 
+/** A két komponens közös osztálylistája — így a gomb és a gomblink nem csúszhat el. */
+function gombOsztalyok({
+  variant,
+  size,
+  fullWidth,
+  pill,
+  className,
+}: {
+  variant: Variant;
+  size: Size;
+  fullWidth?: boolean;
+  pill?: boolean;
+  className: string;
+}): string {
+  return `${alap} ${variansok[variant]} ${meretek[size]} ${
+    fullWidth ? "w-full" : ""
+  } ${pill ? "rounded-pill" : ""} ${className}`;
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -57,9 +76,7 @@ export function Button({
       {...rest}
       aria-busy={loading || undefined}
       disabled={rest.disabled || loading}
-      className={`${alap} ${variansok[variant]} ${meretek[size]} ${
-        fullWidth ? "w-full" : ""
-      } ${pill ? "rounded-pill" : ""} ${className}`}
+      className={gombOsztalyok({ variant, size, fullWidth, pill, className })}
     >
       {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {children}
@@ -80,9 +97,7 @@ export function ButtonLink({
   return (
     <Link
       href={href}
-      className={`${alap} ${variansok[variant]} ${meretek[size]} ${
-        fullWidth ? "w-full" : ""
-      } ${pill ? "rounded-pill" : ""} ${className}`}
+      className={gombOsztalyok({ variant, size, fullWidth, pill, className })}
     >
       {children}
     </Link>

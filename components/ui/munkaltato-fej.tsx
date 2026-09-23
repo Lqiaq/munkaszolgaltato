@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /**
  * A munkáltatói oldalak közös fejrésze.
@@ -146,7 +146,7 @@ export function Sav({
           {
             "--ertek": Math.max(0.02, ertek / 100),
             "--keses": `${keses * 45}ms`,
-          } as React.CSSProperties
+          } as CSSProperties
         }
       />
     </span>

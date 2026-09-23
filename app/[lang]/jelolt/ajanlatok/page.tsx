@@ -1,4 +1,3 @@
-import { indokSzoveg } from "@/lib/i18n/indok";
 import type { Metadata } from "next";
 import Link from "@/components/hivatkozas";
 import { eq } from "drizzle-orm";
@@ -26,6 +25,7 @@ import { ajanlasokJeloltnek } from "@/lib/ajanlas";
 import { aktualisSzotar, szotar } from "@/lib/i18n";
 import { nyelvVagyAlap } from "@/lib/i18n/beallitas";
 import { szam, tobbes } from "@/lib/i18n/sablon";
+import { indokSzoveg } from "@/lib/i18n/indok";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -56,9 +56,7 @@ export default async function AjanlatokOldal() {
   const vanErdeklodes = !!profil?.erdeklodesiSzakmak?.trim();
 
   return (
-    <div
-      className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 pb-16 pt-8 md:px-6 md:pb-20"
-    >
+    <div className="mx-auto flex max-w-[1180px] flex-col gap-10 px-4 pb-16 pt-8 md:px-6 md:pb-20">
       <SectionTitle cim={a.cim} leiras={a.leiras} />
 
       {/* 1. Amit mi ajánlunk */}

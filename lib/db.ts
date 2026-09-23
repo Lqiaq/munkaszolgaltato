@@ -33,7 +33,6 @@ import * as schema from "./schema";
 const URL_CIM = process.env.TURSO_DATABASE_URL;
 const TOKEN = process.env.TURSO_AUTH_TOKEN;
 
-type Kliens = ReturnType<typeof createClient>;
 type Adatbazis = ReturnType<typeof drizzle<typeof schema>>;
 
 /**

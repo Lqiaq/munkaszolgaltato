@@ -40,14 +40,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const bejegyzesek: MetadataRoute.Sitemap = [];
 
   for (const { ut, gyakorisag, fontossag } of OLDALAK) {
-    for (const ny of NYELVEK) {
-      bejegyzesek.push({
-        url: `${OLDAL_CIM}${utvonal(ny, ut)}`,
-        changeFrequency: gyakorisag,
-        priority: fontossag,
-        alternates: { languages: abszolut(nyelviValtozatok(ut)) },
-      });
-    }
+    bejegyzesek.push(
+      ...mindenNyelven(ut, { changeFrequency: gyakorisag, priority: fontossag })
+    );
   }
 
   if (process.env.SITEMAP_HIRDETESEK === "1") {
@@ -58,20 +53,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .all();
 
     for (const h of hirdetesek) {
-      const ut = `/munkalehetosegek/${h.id}`;
-      for (const ny of NYELVEK) {
-        bejegyzesek.push({
-          url: `${OLDAL_CIM}${utvonal(ny, ut)}`,
+      bejegyzesek.push(
+        ...mindenNyelven(`/munkalehetosegek/${h.id}`, {
           lastModified: new Date(h.createdAt),
           changeFrequency: "weekly",
           priority: 0.6,
-          alternates: { languages: abszolut(nyelviValtozatok(ut)) },
-        });
-      }
+        })
+      );
     }
   }
 
   return bejegyzesek;
+}
+
+type Bejegyzes = MetadataRoute.Sitemap[number];
+
+/** Egy oldal bejegyzése mindhárom nyelven, a többi nyelvi változatra mutatva. */
+function mindenNyelven(
+  ut: string,
+  adat: Omit<Bejegyzes, "url" | "alternates">
+): Bejegyzes[] {
+  const alternates = { languages: abszolut(nyelviValtozatok(ut)) };
+  return NYELVEK.map((ny) => ({
+    url: `${OLDAL_CIM}${utvonal(ny, ut)}`,
+    ...adat,
+    alternates,
+  }));
 }
 
 function abszolut(valtozatok: Record<string, string>): Record<string, string> {

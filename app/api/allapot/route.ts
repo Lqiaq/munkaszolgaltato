@@ -163,14 +163,15 @@ export async function GET(keres: NextRequest) {
     const felhasznalok = await kliens.execute(
       "SELECT count(*) AS db FROM users"
     );
+    const publikusPoziciok = Number(poziciok.rows[0].db);
 
     return NextResponse.json({
       ...alap,
       rendben: true,
-      publikusPoziciok: Number(poziciok.rows[0].db),
+      publikusPoziciok,
       felhasznalok: Number(felhasznalok.rows[0].db),
       megjegyzes:
-        Number(poziciok.rows[0].db) === 0
+        publikusPoziciok === 0
           ? "A séma megvan, de nincs adat. Futtasd: npm run db:seed"
           : "Minden rendben.",
     });

@@ -115,24 +115,27 @@ export function AppNav({
             </span>
           </Link>
           <ul className="flex items-center gap-1">
-            {lista.map(({ href, cimke, icon: Icon }) => (
-              <li key={href}>
-                <Link
-                  href={u(href)}
-                  aria-current={aktivE(href) ? "page" : undefined}
-                  className={`inline-flex h-10 items-center gap-2 rounded-md px-3
-                              text-body-sm font-medium transition-colors duration-150
-                              ease-out hover:bg-white/10 hover:text-white ${
-                                aktivE(href)
-                                  ? "text-white underline decoration-2 underline-offset-[10px]"
-                                  : "text-white/75"
-                              }`}
-                >
-                  <Icon className="size-4" aria-hidden />
-                  {cimke}
-                </Link>
-              </li>
-            ))}
+            {lista.map(({ href, cimke, icon: Icon }) => {
+              const aktiv = aktivE(href);
+              return (
+                <li key={href}>
+                  <Link
+                    href={u(href)}
+                    aria-current={aktiv ? "page" : undefined}
+                    className={`inline-flex h-10 items-center gap-2 rounded-md px-3
+                                text-body-sm font-medium transition-colors duration-150
+                                ease-out hover:bg-white/10 hover:text-white ${
+                                  aktiv
+                                    ? "text-white underline decoration-2 underline-offset-[10px]"
+                                    : "text-white/75"
+                                }`}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    {cimke}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
 
           <div className="ml-auto flex items-center gap-1">
@@ -172,28 +175,29 @@ export function AppNav({
         style={{ boxShadow: "0 -8px 24px rgba(9,11,12,0.06)" }}
       >
         <ul className="flex">
-          {lista.map(({ href, cimke, rovidCimke, icon: Icon }) => (
-            <li key={href} className="flex-1">
-              <Link
-                href={u(href)}
-                aria-current={aktivE(href) ? "page" : undefined}
-                className={`flex h-14 flex-col items-center justify-center gap-1
-                            transition-colors duration-150 ease-out ${
-                              aktivE(href)
-                                ? "text-accent-primary"
-                                : "text-text-secondary"
-                            }`}
-              >
-                <Icon className="size-5 shrink-0" aria-hidden />
-                {/* Az ukrán és az angol felirat hosszabb a magyarnál: egy
-                    360 px-es telefonon egy hely 72 px, a „Сповіщення" 71.
-                    Ha nem fér ki, két sorba törik elválasztással — nem lóg ki. */}
-                <span className="max-w-full text-center text-overline font-medium leading-tight hyphens-auto [overflow-wrap:anywhere]">
-                  {rovidCimke ?? cimke}
-                </span>
-              </Link>
-            </li>
-          ))}
+          {lista.map(({ href, cimke, rovidCimke, icon: Icon }) => {
+            const aktiv = aktivE(href);
+            return (
+              <li key={href} className="flex-1">
+                <Link
+                  href={u(href)}
+                  aria-current={aktiv ? "page" : undefined}
+                  className={`flex h-14 flex-col items-center justify-center gap-1
+                              transition-colors duration-150 ease-out ${
+                                aktiv ? "text-accent-primary" : "text-text-secondary"
+                              }`}
+                >
+                  <Icon className="size-5 shrink-0" aria-hidden />
+                  {/* Az ukrán és az angol felirat hosszabb a magyarnál: egy
+                      360 px-es telefonon egy hely 72 px, a „Сповіщення" 71.
+                      Ha nem fér ki, két sorba törik elválasztással — nem lóg ki. */}
+                  <span className="max-w-full text-center text-overline font-medium leading-tight hyphens-auto [overflow-wrap:anywhere]">
+                    {rovidCimke ?? cimke}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </>

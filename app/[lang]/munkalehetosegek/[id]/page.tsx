@@ -162,11 +162,11 @@ export default async function PozicioOldal({ params }: Props) {
 
         {/* A cselekvés: jelentkezés. Ez a termék fő útja. */}
         <section className="flex flex-col items-start gap-4 rounded-lg border border-accent-primary/25 bg-accent-soft p-8">
+          <h2 className="max-w-[30ch] text-h2 font-semibold tracking-tight text-text-primary">
+            {t.allasok.reszletek.cta.cim}
+          </h2>
           {beleptJelolt ? (
             <>
-              <h2 className="max-w-[30ch] text-h2 font-semibold tracking-tight text-text-primary">
-                {t.allasok.reszletek.cta.cim}
-              </h2>
               <p className="max-w-[60ch] text-body text-text-secondary">
                 {t.allasok.reszletek.cta.beleptSzoveg}
               </p>
@@ -178,9 +178,6 @@ export default async function PozicioOldal({ params }: Props) {
             </>
           ) : (
             <>
-              <h2 className="max-w-[30ch] text-h2 font-semibold tracking-tight text-text-primary">
-                {t.allasok.reszletek.cta.cim}
-              </h2>
               <p className="max-w-[60ch] text-body text-text-secondary">
                 {t.allasok.reszletek.cta.nincsBeleptSzoveg}
               </p>

@@ -100,6 +100,21 @@ function ber(
   return kitolt(t.tartomany, { also, felso: szam(nyelv, z.berMax) });
 }
 
+/** A pozíció összehasonlítható bére: a felső ajánlott bér, ha nincs, az alsó. */
+const BER_OSZLOP = sql`COALESCE(${poziciok.berMax}, ${poziciok.berMin})`;
+
+/** A `?rendez` paraméter sorrendje. Alapból a legfrissebb áll elöl. */
+function rendezesSorrend(rendez: string | undefined) {
+  switch (rendez) {
+    case "ber-csokkeno":
+      return desc(BER_OSZLOP);
+    case "ber-novekvo":
+      return asc(BER_OSZLOP);
+    default:
+      return desc(poziciok.createdAt);
+  }
+}
+
 export default async function MunkalehetosegekOldal({
   params,
   searchParams,
@@ -143,21 +158,13 @@ export default async function MunkalehetosegekOldal({
   // reális felső határ, amiért elmenne.
   const berKuszob = Number(p.ber);
   if (Number.isFinite(berKuszob) && berKuszob > 0) {
-    feltetelek.push(
-      sql`COALESCE(${poziciok.berMax}, ${poziciok.berMin}) >= ${berKuszob}`
-    );
+    feltetelek.push(sql`${BER_OSZLOP} >= ${berKuszob}`);
   }
 
   if (p.szallas === "1") feltetelek.push(eq(poziciok.szallas, true));
   if (p.azonnali === "1") feltetelek.push(eq(poziciok.azonnali, true));
 
-  const berOszlop = sql`COALESCE(${poziciok.berMax}, ${poziciok.berMin})`;
-  const rendezes =
-    p.rendez === "ber-csokkeno"
-      ? desc(berOszlop)
-      : p.rendez === "ber-novekvo"
-        ? asc(berOszlop)
-        : desc(poziciok.createdAt);
+  const rendezes = rendezesSorrend(p.rendez);
 
   /**
    * A szűrt halmaz **mérete** külön kérdés, mint a megjelenített oldal.
@@ -231,7 +238,6 @@ export default async function MunkalehetosegekOldal({
       />
 
       <main className="lap-racs mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-4 py-10 md:px-6 md:py-14">
-
         {/* Jelzőszámok — a lista mérete és frissessége egy pillantásra */}
         <dl className="flex flex-wrap gap-3">
           {jelzoszamok(osszes, nyelv, t.allasok.jelzoszamok).map(({ ertek, cimke }) => (
@@ -436,7 +442,7 @@ export default async function MunkalehetosegekOldal({
               >
                 <h3 className="inline-flex items-center gap-2 text-h3 font-semibold tracking-tight">
                   <BellRing className="size-5 text-accent-primary" aria-hidden />
-{t.allasok.lista.cta.cim}
+                  {t.allasok.lista.cta.cim}
                 </h3>
                 <p className="max-w-[60ch] text-body-sm text-text-secondary">
                   {t.allasok.lista.cta.leiras}

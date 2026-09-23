@@ -5,6 +5,13 @@ import { Eye, EyeOff } from "lucide-react";
 import { JELSZO_MAX, jelszoErtekel } from "@/lib/jelszo-erosseg";
 import type { Szotar } from "@/lib/i18n/szotar/hu";
 
+/** A világító szakaszok színe. 0–1: piros, 2: sárga, 3–4: zöld. */
+function savSzin(vilagit: number): string {
+  if (vilagit <= 1) return "bg-status-error";
+  if (vilagit === 2) return "bg-status-warning";
+  return "bg-status-success";
+}
+
 /**
  * Jelszómező élő erősségjelzővel — regisztrációhoz és új jelszóhoz.
  *
@@ -48,9 +55,8 @@ export function JelszoMezo({
 
   /** Hány szakasz világít. Nem üres jelszónál legalább egy — piros. */
   const vilagit = ures ? 0 : Math.max(1, ertekeles.erosseg);
-  /** 0–1: piros, 2: sárga, 3–4: zöld. */
-  const szin =
-    vilagit <= 1 ? "bg-status-error" : vilagit === 2 ? "bg-status-warning" : "bg-status-success";
+  const szin = savSzin(vilagit);
+  const SzemIkon = lathato ? EyeOff : Eye;
 
   return (
     <div className="flex flex-col gap-2">
@@ -91,7 +97,7 @@ export function JelszoMezo({
                      rounded-r-md text-text-tertiary transition-colors duration-150
                      ease-out hover:text-text-primary"
         >
-          {lathato ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+          <SzemIkon className="size-5" aria-hidden />
         </button>
       </div>
 

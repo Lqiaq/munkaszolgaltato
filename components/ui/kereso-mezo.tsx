@@ -1,11 +1,11 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useNyelviRouter } from "@/lib/i18n/kliens";
-import type { Szotar } from "@/lib/i18n/szotar/hu";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNyelviRouter } from "@/lib/i18n/kliens";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 /**
  * Szabad szöveges kereső — mindkét irányban ugyanaz a minta.
@@ -48,7 +48,8 @@ export function KeresoMezo({
     const uj = new URLSearchParams(params.toString());
     // Új keresés = új találati halmaz, tehát az első oldalról indulunk.
     uj.delete("oldal");
-    if (ertek.trim()) uj.set("q", ertek.trim());
+    const q = ertek.trim();
+    if (q) uj.set("q", q);
     else uj.delete("q");
     const qs = uj.toString();
     startTransition(() =>
@@ -76,44 +77,44 @@ export function KeresoMezo({
       role="search"
     >
       <div className="relative flex-1">
-      <label htmlFor="kereses" className="sr-only">
-        {cimke}
-      </label>
-      <Search
-        className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-text-tertiary"
-        aria-hidden
-      />
-      <input
-        id="kereses"
-        type="search"
-        value={ertek}
-        onChange={(e) => setErtek(e.target.value)}
-        placeholder={placeholder}
-        className="kereso-mezo h-14 w-full rounded-md border border-border-default
-                   pl-12 pr-12 text-body text-text-primary
-                   placeholder:text-text-tertiary transition-colors duration-150
-                   ease-out hover:border-border-strong
-                   focus:border-accent-primary focus:outline-none
-                   [&::-webkit-search-cancel-button]:hidden"
-      />
-      {ertek && (
-        <button
-          type="button"
-          onClick={() => setErtek("")}
-          aria-label={szovegek.torles}
-          className="absolute right-2 top-1/2 inline-flex size-10 -translate-y-1/2
-                     items-center justify-center rounded-md text-text-secondary
-                     transition-colors duration-150 ease-out
-                     hover:bg-surface-primary hover:text-text-primary"
-        >
-          <X className="size-4" aria-hidden />
-        </button>
-      )}
-      {fut && (
-        <span className="sr-only" role="status">
-          {szovegek.folyamatban}
-        </span>
-      )}
+        <label htmlFor="kereses" className="sr-only">
+          {cimke}
+        </label>
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-text-tertiary"
+          aria-hidden
+        />
+        <input
+          id="kereses"
+          type="search"
+          value={ertek}
+          onChange={(e) => setErtek(e.target.value)}
+          placeholder={placeholder}
+          className="kereso-mezo h-14 w-full rounded-md border border-border-default
+                     pl-12 pr-12 text-body text-text-primary
+                     placeholder:text-text-tertiary transition-colors duration-150
+                     ease-out hover:border-border-strong
+                     focus:border-accent-primary focus:outline-none
+                     [&::-webkit-search-cancel-button]:hidden"
+        />
+        {ertek && (
+          <button
+            type="button"
+            onClick={() => setErtek("")}
+            aria-label={szovegek.torles}
+            className="absolute right-2 top-1/2 inline-flex size-10 -translate-y-1/2
+                       items-center justify-center rounded-md text-text-secondary
+                       transition-colors duration-150 ease-out
+                       hover:bg-surface-primary hover:text-text-primary"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        )}
+        {fut && (
+          <span className="sr-only" role="status">
+            {szovegek.folyamatban}
+          </span>
+        )}
       </div>
 
       <Button type="submit" size="lg" className="h-14 sm:w-36">

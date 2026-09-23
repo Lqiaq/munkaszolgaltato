@@ -7,6 +7,15 @@ import type { LucideIcon } from "lucide-react";
  * árnyék csak lebegő rétegen.
  */
 
+/**
+ * Halványkék felvillanás: a kurzor alatt a kártya kékre vált, a kerete
+ * akcentusszínűvé halványul. Ez állapotjelzés, nem dísz — megmondja, melyik
+ * soron állsz, mielőtt rákattintanál.
+ */
+const interaktivKartya =
+  "transition-[background-color,border-color] duration-150 ease-out " +
+  "hover:border-accent-primary/40 hover:bg-accent-wash";
+
 export function Card({
   interactive,
   className = "",
@@ -19,13 +28,7 @@ export function Card({
   return (
     <div
       className={`rounded-lg border border-border-default bg-surface-primary p-6 ${
-        interactive
-          ? // Halványkék felvillanás: a kurzor alatt a kártya kékre vált, a
-            // kerete akcentusszínűvé halványul. Ez állapotjelzés, nem dísz —
-            // megmondja, melyik soron állsz, mielőtt rákattintanál.
-            "transition-[background-color,border-color] duration-150 ease-out " +
-            "hover:border-accent-primary/40 hover:bg-accent-wash"
-          : ""
+        interactive ? interaktivKartya : ""
       } ${className}`}
     >
       {children}

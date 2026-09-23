@@ -76,10 +76,8 @@ export function middleware(keres: NextRequest) {
   // Kivétel a megosztási kép: a Next a belső (`/hu/...`) útvonalra hivatkozik
   // vele az `og:image`-ben, és a megosztó robotok egy része nem követi az
   // átirányítást — a kép ott üres maradna.
-  if (elotag === ALAPNYELV && ut.endsWith("/opengraph-image")) {
-    return NextResponse.next();
-  }
   if (elotag === ALAPNYELV) {
+    if (ut.endsWith("/opengraph-image")) return NextResponse.next();
     const cel = keres.nextUrl.clone();
     cel.pathname = ut;
     return NextResponse.redirect(cel, 308);

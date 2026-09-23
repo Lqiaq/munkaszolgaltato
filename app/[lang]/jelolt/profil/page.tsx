@@ -30,9 +30,7 @@ export default async function ProfilOldal() {
   if (!profil) return null;
 
   return (
-    <div
-      className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 pb-16 pt-8 md:px-6 md:pb-20"
-    >
+    <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 pb-16 pt-8 md:px-6 md:pb-20">
       <SectionTitle cim={p.cim} leiras={p.leiras} />
       <LathatosagKapcsolo kezdo={profil.lathato} szovegek={p.lathatosag} />
       <ProfilUrlap

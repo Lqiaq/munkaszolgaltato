@@ -23,6 +23,8 @@ import { szakmaCimke, vegzettsegCimke } from "@/lib/i18n/cimkek";
 import type { JeloltProfil, User } from "@/lib/schema";
 import type { Szotar } from "@/lib/i18n/szotar/hu";
 
+type Lepes = 1 | 2;
+
 /**
  * A profilűrlap két lépésben.
  *
@@ -37,9 +39,6 @@ import type { Szotar } from "@/lib/i18n/szotar/hu";
  * van rejtve. Így a rejtett mezők értéke sem vész el, és egyetlen mentés viszi
  * el az egészet — nincs félig mentett állapot.
  */
-
-type Lepes = 1 | 2;
-
 export function ProfilUrlap({
   profil,
   felhasznalo,
@@ -67,6 +66,11 @@ export function ProfilUrlap({
   useEffect(() => {
     if (allapot?.hibasMezo) setLepes(2);
   }, [allapot]);
+
+  /** A mezőhöz tartozó hibaüzenet, ha a mentés épp ezt a mezőt kifogásolta. */
+  function mezoHiba(mezo: string) {
+    return allapot?.hibasMezo === mezo ? allapot.hiba : undefined;
+  }
 
   function lepesre(uj: Lepes) {
     setLepes(uj);
@@ -224,10 +228,7 @@ export function ProfilUrlap({
               />
             </Field>
 
-            <Field
-              id="bejarasKm"
-              label={u.bejarasCimke}
-            >
+            <Field id="bejarasKm" label={u.bejarasCimke}>
               <Input
                 id="bejarasKm"
                 name="bejarasKm"
@@ -329,7 +330,7 @@ export function ProfilUrlap({
               id="nev"
               label={u.nevCimke}
               required
-              error={allapot?.hibasMezo === "nev" ? allapot.hiba : undefined}
+              error={mezoHiba("nev")}
             >
               <Input
                 id="nev"
@@ -345,7 +346,7 @@ export function ProfilUrlap({
               label={u.emailCimke}
               required
               hint={u.emailSugo}
-              error={allapot?.hibasMezo === "email" ? allapot.hiba : undefined}
+              error={mezoHiba("email")}
             >
               <Input
                 id="email"
@@ -361,9 +362,7 @@ export function ProfilUrlap({
               id="szuletesiDatum"
               label={u.szuletesiDatumCimke}
               hint={u.szuletesiDatumSugo}
-              error={
-                allapot?.hibasMezo === "szuletesiDatum" ? allapot.hiba : undefined
-              }
+              error={mezoHiba("szuletesiDatum")}
             >
               <Input
                 id="szuletesiDatum"
@@ -379,7 +378,7 @@ export function ProfilUrlap({
               id="telefon"
               label={u.telefonCimke}
               hint={`${u.telefonSugoElotag} ${telefonSugo}`}
-              error={allapot?.hibasMezo === "telefon" ? allapot.hiba : undefined}
+              error={mezoHiba("telefon")}
             >
               <Input
                 id="telefon"

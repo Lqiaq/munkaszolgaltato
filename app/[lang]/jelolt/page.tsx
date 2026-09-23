@@ -72,6 +72,18 @@ function teljesseg(
 }
 
 /**
+ * Hol tart a jelölt: a profilja hiányos, kitöltött de rejtett, vagy
+ * megtalálható. A kulcsok a `jeloltAttekintes.hero` mondatainak nevei.
+ */
+function profilAllapot(
+  kitoltve: boolean,
+  lathato: boolean
+): "hianyos" | "rejtett" | "lathato" {
+  if (!kitoltve) return "hianyos";
+  return lathato ? "lathato" : "rejtett";
+}
+
+/**
  * A jelölt kezdőlapja.
  *
  * ## Mit mond el először
@@ -113,11 +125,8 @@ export default async function JeloltAttekintes({ params }: Props) {
   const kitoltve = !!(profil?.szakma && profil?.berigenyMin);
   const megtalalhato = kitoltve && lathato;
 
-  const allapotMondat = !kitoltve
-    ? a.hero.hianyos
-    : lathato
-      ? a.hero.lathato
-      : a.hero.rejtett;
+  const allapot = profilAllapot(kitoltve, lathato);
+  const kitoltesGomb = szazalek === 0 ? a.hero.gombKitoltes : a.hero.gombFolytatas;
 
   return (
     <>
@@ -147,21 +156,23 @@ export default async function JeloltAttekintes({ params }: Props) {
                 ) : (
                   <EyeOff className="mt-1 size-5 shrink-0 text-text-tertiary" aria-hidden />
                 )}
-                {allapotMondat}
+                {a.hero[allapot]}
               </p>
 
               <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-                {!kitoltve ? (
+                {allapot === "hianyos" && (
                   <ButtonLink href="/jelolt/profil" size="lg" pill>
-                    {szazalek === 0 ? a.hero.gombKitoltes : a.hero.gombFolytatas}
+                    {kitoltesGomb}
                     <MoveRight className="size-4" aria-hidden />
                   </ButtonLink>
-                ) : !lathato ? (
+                )}
+                {allapot === "rejtett" && (
                   <ButtonLink href="/jelolt/profil" size="lg" pill>
                     <Eye className="size-4" aria-hidden />
                     {a.hero.gombLathatova}
                   </ButtonLink>
-                ) : (
+                )}
+                {allapot === "lathato" && (
                   <ButtonLink href="/jelolt/profil" size="lg" variant="secondary" pill>
                     {a.hero.gombProfil}
                   </ButtonLink>
@@ -256,7 +267,7 @@ export default async function JeloltAttekintes({ params }: Props) {
               </div>
               <div>
                 <ButtonLink href="/jelolt/profil" variant="secondary">
-                  {szazalek === 0 ? a.hero.gombKitoltes : a.hero.gombFolytatas}
+                  {kitoltesGomb}
                 </ButtonLink>
               </div>
             </div>

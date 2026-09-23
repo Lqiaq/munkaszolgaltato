@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ComponentProps } from "react";
 import Link from "@/components/hivatkozas";
 import { MapPin, Wallet, Clock, SearchX, MoveRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
@@ -8,7 +9,6 @@ import { sajatJelentkezesek } from "@/lib/ajanlas";
 import { aktualisSzotar, szotar } from "@/lib/i18n";
 import { nyelvVagyAlap, TERULET } from "@/lib/i18n/beallitas";
 import { szam } from "@/lib/i18n/sablon";
-import type { Szotar } from "@/lib/i18n/szotar/hu";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -18,23 +18,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t.jelolt.jelentkezeseim.meta.cim };
 }
 
-/** Az állapotok emberi nevei. A jelölt ne kódokat lásson. */
-function allapotok(t: Szotar): Record<string, { cimke: string; magyarazat: string }> {
-  return t.jelolt.jelentkezeseim.allapotok;
+/** A jelvény színe a jelentkezés állapota szerint. */
+function allapotSzin(allapot: string): ComponentProps<typeof Badge>["variant"] {
+  switch (allapot) {
+    case "meghivva":
+      return "success";
+    case "elutasitva":
+      return "neutral";
+    default:
+      return "accent";
+  }
 }
 
 export default async function JelentkezeseimOldal() {
   const { nyelv, t } = await aktualisSzotar();
   const j = t.jelolt.jelentkezeseim;
-  const ALLAPOT = allapotok(t);
+  /** Az állapotok emberi nevei. A jelölt ne kódokat lásson. */
+  const ALLAPOT: Record<string, { cimke: string; magyarazat: string }> = j.allapotok;
   const felhasznalo = (await belepettFelhasznalo())!;
   const sorok = await sajatJelentkezesek(felhasznalo.id);
   sorok.sort((a, b) => b.jelentkezes.createdAt - a.jelentkezes.createdAt);
 
   return (
-    <div
-      className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 pb-16 pt-8 md:px-6 md:pb-20"
-    >
+    <div className="mx-auto flex max-w-[1180px] flex-col gap-8 px-4 pb-16 pt-8 md:px-6 md:pb-20">
       <SectionTitle cim={j.cim} leiras={j.leiras} />
 
       {sorok.length === 0 ? (
@@ -96,15 +102,7 @@ export default async function JelentkezeseimOldal() {
                       </div>
 
                       <div className="flex flex-col items-start gap-2 sm:items-end">
-                        <Badge
-                          variant={
-                            jelentkezes.allapot === "meghivva"
-                              ? "success"
-                              : jelentkezes.allapot === "elutasitva"
-                                ? "neutral"
-                                : "accent"
-                          }
-                        >
+                        <Badge variant={allapotSzin(jelentkezes.allapot)}>
                           {allapot.cimke}
                         </Badge>
                         <p className="max-w-[28ch] text-caption text-text-tertiary sm:text-right">

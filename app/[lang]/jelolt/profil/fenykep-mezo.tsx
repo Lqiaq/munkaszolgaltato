@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { UserRound, ImageUp, Trash2 } from "lucide-react";
 import type { Szotar } from "@/lib/i18n/szotar/hu";
 
@@ -60,7 +60,10 @@ export function FenykepMezo({
   const [kep, setKep] = useState(kezdo ?? "");
   const [hiba, setHiba] = useState<string | null>(null);
   const [dolgozik, setDolgozik] = useState(false);
-  const fajlRef = useRef<HTMLInputElement>(null);
+
+  let gombFelirat = szovegek.feltoltesGomb;
+  if (dolgozik) gombFelirat = szovegek.folyamatban;
+  else if (kep) gombFelirat = szovegek.masikGomb;
 
   async function valasztas(esemeny: React.ChangeEvent<HTMLInputElement>) {
     const fajl = esemeny.target.files?.[0];
@@ -114,7 +117,6 @@ export function FenykepMezo({
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-3">
           <input
-            ref={fajlRef}
             type="file"
             accept="image/*"
             className="sr-only"
@@ -132,7 +134,7 @@ export function FenykepMezo({
                        focus-within:outline-offset-2 focus-within:outline-accent-primary"
           >
             <ImageUp className="size-4" aria-hidden />
-            {dolgozik ? szovegek.folyamatban : kep ? szovegek.masikGomb : szovegek.feltoltesGomb}
+            {gombFelirat}
           </label>
 
           {kep && (
