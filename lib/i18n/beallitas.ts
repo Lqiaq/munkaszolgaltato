@@ -17,10 +17,17 @@
  * a middleware 308-cal az előtag nélkülire irányítja, hogy egy oldalnak ne
  * legyen két címe.
  *
- * **Miért nincs automatikus átirányítás a böngésző nyelve szerint.** A Google
- * kifejezetten nem ajánlja: a keresőrobot angol nyelvi beállítással jár, és
- * így soha nem látná a magyar oldalt. A nyelvet a látogató választja, a
- * fejlécben.
+ * **Automatikus nyelv — óvatosan, és csak ukránra.** Aki előtag nélküli
+ * (magyar) címre érkezik, és a böngészője elsősorban ukránt kér, magyart pedig
+ * **egyáltalán nem** sorol fel, azt a middleware egyből az ukrán oldalra
+ * irányítja ({@link bongeszoNyelve}). Angolra nem: sok magyar gép és telefon
+ * angol rendszerrel fut, és csak `en-US`-t küld.
+ * A kézi választás (a nyelvválasztó sütije) mindig erősebb a böngészőnél.
+ *
+ * A Google aggálya az ilyen átirányítással az, hogy a robot soha nem látná a
+ * magyar oldalt. Ezért robotot **nem** irányítunk át, és a robot amúgy sem
+ * küld nyelvi fejlécet. A keresőben a nyelvi változatot a `hreflang` választja
+ * ki — ukrán keresésre az ukrán oldal jön.
  *
  * **Miért magyarok az útvonalnevek minden nyelven.** Lefordított URL-ekhez
  * (`/en/jobs`) útvonaltérkép kellene nyelvenként, és minden hivatkozásnak
@@ -59,6 +66,42 @@ export const TERULET: Record<Nyelv, string> = {
   en: "en-US",
   uk: "uk-UA",
 };
+
+/**
+ * A böngésző nyelvi fejlécéből (`Accept-Language`) a felület nyelve — vagy
+ * `null`, ha maradjon a magyar.
+ *
+ * ```
+ * "uk-UA,uk;q=0.9,ru;q=0.8"          →  "uk"
+ * "en-US,en;q=0.9"                   →  "en"
+ * "en-US,en;q=0.9,hu;q=0.8"          →  null   (a magyar szerepel → marad)
+ * "de-DE,de;q=0.9"                   →  null   (nincs támogatott → magyar)
+ * ```
+ *
+ * A sorrend a `q` súly szerint dől el, egyenlő súlynál a felsorolás szerint.
+ * Az országkód nem számít (`en-GB` = `en`).
+ */
+export function bongeszoNyelve(fejlec: string | null): Nyelv | null {
+  if (!fejlec) return null;
+
+  const nyelvek = fejlec
+    .split(",")
+    .map((resz, sorszam) => {
+      const [cimke, ...parameterek] = resz.trim().split(";");
+      const q = parameterek.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      return {
+        kod: cimke.trim().toLowerCase().split("-")[0],
+        suly: q ? Number(q.slice(2)) : 1,
+        sorszam,
+      };
+    })
+    .filter((n) => n.kod && n.kod !== "*" && Number.isFinite(n.suly) && n.suly > 0)
+    .sort((a, b) => b.suly - a.suly || a.sorszam - b.sorszam);
+
+  if (nyelvek.some((n) => n.kod === ALAPNYELV)) return null;
+  const elso = nyelvek.find((n) => nyelvE(n.kod));
+  return elso ? (elso.kod as Nyelv) : null;
+}
 
 export function nyelvE(ertek: unknown): ertek is Nyelv {
   return typeof ertek === "string" && (NYELVEK as readonly string[]).includes(ertek);

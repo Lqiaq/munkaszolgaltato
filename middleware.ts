@@ -1,6 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { MUNKAMENET_SUTI } from "@/lib/suti";
-import { ALAPNYELV, nyelvNelkul, utvonal } from "@/lib/i18n/beallitas";
+import { MUNKAMENET_SUTI, NYELV_SUTI } from "@/lib/suti";
+import {
+  ALAPNYELV,
+  bongeszoNyelve,
+  nyelvE,
+  nyelvNelkul,
+  utvonal,
+  type Nyelv,
+} from "@/lib/i18n/beallitas";
 
 /**
  * Minden oldalkérés első állomása. Három dolga van:
@@ -16,6 +23,12 @@ import { ALAPNYELV, nyelvNelkul, utvonal } from "@/lib/i18n/beallitas";
  * **átírjuk** (rewrite) `/hu/...`-ra — a látogató ebből semmit nem lát, az URL
  * nem változik. A kifejezetten `/hu/...` alakú címet viszont **átirányítjuk**
  * az előtag nélkülire, hogy egy oldalnak ne legyen két címe.
+ *
+ * **A látogató nyelve.** Előtag nélküli (magyar) címre érkezve átirányítjuk a
+ * saját nyelvére, ha (1) a nyelvválasztóval korábban mást választott — ez a
+ * süti mindig dönt —, vagy (2) nincs ilyen süti, és a böngészője elsősorban
+ * ukránt kér, magyart pedig egyáltalán nem. Így az ukrán telefonnal érkező
+ * látogatónak nem kell nyelvet váltania. Angolra automatikusan nem váltunk. Részletek: {@link kertNyelv}.
  *
  * A nyelvet az `x-nyelv` kérésfejlécbe is beírjuk: a szerveroldali műveletek
  * és a mélyen beágyazott komponensek innen tudják, milyen nyelven
@@ -49,6 +62,45 @@ import { ALAPNYELV, nyelvNelkul, utvonal } from "@/lib/i18n/beallitas";
 
 const VEDETT = ["/jelolt", "/munkaltato", "/admin"];
 
+/** Keresőrobotok és link-előnézetet készítő szolgáltatások. */
+const ROBOT =
+  /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|skype|linkedin/i;
+
+/**
+ * Milyen nyelven kéri az oldalt a látogató — ha nem magyarul, oda irányítunk.
+ *
+ * `null`, vagyis nincs átirányítás:
+ *
+ * - **nem valódi oldalbetöltés** — a Next belső kérései (előtöltés, kliensoldali
+ *   navigáció, szerverművelet) és minden, ami nem GET. Egy navigáció közbeni
+ *   átirányítás összezavarná a routert; ezek amúgy is csak már betöltött
+ *   oldalról indulnak, ahol a nyelv eldőlt.
+ * - **robot** — a keresőnek minden nyelvi változatot látnia kell, és a
+ *   megosztási előnézet a megosztott címet mutassa.
+ * - a látogató **magyart választott**, vagy a böngészője felsorolja a magyart.
+ */
+function kertNyelv(keres: NextRequest): Nyelv | null {
+  if (keres.method !== "GET") return null;
+  const f = keres.headers;
+  // A Next a saját `rsc` fejlécét nem adja tovább a middleware-nek, a böngésző
+  // `Sec-Fetch-Dest` fejléce viszont megbízható: valódi oldalbetöltésnél
+  // `document`, a router kéréseinél `empty`. Ahol hiányzik (régi böngésző),
+  // oldalbetöltésnek vesszük.
+  const cel = f.get("sec-fetch-dest");
+  if (cel && cel !== "document") return null;
+  if (f.has("next-router-prefetch") || f.has("next-action")) return null;
+  if (ROBOT.test(f.get("user-agent") ?? "")) return null;
+
+  const valasztott = keres.cookies.get(NYELV_SUTI)?.value;
+  if (nyelvE(valasztott)) return valasztott === ALAPNYELV ? null : valasztott;
+
+  // A böngésző alapján csak ukránra váltunk, angolra nem. Sok magyar gépen és
+  // telefonon a rendszer angol, és a böngésző csak annyit küld: `en-US` — a
+  // magyar látogató így angol oldalt kapna. Ukrán beállítás mellett ez a
+  // tévedés nem fordul elő. Angolra a nyelvválasztóval lehet váltani.
+  return bongeszoNyelve(f.get("accept-language")) === "uk" ? "uk" : null;
+}
+
 function cspFejlec(nonce: string): string {
   const fejleszto = process.env.NODE_ENV === "development";
   return [
@@ -81,6 +133,19 @@ export function middleware(keres: NextRequest) {
     const cel = keres.nextUrl.clone();
     cel.pathname = ut;
     return NextResponse.redirect(cel, 308);
+  }
+
+  // ---- Előtag nélküli cím → a látogató nyelve ------------------------------
+  if (elotag === null && !ut.endsWith("/opengraph-image")) {
+    const kert = kertNyelv(keres);
+    if (kert) {
+      const cel = keres.nextUrl.clone();
+      cel.pathname = utvonal(kert, ut);
+      // 307: ideiglenes — ugyanaz a cím más látogatónak magyarul marad.
+      const atiranyitas = NextResponse.redirect(cel, 307);
+      atiranyitas.headers.set("Vary", "Accept-Language, Cookie");
+      return atiranyitas;
+    }
   }
 
   const nyelv = elotag ?? ALAPNYELV;

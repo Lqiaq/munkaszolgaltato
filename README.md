@@ -78,6 +78,11 @@ pontot használja, így natív modul sehol nincs a láncban.
 
 Magyar (alapértelmezett, előtag nélkül), angol (`/en`), ukrán (`/uk`).
 
+- **Automatikus nyelv:** előtag nélküli címre érkezve a middleware az ukrán
+  oldalra irányít, ha a böngésző elsősorban ukránt kér, magyart pedig nem.
+  Angolra nem vált magától (sok magyar gép csak `en-US`-t küld). A nyelvválasztó sütije (`readymatch_nyelv`) mindig erősebb;
+  robotot és a Next belső kéréseit nem irányítja át.
+
 - A szövegek a `lib/i18n/szotar/<nyelv>/` névtereiben vannak; **a magyar a
   forrás**, a másik kettő típusa belőle származik — kulcs nem maradhat ki.
 - Belső hivatkozáshoz a `@/components/hivatkozas` `Link`-je kell, ne a

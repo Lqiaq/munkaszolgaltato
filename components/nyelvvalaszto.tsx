@@ -13,6 +13,16 @@ import {
   type Nyelv,
 } from "@/lib/i18n/beallitas";
 import { useNyelv } from "@/lib/i18n/kliens";
+import { NYELV_SUTI } from "@/lib/suti";
+
+/**
+ * A választott nyelv elmentése egy évre. A middleware ebből tudja, hogy a
+ * látogató kifejezetten ezt kérte — a böngésző nyelvénél erősebb.
+ */
+function nyelvetMent(ny: Nyelv) {
+  const biztonsagos = window.location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `${NYELV_SUTI}=${ny}; path=/; max-age=31536000; samesite=lax${biztonsagos}`;
+}
 
 /**
  * Nyelvválasztó.
@@ -26,6 +36,12 @@ import { useNyelv } from "@/lib/i18n/kliens";
  *
  * „Українська", nem „Ukrán". Aki nem érti az oldal mostani nyelvét, az a
  * sajátját akkor is felismeri, ha semmi mást nem tud elolvasni a lapon.
+ *
+ * ## Megjegyzi a választást
+ *
+ * Kattintáskor sütibe írja a nyelvet. Enélkül az ukrán telefonnal érkező
+ * látogató, aki magyarra vált, a következő magyar linken visszakerülne az
+ * ukrán változatra (a middleware a böngésző nyelvét követné).
  *
  * ## A `usePathname` és a rewrite
  *
@@ -112,7 +128,10 @@ export function Nyelvvalaszto({
                   hrefLang={ny}
                   lang={ny}
                   aria-current={aktiv ? "true" : undefined}
-                  onClick={() => setNyitva(false)}
+                  onClick={() => {
+                    nyelvetMent(ny);
+                    setNyitva(false);
+                  }}
                   className={`flex min-h-11 items-center justify-between gap-4 px-4
                               text-body-sm transition-colors duration-150 ease-out
                               hover:bg-surface-secondary ${
