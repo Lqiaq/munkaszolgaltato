@@ -101,15 +101,18 @@ export function Merosor({
  */
 export function IlleszkedesJelzo({
   pontszam,
+  cimke,
   keses = 0,
 }: {
   pontszam: number;
+  /** „Illeszkedés" — `t.kozos.illeszkedes`. */
+  cimke: string;
   /** Hányadik sor a listában — ebből lesz a lépcsőzés. */
   keses?: number;
 }) {
   return (
     <div className="flex w-full flex-col items-start gap-1.5 sm:w-28 sm:items-end">
-      <span className="text-caption text-text-tertiary">Illeszkedés</span>
+      <span className="text-caption text-text-tertiary">{cimke}</span>
       <span className="text-h2 font-semibold leading-none tabular-nums text-accent-primary">
         {pontszam}%
       </span>

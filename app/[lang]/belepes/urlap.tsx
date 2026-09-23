@@ -19,9 +19,11 @@ import type { Szotar } from "@/lib/i18n/szotar/hu";
 export function BelepesUrlap({
   szovegek,
   visszaCimke,
+  vagyCimke,
 }: {
   szovegek: Szotar["hitelesites"];
   visszaCimke: string;
+  vagyCimke: string;
 }) {
   const t = szovegek.belepes;
   const [allapot, akcio, folyamatban] = useActionState(belepes, undefined);
@@ -105,7 +107,7 @@ export function BelepesUrlap({
       {/* A másik út. Másodlagos gomb, mert ez nem a folytatás — aki ide
           eltéved fiók nélkül, annak viszont kelljen egy kattintás. */}
       <div className="mt-8 flex flex-col gap-5">
-        <Elvalaszto />
+        <Elvalaszto cimke={vagyCimke} />
         <ButtonLink
           href={
             tovabb

@@ -92,6 +92,19 @@ export const kozos = {
     napja: tobb({ one: "{n} napja", other: "{n} napja" }),
   },
 
+  /** Elválasztó két cselekvés között („vagy"). */
+  vagy: "vagy",
+
+  /** Az illeszkedés-pontszám felirata (rangsor, áttekintő). */
+  illeszkedes: "Illeszkedés",
+
+  /** A közös keresőmező (`components/ui/kereso-mezo.tsx`) állandó szövegei. */
+  kereso: {
+    torles: "Keresés törlése",
+    folyamatban: "Keresés folyamatban",
+    gomb: "Keresés",
+  },
+
   /** Az értesítés-nézet (`components/ertesitesek-nezet.tsx`) — jelöltnek és munkáltatónak közös. */
   ertesitesek: {
     cim: "Értesítések",
@@ -102,6 +115,28 @@ export const kozos = {
     hogyanCim: "Hogyan kapod majd meg",
     telefon: "Értesítés a telefonodra — ingyenes, app telepítése nélkül",
     email: "E-mail, ha azt szeretnéd",
+  },
+
+  /**
+   * Az illeszkedés indoklásai (`lib/ajanlas.ts` → `IndokKod`). A kulcsok a
+   * pontozó kódjai — ha ott új kód jön, ide is kell szöveg (a típus
+   * kikényszeríti). A munkáltató szemszögéből, harmadik személyben.
+   */
+  indokok: {
+    szakmaJelenlegi: "{szakma}ként dolgozik most",
+    szakmaErdekli: "Érdekli a(z) {szakma} munkakör",
+    szakmaMas: "Más szakma, mint amit megadott",
+    tapasztalat: tobb({ one: "{n} év tapasztalat", other: "{n} év tapasztalat" }),
+    berFelette: "A bér érezhetően a küszöbe fölött van",
+    berEleri: "A bér eléri, amit kért",
+    berKevesebb: "Kevesebb a bér, mint amit kért ({ber})",
+    helyMegye: "{megye} megyében lakik",
+    helySzallassal: "Távolabb lakik, de vállal szállást",
+    helyTavol: "{megye} megyében lakik, és nem vállal szállást",
+    muszakVallal: "Vállal több műszakot",
+    muszakNemVallal: "Nem vállal több műszakot",
+    azonnal: "Azonnal tudna kezdeni",
+    nincsProfil: "Nincs kitöltött profil",
   },
 
   nemTalalhato: {

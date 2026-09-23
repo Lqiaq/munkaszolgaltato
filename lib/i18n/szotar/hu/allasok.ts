@@ -38,7 +38,7 @@ export const allasok = {
       "Nem kell önéletrajzot írnod és csatolnod. Egyszer kitöltöd a profilod, és onnantól bármelyik munkára jelentkezhetsz eggyel. A munkáltató pedig",
     kiemelt: "rangsorolva látja",
     leirasVege:
-      "a jelentkezéseket, indoklással — így a tiéd nem vész el a kupacban.",
+      "a jelentkezéseket, indoklással — így a tiéd nem vész el a kupacban. És amíg a profilod látható, a munkáltatók maguk is megtalálhatnak.",
   },
 
   /** Bérmegjelenítés — a listakártyán és a részletes oldalon is ezt használja. */
@@ -72,7 +72,7 @@ export const allasok = {
     cta: {
       cim: "Nem találtad meg, amit kerestél?",
       leiras:
-        "Készíts profilt, és a következő jelentkezésed már egy kattintás lesz. A hirdetések naponta frissülnek.",
+        "Készíts profilt: a jelentkezés egy kattintás lesz, és a munkáltatók is megtalálhatnak. A hirdetések naponta frissülnek.",
       gomb: "Profilt készítek",
     },
 

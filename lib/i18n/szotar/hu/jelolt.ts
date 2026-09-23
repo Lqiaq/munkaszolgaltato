@@ -31,7 +31,7 @@ export const jelolt = {
     lablec:
       "Az ajánlásokat a profilodban megadott feltételek alapján állítjuk össze. Ha módosítasz rajtuk, ez a lista is változik.",
     also:
-      "Az ajánlások segítenek, de nem helyettesítik a keresést: a teljes kínálatot a Munkák oldalon böngészheted, és bárhova jelentkezhetsz.",
+      "Közben a profilod dolgozik: a munkáltatók a feltételeid alapján találnak meg. Ha itt valami megtetszik, addig is jelentkezhetsz.",
   },
 
   jelentkezeseim: {
@@ -73,8 +73,9 @@ export const jelolt = {
   ertesitesek: {
     meta: { cim: "Értesítések" },
     leiras:
-      "Itt gyűlnek össze a fontos dolgok: mi történt a jelentkezéseiddel, és minden, amiről tudnod érdemes.",
+      "Itt gyűlnek össze a fontos dolgok: ha egy munkáltató megtalált, mi történt a jelentkezéseiddel, és minden, amiről tudnod érdemes.",
     peldak: [
+      "Ha egy munkáltató megtalált, és beszélne veled",
       "Ha a munkáltató megnézte a jelentkezésed",
       "Ha meghívnak beszélgetésre",
       "Ha új munka került fel, ami illik a feltételeidhez",
@@ -86,15 +87,15 @@ export const jelolt = {
     meta: { cim: "Profilom" },
     cim: "Profilom",
     leiras:
-      "Ez megy el minden jelentkezéseddel — és ez adja a sorrendet a munkáltatónál. A neved, a képed és az elérhetőséged nem megy vele.",
+      "Ez alapján találnak meg a munkáltatók — és ez adja a sorrendet a találataik között. A neved, a képed és az elérhetőséged nem látszik rajta.",
 
     lathatosag: {
-      aktivCim: "Szerepelsz a jelöltkeresésben",
-      inaktivCim: "Nem szerepelsz a jelöltkeresésben",
+      aktivCim: "Látható vagy — a munkáltatók megtalálhatnak",
+      inaktivCim: "Rejtve vagy — most senki nem talál meg",
       aktivLeiras:
-        "A munkáltatók a jelöltek között keresve is rád találhatnak, és megszólíthatnak. Az elérhetőséged ilyenkor sem látszik.",
+        "A munkáltatók a keresésükben látják a profilodat, és megszólíthatnak. Az elérhetőséged ilyenkor sem látszik szabadon.",
       inaktivLeiras:
-        "A munkáltatók keresésében nem jelensz meg. Böngészni és jelentkezni ettől függetlenül ugyanúgy tudsz.",
+        "A munkáltatók keresésében nem jelensz meg, tehát nem is találhatnak meg. Böngészni és jelentkezni ettől függetlenül tudsz.",
       elrejtesSrOnly: "Profil elrejtése",
       lathatovaSrOnly: "Profil láthatóvá tétele",
     },
@@ -123,17 +124,17 @@ export const jelolt = {
 
       erdeklodesCim: "Milyen munka érdekel?",
       erdeklodesLeiras:
-        "Ezek alapján ajánlunk neked munkákat. Többet is választhatsz, és nem kell, hogy egyezzen a mostani szakmáddal.",
+        "Ezekre a munkakörökre is megtalálhatnak. Többet is választhatsz, és nem kell, hogy egyezzen a mostani szakmáddal.",
 
       feltetelekCim: "Mik a feltételeid?",
       feltetelekLeiras:
-        "Ebből lesz a sorrend a munkáltatónál, és ebből ajánlunk neked munkát. Jelentkezni ettől függetlenül bárhova tudsz.",
+        "Erre szűrnek a munkáltatók, amikor keresnek — és ebből lesz a sorrend a találataik között.",
       megyeCimke: "Megye",
       megyeValasztas: "Válassz megyét…",
       telepulesCimke: "Település",
       berigenyCimke: "Mennyi a legkevesebb, amiért elmennél? (Ft / hó, nettó)",
       berigenySugo:
-        "Ennél kevesebbért nem ajánlunk neked munkát. Jelentkezni azért ide is tudsz, ha akarsz.",
+        "Ha egy munkáltató ennél kevesebbet kínál, a keresésében nem jelensz meg. Ha nem adod meg, bérre szűrt keresésben sem.",
       bejarasCimke: "Hány kilométert vállalsz oda-vissza naponta?",
       mikortolCimke: "Mikortól tudnál kezdeni?",
       mikortolSugo: "Hagyd üresen, ha azonnal.",
@@ -153,7 +154,7 @@ export const jelolt = {
       szemelyesCim: "Személyes adatok",
       szemelyesLeirasEros: "Ezt a munkáltatók nem látják.",
       szemelyesLeiras:
-        "Amikor jelentkezel valahova, a munkáltató a szakmádat és a feltételeidet kapja meg. A neved, a képed és az elérhetőséged csak akkor, ha megerősíted.",
+        "A munkáltató — akár ő talál rád, akár te jelentkezel — a szakmádat és a feltételeidet látja. A nevedet, a képedet és az elérhetőségedet nem látja szabadon.",
 
       nevCimke: "Név",
       nevRovidHiba: "Add meg a neved.",
@@ -187,14 +188,14 @@ export const jelolt = {
       folyamatban: "Egy pillanat…",
       eltavolitasGomb: "Eltávolítás",
       leiras:
-        "Nem kötelező. Egy hétköznapi, jól látható arckép elég — nem kell hozzá öltöny. A munkáltató a jelentkezésednél nem látja.",
+        "Nem kötelező. Egy hétköznapi, jól látható arckép elég — nem kell hozzá öltöny. A munkáltató a keresésében nem látja.",
       hibaNemKep: "Ez nem képfájl. JPG vagy PNG kell.",
       hibaTulNagy: "Ez a kép túl nagy. Próbálj egy kisebbet.",
       hibaBeolvasas: "Ezt a képet nem sikerült beolvasni. Próbálj egy másikat.",
     },
 
     szakmaValaszto: {
-      uresAllapot: "Válassz legalább egyet, hogy tudjunk ajánlani neked.",
+      uresAllapot: "Válassz legalább egyet, hogy megtalálhassanak.",
       darabszam: tobb({
         one: "{n} munkakört választottál.",
         other: "{n} munkakört választottál.",

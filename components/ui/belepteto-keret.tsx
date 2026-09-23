@@ -99,7 +99,7 @@ export function BelepteteKeret({
  * Egymás alatt két gomb egyenrangúnak látszana; ez a vonal megmondja, hogy a
  * második nem a folytatás, hanem alternatíva.
  */
-export function Elvalaszto({ cimke = "vagy" }: { cimke?: string }) {
+export function Elvalaszto({ cimke }: { /** „vagy" — `t.kozos.vagy`. */ cimke: string }) {
   return (
     <div className="flex items-center gap-4" aria-hidden>
       <span className="h-px flex-1 bg-border-default" />

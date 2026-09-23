@@ -10,10 +10,11 @@ import { ArrowLeft } from "lucide-react";
  */
 export function VisszaLink({
   href = "/",
-  cimke = "Vissza a főoldalra",
+  cimke,
 }: {
   href?: string;
-  cimke?: string;
+  /** Pl. „Vissza a főoldalra" — a szótárból. */
+  cimke: string;
 }) {
   return (
     <Link

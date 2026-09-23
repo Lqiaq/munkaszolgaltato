@@ -26,6 +26,7 @@ import { szotar } from "@/lib/i18n";
 import { nyelvVagyAlap } from "@/lib/i18n/beallitas";
 import { muszakCimke, szakmaCimke } from "@/lib/i18n/cimkek";
 import { forint, kitolt, tobbes } from "@/lib/i18n/sablon";
+import { indokSzoveg } from "@/lib/i18n/indok";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -354,9 +355,9 @@ export default async function JeloltAttekintes({ params }: Props) {
                           {indokok.length > 0 && (
                             <ul className="flex flex-col gap-1">
                               {indokok.slice(0, 3).map((i) => (
-                                <li key={i} className="flex items-start gap-2 text-caption text-text-secondary">
+                                <li key={i.kod} className="flex items-start gap-2 text-caption text-text-secondary">
                                   <span aria-hidden className="mt-1.5 size-1 shrink-0 rounded-pill bg-accent-primary" />
-                                  {i}
+                                  {indokSzoveg(nyelv, t, i)}
                                 </li>
                               ))}
                             </ul>

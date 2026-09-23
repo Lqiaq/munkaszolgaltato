@@ -9,14 +9,17 @@ import type { Szotar } from "@/lib/i18n/szotar/hu";
  */
 export function Kereso({
   szovegek,
+  kozos,
 }: {
   szovegek: Szotar["munkaltato"]["kereses"]["kereso"];
+  kozos: Szotar["kozos"]["kereso"];
 }) {
   return (
     <KeresoMezo
       utvonal="/munkaltato/kereses"
       cimke={szovegek.cimke}
       placeholder={szovegek.placeholder}
+      szovegek={kozos}
     />
   );
 }

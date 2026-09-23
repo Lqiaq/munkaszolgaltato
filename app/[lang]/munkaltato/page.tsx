@@ -260,7 +260,7 @@ export default async function MunkaltatoAttekintes({ params }: Props) {
                         </p>
                       </div>
 
-                      <IlleszkedesJelzo pontszam={pontszam} keses={i} />
+                      <IlleszkedesJelzo pontszam={pontszam} cimke={t.kozos.illeszkedes} keses={i} />
                     </Link>
                   </li>
                 ))}

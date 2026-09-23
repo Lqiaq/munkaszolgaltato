@@ -1,3 +1,4 @@
+import { indokSzoveg } from "@/lib/i18n/indok";
 import type { Metadata } from "next";
 import Link from "@/components/hivatkozas";
 import { eq } from "drizzle-orm";
@@ -147,14 +148,14 @@ export default async function AjanlatokOldal() {
                           <ul className="flex flex-col gap-1">
                             {indokok.map((i) => (
                               <li
-                                key={i}
+                                key={i.kod}
                                 className="flex items-start gap-2 text-caption text-text-secondary"
                               >
                                 <span
                                   aria-hidden
                                   className="mt-1.5 size-1 shrink-0 rounded-pill bg-accent-primary"
                                 />
-                                {i}
+                                {indokSzoveg(nyelv, t, i)}
                               </li>
                             ))}
                           </ul>

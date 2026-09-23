@@ -87,7 +87,7 @@ export default async function KeresesOldal({
     <div className="flex flex-col gap-8">
       <MunkaltatoFej hol={k.hol} cim={k.cim} leiras={k.leiras} />
 
-      <Kereso szovegek={k.kereso} />
+      <Kereso szovegek={k.kereso} kozos={t.kozos.kereso} />
 
       <div className="grid gap-6 md:grid-cols-[320px_1fr] md:items-start">
         <Szurok talalatok={talalatok.length} szovegek={k.szurok} torzsadat={t.torzsadat} />

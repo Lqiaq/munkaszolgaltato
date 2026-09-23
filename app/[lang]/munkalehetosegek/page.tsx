@@ -270,6 +270,7 @@ export default async function MunkalehetosegekOldal({
           utvonal="/munkalehetosegek"
           cimke={t.allasok.kereses.cimke}
           placeholder={t.allasok.kereses.placeholder}
+          szovegek={t.kozos.kereso}
         />
 
         <div className="grid gap-6 lg:grid-cols-[340px_1fr] lg:items-start">

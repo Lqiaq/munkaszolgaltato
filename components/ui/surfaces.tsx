@@ -93,14 +93,15 @@ export function ProgressMeter({
   cimke,
 }: {
   ertek: number;
-  cimke?: string;
+  /** Pl. „Profil teljessége" — a szótárból. */
+  cimke: string;
 }) {
   const szazalek = Math.max(0, Math.min(100, Math.round(ertek)));
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
         <span className="text-caption font-medium text-text-secondary">
-          {cimke ?? "Profil teljessége"}
+          {cimke}
         </span>
         <span className="text-body-sm font-semibold text-text-primary tabular-nums">
           {szazalek}%
@@ -111,7 +112,7 @@ export function ProgressMeter({
         aria-valuenow={szazalek}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={cimke ?? "Profil teljessége"}
+        aria-label={cimke}
         className="h-2 overflow-hidden rounded-pill bg-surface-secondary"
       >
         <div

@@ -127,7 +127,7 @@ export default function UiBemutato() {
 
       <Szekcio cim="ProgressMeter — a signature elem">
         <div className="max-w-md">
-          <ProgressMeter ertek={merteke} />
+          <ProgressMeter ertek={merteke} cimke="Profil teljessége" />
           <div className="mt-4 flex gap-2">
             {[0, 25, 45, 80, 100].map((v) => (
               <Button key={v} size="sm" variant="secondary" onClick={() => setMerteke(v)}>

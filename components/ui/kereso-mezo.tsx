@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useNyelviRouter } from "@/lib/i18n/kliens";
+import type { Szotar } from "@/lib/i18n/szotar/hu";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,10 +24,13 @@ export function KeresoMezo({
   utvonal,
   cimke,
   placeholder,
+  szovegek,
 }: {
   utvonal: string;
   cimke: string;
   placeholder: string;
+  /** A törlés, a folyamatjelzés és a gomb szövege — `t.kozos.kereso`. */
+  szovegek: Szotar["kozos"]["kereso"];
 }) {
   const router = useNyelviRouter();
   const params = useSearchParams();
@@ -96,7 +100,7 @@ export function KeresoMezo({
         <button
           type="button"
           onClick={() => setErtek("")}
-          aria-label="Keresés törlése"
+          aria-label={szovegek.torles}
           className="absolute right-2 top-1/2 inline-flex size-10 -translate-y-1/2
                      items-center justify-center rounded-md text-text-secondary
                      transition-colors duration-150 ease-out
@@ -107,13 +111,13 @@ export function KeresoMezo({
       )}
       {fut && (
         <span className="sr-only" role="status">
-          Keresés folyamatban
+          {szovegek.folyamatban}
         </span>
       )}
       </div>
 
       <Button type="submit" size="lg" className="h-14 sm:w-36">
-        Keresés
+        {szovegek.gomb}
       </Button>
     </form>
   );

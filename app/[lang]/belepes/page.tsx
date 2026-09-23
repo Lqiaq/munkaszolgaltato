@@ -23,7 +23,11 @@ export default async function BelepesOldal({ params }: Props) {
 
   return (
     <Suspense>
-      <BelepesUrlap szovegek={t.hitelesites} visszaCimke={t.kozos.gombok.visszaFooldalra} />
+      <BelepesUrlap
+        szovegek={t.hitelesites}
+        visszaCimke={t.kozos.gombok.visszaFooldalra}
+        vagyCimke={t.kozos.vagy}
+      />
     </Suspense>
   );
 }

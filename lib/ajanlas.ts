@@ -31,22 +31,64 @@ import {
  * megkívánja. A rendszer **rangsorol és indokol, de nem utasít el.**
  */
 
+/**
+ * Egy indoklás — **kód és értékek, nem kész mondat.**
+ *
+ * ## Miért nem szöveg
+ *
+ * Korábban itt kész magyar mondatok születtek („Hegesztőként dolgozik most").
+ * A felület viszont háromnyelvű, és egy kész mondatot nem lehet lefordítani
+ * — csak újraírni. Ezért a pontozó azt mondja meg, **mi** történt (kód) és
+ * **mivel** (értékek); a mondat a megjelenítéskor, a látogató nyelvén áll
+ * össze (`lib/i18n/indok.ts`).
+ *
+ * ## Miért van külön `negativ` jelző
+ *
+ * A rangsor-oldal eddig a **szöveg elejéből** találta ki, hogy egy indok
+ * figyelmeztetés-e (`startsWith("Más szakma")`). Lefordított szövegnél ez
+ * csendben elromlott volna: minden indok pipát kapott volna. Most a pontozó
+ * maga mondja meg.
+ */
+export type IndokKod =
+  | "szakmaJelenlegi"
+  | "szakmaErdekli"
+  | "szakmaMas"
+  | "tapasztalat"
+  | "berFelette"
+  | "berEleri"
+  | "berKevesebb"
+  | "helyMegye"
+  | "helySzallassal"
+  | "helyTavol"
+  | "muszakVallal"
+  | "muszakNemVallal"
+  | "azonnal"
+  | "nincsProfil";
+
+export type Indok = {
+  kod: IndokKod;
+  /** Kizáró eltérés — a felület figyelmeztetésként mutatja. */
+  negativ: boolean;
+  /** A mondat változó részei. A szakma a törzsadat-kulcs (magyar érték). */
+  ertekek?: { szakma?: string; ev?: number; ber?: number; megye?: string };
+};
+
 export type Ertekeles = {
   /** 0–100 */
   pontszam: number;
   /** Miért ennyi — a felületen is megjelenik. */
-  indokok: string[];
+  indokok: Indok[];
   /** Van-e kizáró eltérés (a jelölt feltételeivel ellentétes). */
   kizaro: boolean;
 };
 
-export type Ajanlas = { pozicio: Pozicio; pontszam: number; indokok: string[] };
+export type Ajanlas = { pozicio: Pozicio; pontszam: number; indokok: Indok[] };
 
 export type Jelentkezo = {
   jelentkezes: typeof jelentkezesek.$inferSelect;
   profil: JeloltProfil | undefined;
   pontszam: number;
-  indokok: string[];
+  indokok: Indok[];
 };
 
 /** Igényel-e a pozíció műszakvállalást. */
@@ -64,7 +106,11 @@ function muszakosE(muszak: string | null) {
  * olyat kínálni, amit ő maga zárt ki.
  */
 export function ertekel(profil: JeloltProfil, z: Pozicio): Ertekeles {
-  const indokok: string[] = [];
+  const indokok: Indok[] = [];
+  const jo = (kod: IndokKod, ertekek?: Indok["ertekek"]) =>
+    indokok.push({ kod, negativ: false, ertekek });
+  const rossz = (kod: IndokKod, ertekek?: Indok["ertekek"]) =>
+    indokok.push({ kod, negativ: true, ertekek });
   let pontszam = 0;
   let kizaro = false;
 
@@ -74,23 +120,23 @@ export function ertekel(profil: JeloltProfil, z: Pozicio): Ertekeles {
     [];
   if (profil.szakma === z.szakma) {
     pontszam += 40;
-    indokok.push(`${z.szakma}ként dolgozik most`);
+    jo("szakmaJelenlegi", { szakma: z.szakma });
   } else if (erdeklodes.includes(z.szakma)) {
     pontszam += 32;
-    indokok.push(`Érdekli a(z) ${z.szakma} munkakör`);
+    jo("szakmaErdekli", { szakma: z.szakma });
   } else {
     kizaro = true;
-    indokok.push("Más szakma, mint amit megadott");
+    rossz("szakmaMas");
   }
 
   // 2. Tapasztalat
   if (profil.tapasztalatEv !== null) {
     if (profil.tapasztalatEv >= 5) {
       pontszam += 15;
-      indokok.push(`${profil.tapasztalatEv} év tapasztalat`);
+      jo("tapasztalat", { ev: profil.tapasztalatEv });
     } else if (profil.tapasztalatEv >= 2) {
       pontszam += 10;
-      indokok.push(`${profil.tapasztalatEv} év tapasztalat`);
+      jo("tapasztalat", { ev: profil.tapasztalatEv });
     } else {
       pontszam += 4;
     }
@@ -101,45 +147,43 @@ export function ertekel(profil: JeloltProfil, z: Pozicio): Ertekeles {
   if (profil.berigenyMin && kinalt) {
     if (kinalt >= profil.berigenyMin * 1.15) {
       pontszam += 25;
-      indokok.push("A bér érezhetően a küszöbe fölött van");
+      jo("berFelette");
     } else if (kinalt >= profil.berigenyMin) {
       pontszam += 20;
-      indokok.push("A bér eléri, amit kért");
+      jo("berEleri");
     } else {
       kizaro = true;
-      indokok.push(
-        `Kevesebb a bér, mint amit kért (${profil.berigenyMin.toLocaleString("hu-HU")} Ft)`
-      );
+      rossz("berKevesebb", { ber: profil.berigenyMin });
     }
   }
 
   // 4. Helyszín — egy megye, vagy szállással elérhető
   if (profil.megye && z.megye === profil.megye) {
     pontszam += 20;
-    indokok.push(`${z.megye} megyében lakik`);
+    jo("helyMegye", { megye: z.megye });
   } else if (z.szallas && profil.vallalSzallast) {
     pontszam += 12;
-    indokok.push("Távolabb lakik, de vállal szállást");
+    jo("helySzallassal");
   } else if (profil.megye) {
     kizaro = true;
-    indokok.push(`${profil.megye} megyében lakik, és nem vállal szállást`);
+    rossz("helyTavol", { megye: profil.megye });
   }
 
   // 5. Műszak
   if (muszakosE(z.muszak)) {
     if (profil.vallalMuszakot) {
       pontszam += 5;
-      indokok.push("Vállal több műszakot");
+      jo("muszakVallal");
     } else {
       kizaro = true;
-      indokok.push("Nem vállal több műszakot");
+      rossz("muszakNemVallal");
     }
   }
 
   // 6. Azonnali kezdés
   if (z.azonnali && !profil.mikortol) {
     pontszam += 5;
-    indokok.push("Azonnal tudna kezdeni");
+    jo("azonnal");
   }
 
   return { pontszam: Math.min(100, pontszam), indokok, kizaro };
@@ -200,7 +244,7 @@ export async function jelentkezokRangsorolva(
           jelentkezes,
           profil: undefined,
           pontszam: 0,
-          indokok: ["Nincs kitöltött profil"],
+          indokok: [{ kod: "nincsProfil", negativ: true } satisfies Indok],
         };
       }
       const { pontszam, indokok } = ertekel(profil, z);

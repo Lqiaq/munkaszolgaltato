@@ -27,6 +27,7 @@ import { poziciok } from "@/lib/schema";
 import { jelentkezokRangsorolva } from "@/lib/ajanlas";
 import { nyelvekBeolvas } from "@/lib/nyelvtudas";
 import { aktualisSzotar } from "@/lib/i18n";
+import { indokSzoveg } from "@/lib/i18n/indok";
 import { kitolt, szam, tobbes } from "@/lib/i18n/sablon";
 import { TERULET } from "@/lib/i18n/beallitas";
 import {
@@ -241,16 +242,15 @@ export default async function RangsorOldal({ params }: Props) {
 
                   {/* Az indoklás — soha ne álljon ott magában egy százalék */}
                   <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
-                    {indokok.map((szoveg) => {
-                      const negativ =
-                        szoveg.startsWith("Más szakma") ||
-                        szoveg.startsWith("Kevesebb a bér") ||
-                        szoveg.startsWith("Nem vállal") ||
-                        szoveg.includes("nem vállal szállást");
+                    {indokok.map((indok) => {
+                      // A figyelmeztetés a pontozó jelzőjéből jön, nem a
+                      // szöveg elejéből — lefordított szövegnél az csendben
+                      // elromlana (lásd `lib/ajanlas.ts` → `Indok`).
+                      const { negativ } = indok;
                       const Ikon = negativ ? AlertTriangle : CheckCircle2;
                       return (
                         <li
-                          key={szoveg}
+                          key={indok.kod}
                           className="inline-flex items-start gap-1.5 text-caption text-text-secondary"
                         >
                           <Ikon
@@ -261,7 +261,7 @@ export default async function RangsorOldal({ params }: Props) {
                                 : "text-status-success"
                             }`}
                           />
-                          {szoveg}
+                          {indokSzoveg(nyelv, t, indok)}
                         </li>
                       );
                     })}
@@ -275,7 +275,7 @@ export default async function RangsorOldal({ params }: Props) {
                 </div>
 
                 <div className="flex shrink-0 flex-row items-end justify-between gap-4 sm:flex-col sm:items-end">
-                  <IlleszkedesJelzo pontszam={pontszam} />
+                  <IlleszkedesJelzo pontszam={pontszam} cimke={t.kozos.illeszkedes} />
                   <span className="text-caption text-text-tertiary">
                     {new Date(jelentkezes.createdAt).toLocaleDateString(TERULET[nyelv])}
                   </span>
